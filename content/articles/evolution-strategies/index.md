@@ -1,0 +1,52 @@
+---
+schema_version: 1
+id: evolution-strategies
+title: 進化戦略によるブラックボックス最適化
+summary: パラメータの摂動と評価から更新方向を推定する進化戦略を、BPや強化学習との違いから理解する。
+kind: survey
+domains: [artificial-intelligence]
+tags: [Evolution Strategies, ES, ブラックボックス最適化]
+provenance:
+  initial_creation: ai
+  human_contribution: false
+  ai_contributors:
+    - tool: ChatGPT
+      model: GPT-6.2
+---
+
+## サマリー
+
+進化戦略（Evolution Strategies、ES）は候補解の摂動と評価を通じてパラメータを探索する最適化の系統である。微分可能な損失やネットワーク内部へのBPを必須としない一方、多数の候補の評価が必要になる。強化学習の目的を解くためにも使えるので、RLとESは必ずしも排他的ではない。
+
+## 原理
+
+パラメータ $\theta\in\mathbb R^d$、最大化したい評価 $F(\theta)$、摂動尺度 $\sigma>0$ を用いて、平滑化した目的を
+
+$$
+J_\sigma(\theta)=\mathbb E_{\epsilon\sim\mathcal N(0,I)}[F(\theta+\sigma\epsilon)]
+$$
+
+とする。適切な可積分性の条件で、正規分布の平均に関する微分から
+
+$$
+\nabla_\theta J_\sigma(\theta)=\frac1\sigma\mathbb E_\epsilon[F(\theta+\sigma\epsilon)\epsilon]
+$$
+
+が得られる。$\epsilon$ は標準正規乱数ベクトル、$I$ は単位行列である。右辺の期待値を複数の候補で近似し、評価の高い摂動方向へ平均パラメータを動かす。これは元の $F$ の勾配を直接計算する方法ではなく、平滑化目的の勾配推定である。例えば一次元で $F(\theta)=-\theta^2$、$\theta=1,\sigma=0.1$ のとき、対称な摂動±1では評価が-1.21と-0.81になり、有限差分から負の方向への更新が示唆される。
+
+## 系譜・実証
+
+Salimansらは2017年、共通乱数を利用して評価通信を抑え、並列処理によるRL課題へのES適用を報告した [@salimans2017evolutionstrategies]。Qiuらは2025年初出、2026年改訂のプレプリントでLLM事後学習にESを適用した [@qiu2025evolutionstrategies]。後者は高次元での探索や遅延報酬に関する改善を報告しているが、評価条件・比較予算の本文精査と独立再現を要する。BPの全用途を代替する結論ではない。
+
+## 限界と今後の問い
+
+候補の評価は並列化できるが、総演算量が少ないとは限らない。摂動分布、次元、ノイズ、候補数、評価環境が勾配推定の分散に影響する。BP、局所学習、ESの比較では精度・報酬・消費電力・通信・頑健性を同じ条件で測る必要がある。ESによって自然に頑健性が得られるかは本稿では検証していない。
+
+## 関連知識
+
+- [誤差逆伝播と代替学習則](../neural-learning-rules/index.md)
+- [強化学習](../reinforcement-learning-value-policy/index.md)
+
+## 調査範囲
+
+初稿（2026-11-28）。原著の公開書誌・抄録を確認した範囲で位置づけ、数式は一般的な原理の独自解説として記述した。個別の定理・実験条件・定量結果の本文精査、後続研究の網羅的調査、独立再現は未実施である。

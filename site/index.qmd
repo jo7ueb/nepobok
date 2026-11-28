@@ -3,7 +3,11 @@ title: NEPOBOK
 toc: false
 ---
 
-**原理を理解し、未知を探究する。**
+**NEPOBOK is Evidence-based, Principle-Oriented Body of Knowledge**
+
+*Understand the principles. Explore the unknown.*
+
+原理を理解し、未知を探究する。
 
 研究・教育・実務・日常の探究で得た知識を、根拠と原理に基づいて体系化する公開知識体系です。
 

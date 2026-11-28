@@ -233,7 +233,7 @@ def stage(source, out, fixture=False):
             f.write("知識記事は準備中です。\n\n")
         if articles:
             payload = escape(json.dumps(graph, ensure_ascii=False), quote=True)
-            f.write("\n```{=html}\n" + f'<div id="knowledge-graph" data-graph="{payload}" hidden></div>' + "\n<script src='knowledge-graph.js' defer></script>\n```\n\n")
+            f.write("\n```{=html}\n" + f'<div id="knowledge-graph" data-graph="{payload}" hidden></div>' + "\n<script src='knowledge-graph-layout.js' defer></script>\n<script src='knowledge-graph.js' defer></script>\n```\n\n")
         f.write(link("NEPOBOKについて", f"{repository_url.rstrip('/')}/blob/"
                      f"{quote(repository_branch, safe='')}/README.md") + "\n")
     write_page(out / "articles/index.qmd", {"title": "全記事一覧", "toc": False},

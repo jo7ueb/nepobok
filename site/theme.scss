@@ -7,3 +7,99 @@ $navbar-fg: #ffffff;
 main.content {
   overflow-wrap: anywhere;
 }
+
+/* Immersive homepage only; the regular Quarto site is the no-JS fallback. */
+#knowledge-graph[hidden], #knowledge-graph [hidden] { display: none !important; }
+body.kg-immersive { overflow: hidden; }
+body.kg-immersive #quarto-header { position: fixed; top: 0; width: 100%; z-index: 1030; }
+body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !important; backdrop-filter: blur(12px); }
+#knowledge-graph {
+  position: fixed; inset: 0; z-index: 100; isolation: isolate;
+  color: #e7eaf8; background: radial-gradient(ellipse at 50% 42%, #1b2448 0%, #0c1427 54%, #070b15 100%);
+  font-family: system-ui, sans-serif; overflow: hidden;
+}
+#knowledge-graph .kg-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: blur(6px); opacity: .65; transform: scale(1.04);
+  transition: filter .7s ease, opacity .7s ease, transform .7s ease;
+  pointer-events: none; touch-action: none;
+}
+#knowledge-graph .kg-veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(8,13,26,.77) 0%, rgba(8,13,26,.24) 60%, transparent 100%);
+  transition: opacity .7s ease;
+}
+#knowledge-graph.kg-exploring .kg-canvas { filter: none; opacity: 1; transform: none; pointer-events: auto; cursor: grab; }
+#knowledge-graph.kg-exploring .kg-canvas.kg-dragging { cursor: grabbing !important; }
+#knowledge-graph.kg-exploring .kg-veil { opacity: 0; }
+#knowledge-graph .kg-hero {
+  position: absolute; inset: 64px 0 0; margin: 0 auto; width: min(760px, 100%);
+  padding: 32px 24px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; overflow-y: auto;
+}
+#knowledge-graph .kg-hero h1 {
+  color: #fff; font-size: clamp(3rem, 8vw, 6.4rem); font-weight: 750;
+  letter-spacing: .09em; line-height: 1.1; margin: 0 0 1.3rem; border: 0;
+}
+#knowledge-graph .kg-hero p { margin: 0 0 1rem; max-width: 650px; line-height: 1.8; }
+#knowledge-graph .kg-hero p strong { font-weight: 550; font-size: clamp(.9rem, 2.3vw, 1.12rem); color: #c7d2fe; }
+#knowledge-graph .kg-hero p em { color: #e0e7ff; }
+#knowledge-graph .kg-hero .btn { color: #d0d8f4; background: transparent; border: 1px solid #52617a; font-size: .85rem; margin: .2rem; }
+#knowledge-graph button, #knowledge-graph select, #knowledge-graph input {
+  color: #e8edff; background: #172238e8; border: 1px solid #53627f;
+  border-radius: 7px; padding: .46rem .72rem; font: inherit;
+}
+#knowledge-graph button:hover, #knowledge-graph a:hover { color: white; border-color: #a5b4fc; }
+#knowledge-graph :focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
+#knowledge-graph button.kg-explore {
+  background: #dce3ff; color: #151d3e; border: 0; border-radius: 999px;
+  padding: .85rem 2.4rem; font-weight: 700; letter-spacing: .08em; margin: .5rem 0 1.4rem;
+  box-shadow: 0 0 36px #a5b4fc45;
+}
+#knowledge-graph button.kg-explore:hover { background: white; color: #151d3e; }
+#knowledge-graph .kg-hud { position: absolute; inset: 72px 16px 16px; pointer-events: none; }
+#knowledge-graph .kg-top, #knowledge-graph .kg-controls, #knowledge-graph .kg-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: auto; width: fit-content; max-width: 100%; }
+#knowledge-graph .kg-top { margin-bottom: 10px; }
+#knowledge-graph .kg-title { font-weight: 650; letter-spacing: .05em; }
+#knowledge-graph .kg-counter { color: #aab9d4; font-size: .78rem; }
+#knowledge-graph .kg-controls { font-size: .83rem; }
+#knowledge-graph .kg-controls input { width: min(190px, 100%); }
+#knowledge-graph .kg-controls select { max-width: min(280px, 100%); }
+#knowledge-graph .kg-controls input::placeholder { color: #b0bcd3; }
+#knowledge-graph .kg-tools { position: absolute; bottom: 38px; left: 0; font-size: .84rem; }
+#knowledge-graph .kg-orbit { display: flex; gap: 4px; }
+#knowledge-graph .kg-hint, #knowledge-graph .kg-legend { position: absolute; bottom: 17px; left: 0; color: #b1c0d9; font-size: .73rem; background: #0b1223b8; }
+#knowledge-graph .kg-legend { bottom: 0; }
+#knowledge-graph .kg-panel {
+  position: absolute; right: 18px; top: 148px; bottom: 22px; width: min(350px, calc(100% - 36px)); height: fit-content; max-height: calc(100% - 170px);
+  overflow: auto; padding: 20px; border: 1px solid #52617a; border-radius: 12px;
+  background: #101a30f2; backdrop-filter: blur(14px); box-shadow: 0 12px 50px #0006;
+}
+#knowledge-graph .kg-close { float: right; padding: .1rem .5rem; }
+#knowledge-graph .kg-category { color: #a5b4fc; font-size: .75rem; margin-right: 32px; }
+#knowledge-graph .kg-panel h2 { color: #fff; border: 0; font-size: 1.18rem; margin: .55rem 0; }
+#knowledge-graph .kg-panel p { color: #d0dbef; font-size: .9rem; line-height: 1.6; }
+#knowledge-graph .kg-actions { display: flex; gap: 6px; flex-wrap: wrap; font-size: .81rem; }
+#knowledge-graph .kg-primary { background: #dce3ff; color: #151d3e; padding: .5rem .7rem; border-radius: 6px; font-weight: 650; text-decoration: none; }
+#knowledge-graph .kg-primary:hover { background: white; color: #151d3e; }
+#knowledge-graph .kg-panel h3 { font-size: .84rem; margin: 1.2rem 0 .4rem; color: #c7d2fe; }
+#knowledge-graph .kg-panel ul { list-style: none; padding: 0; margin: 0; }
+#knowledge-graph .kg-panel li { padding: .42rem 0; border-top: 1px solid #36445f; }
+#knowledge-graph .kg-relation { display: block; font-size: .72rem; color: #9eafd0; }
+#knowledge-graph button.kg-related-link { display: block; text-align: left; padding: .2rem 0; color: #e2e8f0; background: transparent; border: 0; font-size: .85rem; }
+@media (max-width: 640px) {
+  #knowledge-graph .kg-hero { padding: 16px 20px; }
+  #knowledge-graph .kg-hero h1 { letter-spacing: .045em; }
+  #knowledge-graph .kg-hero p { font-size: .87rem; margin-bottom: .75rem; }
+  #knowledge-graph .kg-hud { inset: 66px 10px 12px; }
+  #knowledge-graph .kg-controls { gap: 4px; }
+  #knowledge-graph .kg-controls input { width: 140px; }
+  #knowledge-graph .kg-controls select { max-width: 190px; }
+  #knowledge-graph .kg-tools { bottom: 44px; }
+  #knowledge-graph .kg-hint { bottom: 19px; font-size: .66rem; }
+  #knowledge-graph .kg-legend { font-size: .66rem; }
+  #knowledge-graph .kg-panel { top: auto; bottom: 100px; right: 10px; width: calc(100% - 20px); max-height: 36vh; padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #knowledge-graph .kg-canvas, #knowledge-graph .kg-veil { transition: none; }
+}

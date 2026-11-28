@@ -102,6 +102,9 @@ def main():
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
     home = page("index.html")
     collections = page("collections/index.html")
+    require("nepobok-hero" in home.ids, "static mission remains available without JavaScript")
+    require(any(s.endswith("knowledge-graph-layout.js") for s in home.scripts) and
+            (SITE / "knowledge-graph-layout.js").is_file(), "local 3D layout script published")
     require(home.graph is not None and home.graph_hidden, "graph payload hidden until JavaScript initializes")
     require(any(s.endswith("knowledge-graph.js") for s in home.scripts) and
             (SITE / "knowledge-graph.js").is_file(), "local graph script published")

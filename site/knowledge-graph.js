@@ -1,322 +1,224 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 (() => {
   "use strict";
-  const root = document.getElementById("knowledge-graph");
-  if (!root) return;
-  const data = JSON.parse(root.dataset.graph);
-  const byId = new Map(data.nodes.map(n => [n.id, n]));
-  const incident = new Map(data.nodes.map(n => [n.id, []]));
-  for (const e of data.edges) {
-    incident.get(e.source).push(e);
-    incident.get(e.target).push(e);
-  }
-  const groups = data.groups || [];
-  const overviews = data.overviews || [];
-  const primaryGroup = new Map();
-  groups.forEach((g,i) => g.members.forEach(id => {
-    if (!primaryGroup.has(id)) primaryGroup.set(id,i);
-  }));
-  const otherGroups = new Map();
-  for (const n of data.nodes) {
-    if (primaryGroup.has(n.id) || overviews.includes(n.id)) continue;
-    const d = n.domains[0] || "";
-    if (!otherGroups.has(d)) otherGroups.set(d, []);
-    otherGroups.get(d).push(n.id);
-  }
-  const sections = [
-    ...(overviews.length ? [{title:"全体像",members:overviews}] : []),
-    ...groups.map((g,i) => ({title:g.title,members:g.members.filter(id=>primaryGroup.get(id)===i && !overviews.includes(id))})),
-    ...[...otherGroups].map(([d,members])=>({title:data.domains[d]||"その他の知識",members}))
-  ].filter(g=>g.members.length);
-  const ns = "http://www.w3.org/2000/svg";
-  const el = (tag, text, parent = root) => {
-    const node = document.createElement(tag);
-    if (text) node.textContent = text;
-    parent.append(node); return node;
+  const root=document.getElementById("knowledge-graph");
+  const hero=document.getElementById("nepobok-hero");
+  if(!root||!hero||typeof KG3D==="undefined")return;
+  const data=JSON.parse(root.dataset.graph);
+  const {items,edges,groups,byId}=KG3D.layout(data);
+  if(!items.length)return;
+  const el=(tag,text,parent=root)=>{
+    const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n;
   };
-  const s = (tag, attrs, parent) => {
-    const n = document.createElementNS(ns, tag);
-    Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));
-    parent.append(n); return n;
+  const button=(text,fn,parent=root)=>{
+    const b=el("button",text,parent);b.type="button";b.addEventListener("click",fn);return b;
   };
-  const button = (label, fn, parent) => {
-    const b=el("button",label,parent); b.type="button";
-    b.className="btn btn-sm btn-outline-primary"; b.addEventListener("click",fn); return b;
-  };
-  const option = (select,value,label) => {const o=el("option",label,select);o.value=value;};
-  const colors={reference:"#64748b",prerequisite:"#333399"};
-  const relation={reference:"参照",prerequisite:"前提知識"};
-  const measure=document.createElement("canvas").getContext("2d");
-  const W=224, H=104, GAP=18;
-  function wrap(text,width,font="600 14px sans-serif"){
-    measure.font=font;
-    const lines=[]; let line="";
-    // Break at word boundaries where possible, but allow Japanese and long identifiers.
-    const chunks=String(text).match(/[A-Za-z0-9_-]+|[^A-Za-z0-9_-]/gu)||[];
-    for(const chunk of chunks){
-      if(line && measure.measureText(line+chunk).width>width){lines.push(line.trim());line="";}
-      if(measure.measureText(chunk).width>width){
-        for(const ch of chunk){if(line&&measure.measureText(line+ch).width>width){lines.push(line.trim());line="";}line+=ch;}
-      }else line+=chunk;
-    }
-    if(line)lines.push(line.trim());
-    return lines;
+  const option=(s,v,t)=>{const o=el("option",t,s);o.value=v;};
+  const canvas=el("canvas");canvas.className="kg-canvas";canvas.setAttribute("aria-hidden","true");
+  const ctx=canvas.getContext("2d");
+  if(!ctx){canvas.remove();return;}
+  const veil=el("div");veil.className="kg-veil";veil.setAttribute("aria-hidden","true");
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let exploring=false,selected=null,hover=null,focus=false,domain="",w=1,h=1,dpr=1,drawn=[],raf=0,last=0;
+  const initial=()=>({yaw:.35,pitch:-.19,zoom:1,panX:0,panY:0,center:[0,0,0]});
+  let cam=initial();
+  const palette=["#a5b4fc","#7dd3fc","#5eead4","#f9a8d4","#fcd34d","#c4b5fd","#86efac","#fdba74"];
+  const color=n=>n.hub?"#f5f3ff":palette[(n.g??0)%palette.length];
+  const incident=new Map(items.map(n=>[n.id,[]]));
+  for(const e of edges){incident.get(e.source).push(e);incident.get(e.target).push(e);}
+  const hud=el("section");hud.className="kg-hud";hud.hidden=true;hud.setAttribute("aria-label","知識グラフの操作");
+  const top=el("div","",hud);top.className="kg-top";
+  const home=button("← Home",leave,top);
+  const title=el("span","Knowledge Graph",top);title.className="kg-title";
+  const counter=el("span","",top);counter.className="kg-counter";
+  const controls=el("div","",hud);controls.className="kg-controls";
+  const search=el("input","",controls);search.type="search";search.placeholder="記事名を探す";search.setAttribute("aria-label","記事名を探す");
+  const chooser=el("select","",controls);chooser.setAttribute("aria-label","記事を選択");
+  const filter=el("select","",controls);filter.setAttribute("aria-label","分野で絞り込む");option(filter,"","すべての分野");
+  for(const [d,label] of Object.entries(data.domains))if(items.some(n=>n.domains.includes(d)))option(filter,d,label);
+  const tools=el("div","",hud);tools.className="kg-tools";
+  function zoom(f){cam.zoom=Math.max(.32,Math.min(4.5,cam.zoom*f));invalidate();}
+  button("＋",()=>zoom(1.24),tools).setAttribute("aria-label","拡大");
+  button("−",()=>zoom(1/1.24),tools).setAttribute("aria-label","縮小");
+  button("↺ Reset",reset,tools);
+  const orbit=el("div","",tools);orbit.className="kg-orbit";
+  for(const [label,dy,dp] of [["←",-.2,0],["→",.2,0],["↑",0,-.2],["↓",0,.2]]){
+    button(label,()=>rotate(dy,dp),orbit).setAttribute("aria-label",label+"方向へ回転");
   }
-  el("h2","知識グラフ");
-  const intro=el("p","知識のつながりをたどる。記事を選ぶと関係が強調され、そこからさらに探索できます。");
-  intro.className="small mb-2";
-  const bar=el("div");bar.className="d-flex flex-wrap align-items-center gap-2 mb-2";
-  let mode="overview", focusId="", selected=overviews[0]||"", scope="", history=[];
-  const modes=new Map();
-  modes.set("overview",button("全体の入口",()=>switchMode("overview"),bar));
-  modes.set("all",button("全記事",()=>switchMode("all"),bar));
-  modes.set("focus",button("関連をたどる",()=>follow(selected),bar));
-  const back=button("← 戻る",()=>{if(history.length){const old=history.pop();mode=old.mode;focusId=old.focusId;selected=old.selected;scope=old.scope;render();}},bar);
-  const filter=el("select","",bar);filter.className="form-select form-select-sm w-auto";filter.setAttribute("aria-label","表示する分野");
-  option(filter,"","すべての分野");
-  for(const [id,title] of Object.entries(data.domains))if(data.nodes.some(n=>n.domains.includes(id)))option(filter,id,title);
-  const search=el("input","",bar);search.type="search";search.placeholder="記事名を探す";search.className="form-control form-control-sm w-auto";search.setAttribute("aria-label","記事名を探す");
-  const chooser=el("select","",bar);chooser.className="form-select form-select-sm";chooser.setAttribute("aria-label","探索する記事");
-  const status=el("p");status.className="small mb-2";status.setAttribute("aria-live","polite");
-  const svg=s("svg",{width:"100%",role:"img","aria-label":"記事間の参照・前提知識グラフ。記事選択リストでも探索できます。"},root);
-  Object.assign(svg.style,{height:"clamp(320px, 53vh, 460px)",display:"block",touchAction:"none",border:"1px solid var(--bs-border-color)",borderRadius:".5rem",background:"var(--bs-tertiary-bg)",cursor:"grab",overflow:"hidden"});
-  const defs=s("defs",{},svg);
-  for(const [id,fill] of Object.entries(colors)){
-    const marker=s("marker",{id:"kg-"+id,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);
-    s("path",{d:"M 0 0 L 10 5 L 0 10 z",fill},marker);
-  }
-  const scene=s("g",{},svg), boxes=s("g",{},scene), edges=s("g",{},scene), cards=s("g",{},scene);
-  const tools=el("div");tools.className="d-flex flex-wrap gap-2 align-items-center mt-2";
-  const zoomIn=button("＋",()=>zoom(1.25),tools);zoomIn.setAttribute("aria-label","拡大");
-  const zoomOut=button("−",()=>zoom(.8),tools);zoomOut.setAttribute("aria-label","縮小");
-  button("全体を収める",()=>fit(true),tools);
-  button("読みやすい倍率",()=>fit(false),tools);
-  for(const [dx,dy,label] of [[140,0,"←"],[-140,0,"→"],[0,140,"↑"],[0,-140,"↓"]])button(label,()=>{tx+=dx;ty+=dy;apply();},tools).setAttribute("aria-label","表示を"+label+"へ移動");
-  const legend=el("p","実線：参照　破線：前提知識　矢印：参照する記事 → 参照される記事。記事カードをドラッグして移動、背景ドラッグでパン、Ctrl＋ホイール・±で拡大縮小。");
-  legend.className="small text-body-secondary mt-2 mb-2";
-  const details=el("div");details.className="border rounded p-2 mb-2";
-  const heading=el("div","",details);heading.className="fw-semibold";
-  const summary=el("p","",details);summary.className="small mb-2";
-  const actions=el("div","",details);actions.className="d-flex flex-wrap gap-2 align-items-center";
-  const open=el("a","記事を読む",actions);open.className="btn btn-sm btn-primary";
-  const explore=button("この知識の関係をたどる",()=>follow(selected),actions);
-  const relations=el("details","",details);
-  const relationsTitle=el("summary","接続している記事",relations);relationsTitle.className="small mt-2";
-  const relationList=el("ul","",relations);relationList.className="small mb-0";
-  Object.assign(relationList.style,{maxHeight:"12rem",overflowY:"auto"});
-  let positions=new Map(), nodeEls=new Map(), edgeEls=[], shown=[], width=800,height=400,scale=1,tx=0,ty=0,worldW=800,worldH=400,gesture=null;
-  function apply(){scene.setAttribute("transform","translate("+tx+" "+ty+") scale("+scale+")");}
-  function size(){const rect=svg.getBoundingClientRect();width=Math.max(1,rect.width);height=Math.max(1,rect.height);svg.setAttribute("viewBox","0 0 "+width+" "+height);}
-  function fit(all){
-    size();
-    const fitted=Math.min((width-24)/worldW,(height-24)/worldH,1);
-    scale=all?Math.max(.03,fitted):Math.max(.85,Math.min(1,fitted));
-    tx=Math.max(12,(width-worldW*scale)/2);ty=Math.max(12,(height-worldH*scale)/2);
-    if(all){tx=(width-worldW*scale)/2;ty=(height-worldH*scale)/2;}
-    if(!all&&mode==="overview"&&positions.has(selected)&&overviews.includes(selected)){
-      const p=positions.get(selected);tx=width/2-(p.x+W/2)*scale;
-    }
-    if(!all&&mode==="focus"&&positions.has(focusId)){
-      const p=positions.get(focusId);tx=width/2-(p.x+W/2)*scale;ty=Math.min(12,height/2-(p.y+p.h/2)*scale);
-    }
-    apply();
-  }
-  function zoom(factor,x=width/2,y=height/2){const next=Math.max(.03,Math.min(3,scale*factor));tx=x-(x-tx)*next/scale;ty=y-(y-ty)*next/scale;scale=next;apply();}
-  function remember(){history.push({mode,focusId,selected,scope});}
-  function switchMode(next){if(next===mode)return;remember();mode=next;focusId="";scope=filter.value;render();}
-  function follow(id){if(!byId.has(id))return;remember();mode="focus";focusId=id;selected=id;scope="";render();}
-  function titleLines(id){return wrap(byId.get(id).title,W-28);}
-  function place(id,x,y,caption=""){
-    const lines=titleLines(id),h=Math.max(H,34+lines.length*18+(caption?16:0));
-    positions.set(id,{x,y,h,lines,caption});return h;
-  }
-  function groupBox(x,y,w,h,title){
-    s("rect",{x,y,width:w,height:h,rx:9,fill:"var(--bs-body-bg)",stroke:"var(--bs-border-color)"},boxes);
-    wrap(title,w-24,"600 13px sans-serif").forEach((line,i)=>{
-      const t=s("text",{x:x+12,y:y+19+i*16,"font-size":13,"font-weight":600,fill:"var(--bs-secondary-color)"},boxes);t.textContent=line;
-    });
-  }
-  function groupLayout(){
-    const eligible=id=>byId.has(id)&&(!scope||byId.get(id).domains.includes(scope));
-    const groupsToShow=sections.map(g=>({...g,members:g.members.filter(eligible)})).filter(g=>g.members.length);
-    // Every group remains represented; overview cards are actual articles, not synthetic nodes.
-    const cols=Math.max(1,Math.min(3,Math.floor((width-24)/(W+GAP+22))));
-    const colW=W+22, cell=colW+GAP;
-    let y=0;
-    if(mode==="overview"&&groupsToShow[0]?.title==="全体像"){
-      const g=groupsToShow.shift(), hub=g.members[0], x=(cols-1)*cell/2;
-      const h=place(hub,x+11,32,"全体の入口");groupBox(x,0,colW,h+44,g.title);y=h+64;
-      // Additional collection overviews must also remain reachable.
-      if(g.members.length>1)groupsToShow.unshift({title:"その他の全体像",members:g.members.slice(1)});
-    }
-    for(let i=0;i<groupsToShow.length;i+=cols){
-      let rowH=0;
-      groupsToShow.slice(i,i+cols).forEach((g,j)=>{
-        const x=j*cell, titleHeight=wrap(g.title,colW-24,"600 13px sans-serif").length*16+12;
-        let dy=y+titleHeight+6;
-        const members=mode==="overview"?g.members.slice(0,1):g.members;
-        for(const id of members){dy+=place(id,x+11,dy,mode==="overview"&&g.members.length>1?"テーマ内 "+g.members.length+" 記事":"")+10;}
-        const h=dy-y+2;groupBox(x,y,colW,h,g.title);rowH=Math.max(rowH,h);
-      });
-      y+=rowH+GAP;
-    }
-    worldW=Math.max(colW,cols*cell-GAP);worldH=Math.max(100,y-GAP);
-  }
-  function focusLayout(){
-    const incoming=[],outgoing=[],both=[];
-    const ids=new Set(incident.get(focusId).map(e=>e.source===focusId?e.target:e.source));
-    const ordered=[...ids].sort((a,b)=>byId.get(a).title.localeCompare(byId.get(b).title,"ja"));
-    for(const id of ordered){
-      const es=incident.get(focusId).filter(e=>e.source===id||e.target===id);
-      const from=es.some(e=>e.source===id),to=es.some(e=>e.target===id);
-      (from&&to?both:from?incoming:outgoing).push(id);
-    }
-    const columns=[{title:"この知識を参照する記事",ids:incoming},
-      {title:"探索中の知識 / 双方向の関係",ids:[focusId,...both]},
-      {title:"この知識が参照する記事",ids:outgoing}];
-    const colW=W+24, cell=colW+66;
-    if(width<560){
-      let y=0;
-      for(const col of [columns[1],columns[0],columns[2]]){
-        let dy=y+46;
-        for(const id of col.ids){
-          const es=incident.get(focusId).filter(e=>e.source===id||e.target===id);
-          const caption=id===focusId?"探索の中心":[...new Set(es.map(e=>relation[e.type]))].join(" / ");
-          dy+=place(id,12,dy,caption)+12;
-        }
-        const h=Math.max(84,dy-y);groupBox(0,y,colW,h,col.title);y+=h+GAP;
-      }
-      worldW=colW+56;worldH=y-GAP;return;
-    }
-    let maxH=0;
-    columns.forEach((col,i)=>{
-      const x=i*cell;let y=46;
-      for(const id of col.ids){
-        const es=incident.get(focusId).filter(e=>e.source===id||e.target===id);
-        const caption=id===focusId?"探索の中心":[...new Set(es.map(e=>relation[e.type]))].join(" / ");
-        y+=place(id,x+12,y,caption)+12;
-      }
-      const h=Math.max(112,y);groupBox(x,0,colW,h,col.title);maxH=Math.max(maxH,h);
-    });
-    worldW=cell*2+colW;worldH=maxH;
-  }
-  function edgePath(e){
-    const a=positions.get(e.source),b=positions.get(e.target);
-    if(!a||!b)return;
-    const dx=b.x-a.x,dy=b.y-a.y;
-    const sameCol=Math.abs(dx)<W/2;
-    let x1,y1,x2,y2,path;
-    const offset=e.type==="prerequisite"?5:-5;
-    if(mode==="overview"&&overviews.includes(e.source)&&dy>0){
-      x1=a.x+W/2+offset;y1=a.y+a.h;x2=b.x+W/2+offset;y2=b.y;
-      const mid=(y1+y2)/2;
-      path="M "+x1+" "+y1+" C "+x1+" "+mid+" "+x2+" "+mid+" "+x2+" "+y2;
-    }else if(sameCol){
-      const side=dy>0?1:-1;
-      x1=a.x+(side>0?W:0);x2=b.x+(side>0?W:0);
-      y1=a.y+a.h/2+offset;y2=b.y+b.h/2+offset;
-      const bend=x1+side*(22+Math.min(100,Math.abs(dy)*.09));
-      path="M "+x1+" "+y1+" C "+bend+" "+y1+" "+bend+" "+y2+" "+x2+" "+y2;
-    }else{
-      x1=a.x+(dx>0?W:0);x2=b.x+(dx>0?0:W);
-      y1=a.y+a.h/2+offset;y2=b.y+b.h/2+offset;
-      const mid=(x1+x2)/2;
-      path="M "+x1+" "+y1+" C "+mid+" "+y1+" "+mid+" "+y2+" "+x2+" "+y2;
-    }
-    return path;
-  }
-  function drawEdge(e){
-    const path=edgePath(e);if(!path)return;
-    const p=s("path",{d:path,fill:"none",stroke:colors[e.type],"stroke-width":1.4,"stroke-dasharray":e.type==="prerequisite"?"5 3":"none","marker-end":"url(#kg-"+e.type+")"},edges);
-    s("title",{},p).textContent=byId.get(e.source).title+" → "+byId.get(e.target).title+"（"+relation[e.type]+"）";
-    edgeEls.push({e,p});
-  }
-  function drawCard(id,p){
-    const n=byId.get(id),g=s("g",{"data-id":id,transform:"translate("+p.x+" "+p.y+")",style:"cursor:pointer"},cards);
-    const rect=s("rect",{width:W,height:p.h,rx:7,fill:"var(--bs-body-bg)",stroke:"var(--bs-border-color)","stroke-width":1.5},g);
-    const type=s("text",{x:12,y:19,"font-size":11,fill:"var(--bs-secondary-color)","pointer-events":"none"},g);type.textContent=n.kind;
-    p.lines.forEach((line,i)=>{const t=s("text",{x:12,y:39+i*18,"font-size":14,"font-weight":600,fill:"var(--bs-body-color)","pointer-events":"none"},g);t.textContent=line;});
-    if(p.caption){const t=s("text",{x:12,y:p.h-10,"font-size":11,fill:"var(--bs-secondary-color)","pointer-events":"none"},g);t.textContent=p.caption;}
-    s("title",{},g).textContent=n.title+" — "+n.summary;
-    nodeEls.set(id,{g,rect});
-  }
-  function paintSelection(){
-    const neighbors=new Set((incident.get(selected)||[]).map(e=>e.source===selected?e.target:e.source));
-    for(const [id,{g,rect}] of nodeEls){
-      const active=id===selected;
-      rect.setAttribute("stroke",active?"#333399":neighbors.has(id)?"#64748b":"var(--bs-border-color)");
-      rect.setAttribute("stroke-width",active?3:neighbors.has(id)?1.8:1);
-      g.setAttribute("opacity","1");
-    }
-    for(const {e,p} of edgeEls){
-      const active=e.source===selected||e.target===selected;
-      p.setAttribute("opacity",active?"0.95":selected?"0.17":"0.55");
-      p.setAttribute("stroke-width",active?2.2:1.2);
-      if(active)edges.append(p);
-    }
-    const n=byId.get(selected);details.hidden=!n;explore.disabled=!n;modes.get("focus").disabled=!n;
-    if(!n)return;
-    heading.textContent=n.title;summary.textContent=n.summary;open.href=n.url;
-    relationList.replaceChildren();
-    const related=incident.get(selected);
-    relationsTitle.textContent="接続している記事（"+related.length+" 関係）";
-    for(const e of related){
-      const from=e.source===selected,id=from?e.target:e.source;
-      const li=el("li","",relationList);
-      li.append(document.createTextNode((from?"→ ":"← ")+relation[e.type]+"："));
-      const a=el("a",byId.get(id).title,li);a.href=byId.get(id).url;
-      const b=button("関係を探索",()=>follow(id),li);b.className="btn btn-sm btn-link py-0";
-    }
-  }
-  function choose(id){selected=byId.has(id)?id:"";if([...chooser.options].some(o=>o.value===selected))chooser.value=selected;paintSelection();}
-  function render(){
-    size();boxes.replaceChildren();edges.replaceChildren();cards.replaceChildren();
-    positions=new Map();nodeEls=new Map();edgeEls=[];filter.value=scope;
-    if(mode==="focus"&&byId.has(focusId))focusLayout();else groupLayout();
-    shown=[...positions.keys()];
-    const ids=new Set(shown);
-    const visibleEdges=data.edges.filter(e=>ids.has(e.source)&&ids.has(e.target)&&(mode!=="focus"||e.source===focusId||e.target===focusId));
-    visibleEdges.forEach(drawEdge);positions.forEach((p,id)=>drawCard(id,p));
-    if(!ids.has(selected))selected=mode==="focus"?focusId:shown[0]||"";
-    for(const [key,b] of modes){b.className="btn btn-sm "+(key===mode?"btn-primary":"btn-outline-primary");b.setAttribute("aria-pressed",String(key===mode));}
-    back.disabled=!history.length;filter.disabled=mode==="focus";
-    status.textContent=mode==="overview"?"各テーマの入口記事 "+shown.length+" / 全 "+data.nodes.length+" 記事。全記事表示または記事を選んで探索。":mode==="focus"?"中心記事の直接関係 "+visibleEdges.length+" 件（近傍同士の関係は省略）":"全体図： "+shown.length+" 記事・"+visibleEdges.length+" 関係";
-    refreshChooser();paintSelection();fit(false);
-  }
-  function refreshChooser(){
+  const hint=el("div","ドラッグ：3D回転　Shift＋ドラッグ：移動　ホイール／ピンチ：拡大縮小",hud);hint.className="kg-hint";
+  const legend=el("div","実線：参照　破線：前提知識　矢印：参照元 → 参照先",hud);legend.className="kg-legend";
+  const panel=el("aside");panel.className="kg-panel";panel.hidden=true;panel.setAttribute("aria-label","選択した知識");
+  const close=button("×",()=>select(null),panel);close.className="kg-close";close.setAttribute("aria-label","詳細を閉じる");
+  const category=el("div","",panel);category.className="kg-category";
+  const name=el("h2","",panel);
+  const summary=el("p","",panel);
+  const actions=el("div","",panel);actions.className="kg-actions";
+  const open=el("a","記事を読む ↗",actions);open.className="kg-primary";
+  const focusButton=button("近傍にフォーカス",()=>{focus=!focus;centerOn(selected);paintPanel();invalidate();},actions);
+  const relatedTitle=el("h3","",panel);
+  const related=el("ul","",panel);
+  const accessible=el("p","",hud);accessible.className="visually-hidden";accessible.setAttribute("aria-live","polite");
+  function refreshOptions(){
     const q=search.value.trim().toLocaleLowerCase();
-    chooser.replaceChildren();option(chooser,"","記事名を選んで関係を探索");
-    for(const n of data.nodes.filter(n=>!q||n.title.toLocaleLowerCase().includes(q)||n.id.includes(q)))option(chooser,n.id,n.title);
-    if([...chooser.options].some(o=>o.value===selected))chooser.value=selected;
+    chooser.replaceChildren();option(chooser,"","記事を選択して探索");
+    for(const n of items.filter(n=>(!domain||n.domains.includes(domain))&&(!q||n.title.toLocaleLowerCase().includes(q)||n.id.includes(q))))option(chooser,n.id,n.title);
+    chooser.value=selected?.id||"";
   }
-  search.addEventListener("input",refreshChooser);
-  chooser.addEventListener("change",()=>{if(chooser.value)follow(chooser.value);});
-  filter.addEventListener("change",()=>{scope=filter.value;render();});
-  function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
-  svg.addEventListener("pointerdown",e=>{
-    if(e.button!==0||gesture)return;
-    const p=point(e);gesture={id:e.target.closest("[data-id]")?.dataset.id,p,initial:p,pointer:e.pointerId,moved:false};
-    svg.setPointerCapture(e.pointerId);
+  search.addEventListener("input",refreshOptions);
+  search.addEventListener("keydown",e=>{if(e.key==="Enter"&&chooser.options.length>1){select(byId.get(chooser.options[1].value),true);}});
+  chooser.addEventListener("change",()=>{if(chooser.value)select(byId.get(chooser.value),true);});
+  filter.addEventListener("change",()=>{domain=filter.value;select(null);refreshOptions();invalidate();});
+  function centerOn(n){if(n){cam.center=[...n.p];cam.panX=0;cam.panY=0;cam.zoom=1.65;}else cam=initial();}
+  function select(n,center=false){
+    selected=n||null;hover=null;focus=center&&!!n;
+    if(n&&center)centerOn(n);
+    if(!n)focus=false;
+    if(n&&domain&&!n.domains.includes(domain)){domain="";filter.value="";}
+    refreshOptions();paintPanel();invalidate();
+  }
+  function paintPanel(){
+    panel.hidden=!selected||!exploring;
+    if(!selected)return;
+    category.textContent=[selected.kind,groups[selected.g]?.title||"全体像"].filter(Boolean).join(" / ");
+    name.textContent=selected.title;summary.textContent=selected.summary;open.href=selected.url;
+    focusButton.textContent=focus?"全体との関係を表示":"近傍にフォーカス";focusButton.setAttribute("aria-pressed",String(focus));
+    related.replaceChildren();
+    const list=incident.get(selected.id);
+    relatedTitle.textContent="直接の関係 "+list.length+" 件";
+    for(const e of list){
+      const outgoing=e.source===selected.id,n=outgoing?e.b:e.a;
+      const li=el("li","",related);
+      const tag=el("span",(outgoing?"→ ":"← ")+(e.type==="prerequisite"?"前提知識":"参照"),li);tag.className="kg-relation";
+      const b=button(n.title,()=>select(n,true),li);b.className="kg-related-link";
+    }
+    accessible.textContent=selected.title+"、直接の関係 "+list.length+" 件";
+  }
+  function reset(){cam=initial();domain="";filter.value="";search.value="";select(null);invalidate();}
+  function rotate(y,p){cam.yaw+=y;cam.pitch=Math.max(-Math.PI/2+.02,Math.min(Math.PI/2-.02,cam.pitch+p));invalidate();}
+  function enter(){
+    exploring=true;root.classList.add("kg-exploring");hero.hidden=true;hud.hidden=false;
+    root.setAttribute("aria-label","NEPOBOK 3D知識空間");cam=initial();paintPanel();home.focus();invalidate();
+  }
+  function leave(){
+    exploring=false;root.classList.remove("kg-exploring");hud.hidden=true;panel.hidden=true;hero.hidden=false;
+    reset();explore.focus();invalidate();
+  }
+  const h1=document.createElement("h1");h1.textContent="NEPOBOK";hero.prepend(h1);
+  const explore=button("Explore  →",enter,hero);explore.className="kg-explore";
+  const links=[...hero.querySelectorAll("p")].find(p=>p.querySelector("a.btn"));
+  if(links)hero.insertBefore(explore,links);
+  hero.classList.add("kg-hero");
+  // Move the existing mission (not a duplicate) into an immersive, progressive enhancement.
+  document.body.append(root);root.append(hero);document.body.classList.add("kg-immersive");
+  root.hidden=false;root.setAttribute("aria-label","NEPOBOK");
+  function resize(){
+    const rect=root.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);dpr=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);invalidate();
+  }
+  function invalidate(){if(!raf)raf=requestAnimationFrame(frame);}
+  function frame(t){
+    raf=0;
+    if(!exploring&&!reduced.matches){cam.yaw+=(last?Math.min(t-last,40):0)*.000075;}
+    last=t;draw();
+    if(!exploring&&!reduced.matches&&!document.hidden)invalidate();
+  }
+  function arrow(a,b,col,dashed,alpha){
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+    if(len<a.r+b.r+6)return;
+    const ux=dx/len,uy=dy/len,x=b.x-ux*(b.r+3),y=b.y-uy*(b.r+3);
+    ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=alpha>.5?1.5:.75;
+    ctx.setLineDash(dashed?[4,5]:[]);ctx.beginPath();ctx.moveTo(a.x+ux*a.r,a.y+uy*a.r);ctx.lineTo(x,y);ctx.stroke();
+    ctx.setLineDash([]);
+    if(alpha>.35){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-ux*7-uy*3,y-uy*7+ux*3);ctx.lineTo(x-ux*7+uy*3,y-uy*7-ux*3);ctx.closePath();ctx.fill();}
+  }
+  function draw(){
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    const near=new Set(selected?[selected.id,...incident.get(selected.id).map(e=>e.source===selected.id?e.target:e.source)]:[]);
+    const active=items.filter(n=>(!domain||n.domains.includes(domain))&&(!focus||near.has(n.id)));
+    const projections=new Map();
+    for(const n of active){
+      const p=KG3D.project(n.p,cam,w,h);
+      p.n=n;p.r=Math.max(3.5,Math.min(12,(n.hub?10:4.6+Math.sqrt(n.degree)*.65)*p.scale));projections.set(n.id,p);
+    }
+    drawn=[...projections.values()].sort((a,b)=>a.depth-b.depth);
+    for(const e of edges){
+      const a=projections.get(e.source),b=projections.get(e.target);if(!a||!b)continue;
+      const emphasized=selected&&(e.source===selected.id||e.target===selected.id);
+      arrow(a,b,e.type==="prerequisite"?"#c4b5fd":"#8ca3bc",e.type==="prerequisite",emphasized?.9:selected?.10:.23);
+    }
+    ctx.setLineDash([]);
+    for(const p of drawn){
+      const n=p.n,hot=n===selected||n===hover,dim=selected&&!near.has(n.id);
+      ctx.globalAlpha=hot?1:dim?.24:.9;ctx.fillStyle=color(n);
+      if(hot||n.hub){ctx.shadowColor=color(n);ctx.shadowBlur=hot?20:11;}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      if(hot){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,Math.PI*2);ctx.stroke();}
+    }
+    // Keep labels readable, not scaled to illegible microtext. Prioritize the
+    // selected and hovered nodes, then their neighbors and overview articles.
+    const occupied=[];
+    const rank=p=>(p.n===hover?1e6:p.n===selected?9e5:near.has(p.n.id)?1e4:p.n.hub?5000:0)+p.n.degree*12+p.depth*.02;
+    const candidates=[...drawn].sort((a,b)=>rank(b)-rank(a));
+    const maxLabels=focus?40:Math.min(26,Math.max(8,Math.floor(w*h/29000)));
+    for(const p of candidates){
+      const hot=p.n===selected||p.n===hover;
+      if(!hot&&occupied.length>=maxLabels)continue;
+      if(p.x<0||p.x>w||p.y<0||p.y>h)continue;
+      const text=p.n.title, font=hot?15:12;ctx.font=(hot?"600 ":"500 ")+font+"px system-ui, sans-serif";
+      const limit=Math.min(260,w*.58),lines=[];let line="";
+      for(const char of text){if(line&&ctx.measureText(line+char).width>limit){lines.push(line);line="";}line+=char;}if(line)lines.push(line);
+      const tw=Math.max(...lines.map(l=>ctx.measureText(l).width))+12,th=lines.length*(font+3)+8;
+      const x=Math.max(4,Math.min(w-tw-4,p.x+p.r+7)),y=Math.max(4,Math.min(h-th-4,p.y-th/2));
+      const rect={x,y,w:tw,h:th};
+      if(!hot&&occupied.some(o=>x<o.x+o.w+4&&x+tw+4>o.x&&y<o.y+o.h+3&&y+th+3>o.y))continue;
+      occupied.push(rect);p.label=rect;
+      ctx.globalAlpha=hot?1:selected&&!near.has(p.n.id)?.27:.90;
+      ctx.fillStyle=hot?"#252746":"#101929";ctx.fillRect(x,y,tw,th);
+      ctx.fillStyle=hot?"#fff":"#e2e8f0";ctx.textBaseline="top";
+      lines.forEach((l,i)=>ctx.fillText(l,x+6,y+4+i*(font+3)));
+    }
+    ctx.globalAlpha=1;counter.textContent=active.length+" articles · "+edges.filter(e=>projections.has(e.source)&&projections.has(e.target)).length+" links";
+  }
+  const pointers=new Map();let moved=false,prevPinch=0;
+  function hit(x,y){
+    for(const p of [...drawn].reverse()){
+      if(p.label&&x>=p.label.x&&x<=p.label.x+p.label.w&&y>=p.label.y&&y<=p.label.y+p.label.h)return p.n;
+      if(Math.hypot(p.x-x,p.y-y)<=Math.max(12,p.r+6))return p.n;
+    }return null;
+  }
+  function coords(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  canvas.addEventListener("pointerdown",e=>{
+    if(!exploring||e.button>2)return;
+    if(!pointers.size){moved=false;prevPinch=0;}
+    pointers.set(e.pointerId,coords(e));canvas.setPointerCapture(e.pointerId);canvas.classList.add("kg-dragging");
   });
-  svg.addEventListener("pointermove",e=>{
-    if(!gesture||gesture.pointer!==e.pointerId)return;
-    const p=point(e),dx=p.x-gesture.p.x,dy=p.y-gesture.p.y;
-    if(Math.hypot(p.x-gesture.initial.x,p.y-gesture.initial.y)>4)gesture.moved=true;
-    if(gesture.moved){
-      if(gesture.id){
-        const pos=positions.get(gesture.id),node=nodeEls.get(gesture.id);
-        pos.x+=dx/scale;pos.y+=dy/scale;
-        node.g.setAttribute("transform","translate("+pos.x+" "+pos.y+")");
-        for(const {e,p} of edgeEls)if(e.source===gesture.id||e.target===gesture.id)p.setAttribute("d",edgePath(e));
-      }else{tx+=dx;ty+=dy;apply();}
-    }gesture.p=p;
+  canvas.addEventListener("pointermove",e=>{
+    if(!exploring)return;
+    const p=coords(e),old=pointers.get(e.pointerId);
+    if(!old){const n=hit(p.x,p.y);if(n!==hover){hover=n;canvas.style.cursor=n?"pointer":"grab";invalidate();}return;}
+    const dx=p.x-old.x,dy=p.y-old.y;pointers.set(e.pointerId,p);
+    if(Math.hypot(dx,dy)>1)moved=true;
+    if(pointers.size===2){
+      const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y);
+      if(prevPinch&&dist>0)zoom(dist/prevPinch);prevPinch=dist;moved=true;
+    }else if(e.shiftKey||e.buttons===2||e.buttons===4){cam.panX+=dx;cam.panY+=dy;invalidate();}
+    else rotate(dx*.007,dy*.007);
   });
-  const end=e=>{if(!gesture||gesture.pointer!==e.pointerId)return;if(e.type==="pointerup"&&!gesture.moved&&gesture.id)choose(gesture.id);gesture=null;};
-  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);svg.addEventListener("lostpointercapture",end);
-  svg.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const p=point(e);zoom(e.deltaY<0?1.15:1/1.15,p.x,p.y);},{passive:false});
-  svg.addEventListener("dblclick",e=>{const id=e.target.closest("[data-id]")?.dataset.id;if(id)follow(id);});
-  root.hidden=false;render();
-  // Preserve the selected neighborhood and rebuild the layout on viewport changes.
-  let previousWidth=width;
-  new ResizeObserver(()=>{const w=svg.getBoundingClientRect().width;if(Math.abs(w-previousWidth)>8){previousWidth=w;render();}}).observe(svg);
+  function release(e){
+    const had=pointers.has(e.pointerId);pointers.delete(e.pointerId);prevPinch=0;
+    if(had&&!moved&&!pointers.size&&e.type==="pointerup"){const p=coords(e);select(hit(p.x,p.y));}
+    if(!pointers.size)canvas.classList.remove("kg-dragging");
+  }
+  for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,release);
+  canvas.addEventListener("pointerleave",()=>{hover=null;invalidate();});
+  canvas.addEventListener("contextmenu",e=>e.preventDefault());
+  canvas.addEventListener("wheel",e=>{if(exploring){e.preventDefault();zoom(Math.exp(-e.deltaY*.001));}},{passive:false});
+  canvas.addEventListener("dblclick",e=>{const p=coords(e),n=hit(p.x,p.y);if(n)select(n,true);});
+  root.addEventListener("keydown",e=>{
+    if(!exploring||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.key==="Escape"){e.preventDefault();selected?select(null):leave();}
+  });
+  new ResizeObserver(resize).observe(root);document.addEventListener("visibilitychange",invalidate);
+  reduced.addEventListener?.("change",invalidate);
+  refreshOptions();resize();
 })();

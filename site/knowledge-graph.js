@@ -92,7 +92,7 @@
   button("全体を収める",()=>fit(true),tools);
   button("読みやすい倍率",()=>fit(false),tools);
   for(const [dx,dy,label] of [[140,0,"←"],[-140,0,"→"],[0,140,"↑"],[0,-140,"↓"]])button(label,()=>{tx+=dx;ty+=dy;apply();},tools).setAttribute("aria-label","表示を"+label+"へ移動");
-  const legend=el("p","実線：参照　破線：前提知識　矢印：参照する記事 → 参照される記事。背景ドラッグで移動、ホイール・±で拡大縮小。");
+  const legend=el("p","実線：参照　破線：前提知識　矢印：参照する記事 → 参照される記事。記事カードをドラッグして移動、背景ドラッグでパン、Ctrl＋ホイール・±で拡大縮小。");
   legend.className="small text-body-secondary mt-2 mb-2";
   const details=el("div");details.className="border rounded p-2 mb-2";
   const heading=el("div","",details);heading.className="fw-semibold";
@@ -166,6 +166,19 @@
       {title:"探索中の知識 / 双方向の関係",ids:[focusId,...both]},
       {title:"この知識が参照する記事",ids:outgoing}];
     const colW=W+24, cell=colW+66;
+    if(width<560){
+      let y=0;
+      for(const col of [columns[1],columns[0],columns[2]]){
+        let dy=y+46;
+        for(const id of col.ids){
+          const es=incident.get(focusId).filter(e=>e.source===id||e.target===id);
+          const caption=id===focusId?"探索の中心":[...new Set(es.map(e=>relation[e.type]))].join(" / ");
+          dy+=place(id,12,dy,caption)+12;
+        }
+        const h=Math.max(84,dy-y);groupBox(0,y,colW,h,col.title);y+=h+GAP;
+      }
+      worldW=colW+56;worldH=y-GAP;return;
+    }
     let maxH=0;
     columns.forEach((col,i)=>{
       const x=i*cell;let y=46;
@@ -178,7 +191,7 @@
     });
     worldW=cell*2+colW;worldH=maxH;
   }
-  function drawEdge(e){
+  function edgePath(e){
     const a=positions.get(e.source),b=positions.get(e.target);
     if(!a||!b)return;
     const dx=b.x-a.x,dy=b.y-a.y;
@@ -197,6 +210,10 @@
       const mid=(x1+x2)/2;
       path="M "+x1+" "+y1+" C "+mid+" "+y1+" "+mid+" "+y2+" "+x2+" "+y2;
     }
+    return path;
+  }
+  function drawEdge(e){
+    const path=edgePath(e);if(!path)return;
     const p=s("path",{d:path,fill:"none",stroke:colors[e.type],"stroke-width":1.4,"stroke-dasharray":e.type==="prerequisite"?"5 3":"none","marker-end":"url(#kg-"+e.type+")"},edges);
     s("title",{},p).textContent=byId.get(e.source).title+" → "+byId.get(e.target).title+"（"+relation[e.type]+"）";
     edgeEls.push({e,p});
@@ -272,11 +289,18 @@
     if(!gesture||gesture.pointer!==e.pointerId)return;
     const p=point(e),dx=p.x-gesture.p.x,dy=p.y-gesture.p.y;
     if(Math.hypot(p.x-gesture.initial.x,p.y-gesture.initial.y)>4)gesture.moved=true;
-    if(gesture.moved){tx+=dx;ty+=dy;apply();}gesture.p=p;
+    if(gesture.moved){
+      if(gesture.id){
+        const pos=positions.get(gesture.id),node=nodeEls.get(gesture.id);
+        pos.x+=dx/scale;pos.y+=dy/scale;
+        node.g.setAttribute("transform","translate("+pos.x+" "+pos.y+")");
+        for(const {e,p} of edgeEls)if(e.source===gesture.id||e.target===gesture.id)p.setAttribute("d",edgePath(e));
+      }else{tx+=dx;ty+=dy;apply();}
+    }gesture.p=p;
   });
   const end=e=>{if(!gesture||gesture.pointer!==e.pointerId)return;if(e.type==="pointerup"&&!gesture.moved&&gesture.id)choose(gesture.id);gesture=null;};
   svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);svg.addEventListener("lostpointercapture",end);
-  svg.addEventListener("wheel",e=>{e.preventDefault();const p=point(e);zoom(e.deltaY<0?1.15:1/1.15,p.x,p.y);},{passive:false});
+  svg.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const p=point(e);zoom(e.deltaY<0?1.15:1/1.15,p.x,p.y);},{passive:false});
   svg.addEventListener("dblclick",e=>{const id=e.target.closest("[data-id]")?.dataset.id;if(id)follow(id);});
   root.hidden=false;render();
   // Preserve the selected neighborhood and rebuild the layout on viewport changes.

@@ -1,0 +1,105 @@
+name: Rights clearance
+
+on:
+  pull_request_target:
+    branches: [trunk]
+    types: [opened, reopened, synchronize, edited]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+        type: string
+      head_sha:
+        description: Reviewed head commit SHA (40 hex characters)
+        required: true
+        type: string
+      base_sha:
+        description: Reviewed base commit SHA (40 hex characters)
+        required: true
+        type: string
+      decision:
+        description: Human rights review decision
+        required: true
+        type: choice
+        options:
+          - blocked
+          - cleared_without_cla
+          - cleared_with_cla
+
+permissions:
+  pull-requests: read
+  contents: read
+  statuses: write
+
+concurrency:
+  group: rights-clearance-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: false
+
+jobs:
+  publish-status:
+    if: github.repository == 'nepo-lab/nepobok' && github.ref == 'refs/heads/trunk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+      ACTOR: ${{ github.actor }}
+      TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+      PR: ${{ github.event.pull_request.number || inputs.pr_number }}
+      HEAD_INPUT: ${{ inputs.head_sha }}
+      BASE_INPUT: ${{ inputs.base_sha }}
+      DECISION: ${{ inputs.decision }}
+      CLA_ACTIVE: ${{ vars.CONTENT_CLA_ACTIVE }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Publish exact-head rights status
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]] || exit 1
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            [[ "$ACTOR" == jo7ueb && "$TRIGGERING_ACTOR" == jo7ueb ]] || exit 1
+            [[ "$HEAD_INPUT" =~ ^[0-9a-f]{40}$ && "$BASE_INPUT" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          fi
+          pr_json=$(gh api "repos/$REPO/pulls/$PR")
+          [[ "$(jq -r '.state' <<< "$pr_json")" == open ]] || exit 1
+          [[ "$(jq -r '.base.ref' <<< "$pr_json")" == trunk ]] || exit 1
+          head=$(jq -r '.head.sha' <<< "$pr_json")
+          base=$(jq -r '.base.sha' <<< "$pr_json")
+          [[ "$head" =~ ^[0-9a-f]{40}$ && "$base" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          state=pending
+          description="PR #$PR: human rights review required"
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            [[ "$HEAD_INPUT" == "$head" && "$BASE_INPUT" == "$base" ]] || {
+              echo "Reviewed SHA no longer matches PR; re-review required."
+              exit 1
+            }
+            case "$DECISION" in
+              blocked)
+                state=failure
+                description="PR #$PR: rights clearance blocked"
+                ;;
+              cleared_without_cla)
+                state=success
+                description="PR #$PR: rights cleared; no CLA required"
+                ;;
+              cleared_with_cla)
+                if [[ "$CLA_ACTIVE" == true ]]; then
+                  state=success
+                  description="PR #$PR: rights cleared; CLA verified"
+                else
+                  state=failure
+                  description="PR #$PR: CLA not active"
+                fi
+                ;;
+              *) exit 1 ;;
+            esac
+          fi
+          # Never execute or checkout PR content. All API input is validated above.
+          gh api --method POST "repos/$REPO/statuses/$head" \
+            -f context=rights/clearance -f state="$state" \
+            -f description="$description" -f target_url="$RUN_URL" >/dev/null
+          echo "PR #$PR: $state for head $head (base $base)"
+          [[ "$state" != failure ]]

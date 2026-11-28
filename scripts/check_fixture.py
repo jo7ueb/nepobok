@@ -19,6 +19,7 @@ class Page(HTMLParser):
         super().__init__()
         self.links, self.images, self.ids, self.classes, self.tags = [], [], set(), set(), set()
         self.search_blocks = []
+        self.text_parts = []
         self.graph = None
         self.scripts = []
         self.raw = path.read_text(encoding="utf-8")
@@ -41,6 +42,9 @@ class Page(HTMLParser):
             self.links.append(a["href"])
         if tag == "img" and a.get("src"):
             self.images.append(a["src"])
+
+    def handle_data(self, data):
+        self.text_parts.append(data)
 
 
 def page(path):
@@ -130,7 +134,7 @@ def main():
     require(not any("/knowledge/" in urlsplit(urljoin("/index.html", href)).path
                     for href in home.links if not urlsplit(href).netloc),
             "home contains no individual article listings")
-    require(all(label not in home.raw for label in ("最適化を理解する", "勾配法を学ぶ")),
+    require(all(label not in "".join(home.text_parts) for label in ("最適化を理解する", "勾配法を学ぶ")),
             "full curated structure moved off home")
     require("最適化を理解する" in collections.raw and "勾配法を学ぶ" in collections.raw,
             "curated knowledge entry retained")

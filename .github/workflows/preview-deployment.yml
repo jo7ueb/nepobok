@@ -208,7 +208,7 @@ jobs:
             --dump-header "$RUNNER_TEMP/preview-headers" --output /dev/null "${PREVIEW_URL%/}/"
           grep -Eiq '^x-robots-tag:.*noindex' "$RUNNER_TEMP/preview-headers"
           curl --fail --silent --show-error --max-time 30 "${PREVIEW_URL%/}/search.json" -o /dev/null
-      - name: Update preview status comment
+      - name: Update preview status in PR body and comment
         if: always() && steps.current.outputs.action != ''
         env:
           ACTION: ${{ steps.current.outputs.action }}
@@ -232,11 +232,12 @@ jobs:
           elif [[ "$DELETED" == true ]]; then
             message="PRクローズに伴いプレビューを削除しました。"
           elif [[ -n "$PREVIEW_URL" ]]; then
-            message=$(printf 'プレビュー: %s\n\nPR head: `%s`\n検査済みマージ候補: `%s`' "$PREVIEW_URL" "$HEAD_SHA" "$MERGE_SHA")
+            message=$(printf '**[プレビューサイトを開く](%s)**\n\nPR head: `%s`\n検査済みマージ候補: `%s`' "$PREVIEW_URL" "$HEAD_SHA" "$MERGE_SHA")
           else
             exit 0
           fi
-          body=$(printf '%s\n%s\n\n[実行履歴](%s/%s/actions/runs/%s)' "$marker" "$message" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          status=$(printf '%s\n\nデプロイ処理: `%s`\n[実行履歴](%s/%s/actions/runs/%s)' "$message" "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          body=$(printf '%s\n%s' "$marker" "$status")
           id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" |
             jq -s -r --arg marker "$marker" '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith($marker)))] | last | .id // empty')
           if [[ -n "$id" ]]; then
@@ -244,3 +245,39 @@ jobs:
           else
             gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f "body=$body" >/dev/null
           fi
+
+          # Always expose the latest status above the human-authored PR text.
+          # This step uses only trusted inline code, including on quality failure.
+          mkdir -p "$PREVIEW_DIR"
+          export PREVIEW_STATUS="$status"
+          printf '%s' "$pr" > "$PREVIEW_DIR/pr.json"
+          python3 - "$PREVIEW_DIR/pr.json" "$PREVIEW_DIR/pr-body.md" <<'PY'
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          start = "<!-- nepobok-preview-body:start -->"
+          end = "<!-- nepobok-preview-body:end -->"
+          original = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("body") or ""
+          if original.startswith(start + "\n"):
+              boundary = original.find("\n" + end + "\n\n", len(start))
+              if boundary < 0:
+                  raise SystemExit("Malformed preview block; refusing to overwrite PR body")
+              original = original[boundary + len("\n" + end + "\n\n"):]
+          if start in original or end in original:
+              raise SystemExit("Unexpected preview markers; refusing to overwrite PR body")
+          block = start + "\n" + os.environ["PREVIEW_STATUS"] + "\n" + end + "\n\n"
+          Path(sys.argv[2]).write_text(block + original, encoding="utf-8")
+          PY
+          # Re-read immediately before writing; do not overwrite a detected edit.
+          latest_pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          jq -e --argjson original "$pr" '
+            .body == $original.body and .state == $original.state and
+            .head.sha == $original.head.sha
+          ' <<< "$latest_pr" >/dev/null || {
+            echo 'PR changed while preparing preview status; refusing to overwrite' >&2
+            exit 1
+          }
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            -F "body=@$PREVIEW_DIR/pr-body.md" >/dev/null

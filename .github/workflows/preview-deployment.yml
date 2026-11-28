@@ -79,8 +79,9 @@ jobs:
       HEAD_SHA: ${{ needs.resolve.outputs.head }}
       OPERATION: ${{ needs.resolve.outputs.operation }}
       GH_TOKEN: ${{ github.token }}
-      PREVIEW_DIR: ${{ runner.temp }}/nepobok-preview
     steps:
+      - name: Initialize preview working directory
+        run: printf 'PREVIEW_DIR=%s/nepobok-preview\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Verify current PR and select artifact
         id: current
         run: |

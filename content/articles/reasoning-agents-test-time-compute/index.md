@@ -46,6 +46,14 @@ $$
 
 古典的な探索・計画・強化学習と、言語モデルの候補生成が接続している。反復計算は単一モデルの層共有でも、複数回の外部呼出しでも実現できるが同じ方式ではない。探索の効果は評価器、課題難度、候補間の相関に依存する。長い手順での誤り蓄積、外部入力による指示の攪乱、推論過程の忠実性、計算予算の割当てが研究課題となる。現代のLooped Transformerの実証比較は別途本文精査する。
 
+## 詳細記事への入口
+
+- [CoT・Self-Consistency・探索・検証器](../reasoning-search-verification/index.md)
+- [GRPO・推論モデル](../grpo-reasoning-reinforcement-learning/index.md)
+- [潜在推論・Coconut](../latent-reasoning/index.md)
+- [Looped Transformer・適応的計算深度](../looped-transformer/index.md)
+- [Tool Use・ReAct](../tool-use-agents/index.md)
+
 ## 関連知識
 
 - [言語モデル](../language-foundation-models/index.md)
@@ -54,4 +62,4 @@ $$
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録を確認し、数式は原理の独自解説として記述した。個別実験の詳細・定量結果・後続研究の網羅的な本文精査と独立再現は未実施。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

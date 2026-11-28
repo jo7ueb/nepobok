@@ -80,3 +80,11 @@ SimCLRとBYOLはいずれも2020年の自己教師あり画像表現の代表的
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)：表現の学習とその信頼性を区別する。
 
 確認範囲：上記原著2件の目的関数と実証概要（2026-11-28）。独立再現・後続研究の網羅調査は未実施。
+
+## 詳細記事への入口
+
+- [対照学習・InfoNCE](../contrastive-learning/index.md)
+- [自己蒸留・BYOL](../self-distillation-byol/index.md)
+- [マスク予測・MAE](../masked-modeling/index.md)
+- [転移学習・Domain Adaptation](../transfer-learning-domain-adaptation/index.md)
+

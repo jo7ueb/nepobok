@@ -75,7 +75,7 @@ ResNet原著はImageNetとCIFAR-10の実験で、plain networkとの比較およ
 
 画像解像度を各辺2倍にしてパッチサイズを固定するとパッチ数は4倍となり、密なAttentionのスコア数は概ね16倍になる。CNNでも演算量は解像度の増加に伴って増えるが、異なる演算構成であるため実時間や消費電力は実機で比較する必要がある。
 
-少量データでの帰納バイアスの効果、異なる解像度への転移、頑健性と実機効率の関係が比較上の問いである。CNNの前史、AlexNet、検出・分割の各手法、ViT以降の階層型Attention等は別途調査する。
+少量データでの帰納バイアスの効果、異なる解像度への転移、頑健性と実機効率の関係が比較上の問いである。関連する基本手法は詳細記事に接続し、歴史的変遷と後続研究の定量比較は今後精査する。
 
 ## 主要文献・関連知識
 
@@ -85,3 +85,12 @@ ResNet原著はImageNetとCIFAR-10の実験で、plain networkとの比較およ
 - [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)
 
 確認範囲：上記原著2件の構造と実験概要（2026-11-28）。全画像認識技術の系譜の網羅調査・独立再現は未実施。
+
+## 詳細記事への入口
+
+- [CNN・受容野](../convolutional-neural-networks/index.md)
+- [残差接続](../residual-learning/index.md)
+- [Vision Transformer](../vision-transformer/index.md)
+- [物体検出・YOLO・DETR](../object-detection/index.md)
+- [セグメンテーション・U-Net](../image-segmentation/index.md)
+

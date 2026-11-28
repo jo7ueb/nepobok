@@ -59,6 +59,16 @@ $$
 
 2006年の事前学習と2010年代の教師あり深層学習は対立する思想ではない。2012年のAlexNetは大規模ImageNet画像分類にGPUと深いCNNを適用し、非飽和活性化関数等を利用した [@krizhevsky2012imagenet]。これはデータ・演算基盤・学習方法を組み合わせた実証である。GPU、大規模データ、学習アルゴリズム、モデル構造が相互に変わった。現代の事前学習は主に大規模データから再利用可能な表現・分布を学ぶ役割も持つ。層別学習の必要性、正規化の効果の機序、非BP学習のスケーリングはそれぞれ独立した研究上の問いである。
 
+## 詳細記事への入口
+
+- [RBM・Contrastive Divergence](../restricted-boltzmann-machine/index.md)
+- [DBN・層別事前学習](../deep-belief-network/index.md)
+- [Autoencoder](../autoencoder/index.md)
+- [活性化関数](../activation-functions/index.md)
+- [Xavier・He初期化](../weight-initialization/index.md)
+- [Batch Normalization・Layer Normalization](../neural-normalization/index.md)
+- [残差接続](../residual-learning/index.md)
+
 ## 関連知識
 
 - [学習則と誤差逆伝播](../neural-learning-rules/index.md)
@@ -68,4 +78,4 @@ $$
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録を確認した範囲で位置づけ、数式は一般的な原理の独自解説として記述した。個別の定理・実験条件・定量結果の本文精査、後続研究の網羅的調査、独立再現は未実施である。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

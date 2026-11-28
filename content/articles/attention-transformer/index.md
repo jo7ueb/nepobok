@@ -79,3 +79,11 @@ Saunshiらは、$k$ 層のブロックを $L$ 回反復するモデルと、独�
 - [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)：学習が選択する解の性質。
 
 調査範囲はTransformer・UTの原理解説と、Bahdanauら・Saunshiら・Jeddiらの公開書誌・抄録による追加整理（2026-11-28確認）。新規追加文献の定量結果・定理の精査、独立再現は未実施。
+
+## 詳細記事への入口
+
+- [Looped Transformer・適応的計算深度](../looped-transformer/index.md)
+- [S4・Mamba](../selective-state-space-models/index.md)
+- [FlashAttention](../attention-memory-io/index.md)
+- [KV Cache・推論サービング](../kv-cache-serving/index.md)
+

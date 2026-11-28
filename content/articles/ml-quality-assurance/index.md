@@ -54,6 +54,15 @@ $$
 
 学習時に観測しなかった条件に対する保証、信頼度を利用する判断の設計、形式検証のスケーリング、評価汚染の検出、実環境での安全性が研究課題である。敵対的攻撃・防御の詳細は既存記事へ委ね、形式検証・公平性・プライバシーの主要原著は次の調査対象とする。
 
+## 詳細記事への入口
+
+- [予測確率の校正](../probability-calibration/index.md)
+- [OOD検出](../out-of-distribution-detection/index.md)
+- [形式検証・Reluplex](../neural-network-formal-verification/index.md)
+- [認証付き頑健性・Randomized Smoothing](../certified-robustness/index.md)
+- [差分プライバシー・DP-SGD](../differential-privacy-learning/index.md)
+- [機械学習の公平性](../fairness-in-machine-learning/index.md)
+
 ## 関連知識
 
 - [敵対的攻撃と頑健性](../adversarial-robustness/index.md)
@@ -62,4 +71,4 @@ $$
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録に基づく代表例と一般原理の独自解説である。実験の詳細、後続研究の網羅的精査、独立再現は未実施。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

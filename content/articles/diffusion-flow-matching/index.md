@@ -124,3 +124,11 @@ Latent Diffusion Modelsは事前学習済みAutoencoderによる圧縮表現を�
 - [ニューラルネットワークの最適化](../neural-network-optimization-implicit-bias/index.md)：学習目的と最適化の基礎。
 
 確認範囲は原著2件の数式・実験概要（2026-11-28）。独立再現や現代の生成モデル全体の性能比較は未実施。
+
+## 詳細記事への入口
+
+- [DDPM](../denoising-diffusion/index.md)
+- [Flow Matching](../flow-matching/index.md)
+- [Score-based Generative Model](../score-based-generative-models/index.md)
+- [Diffusion Policy](../diffusion-policy/index.md)
+

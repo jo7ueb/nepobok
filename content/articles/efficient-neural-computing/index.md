@@ -55,7 +55,19 @@ FlashAttentionはタイル分割等によってGPUのメモリ階層間の転送
 
 ## 限界と今後の問い
 
-メモリ階層、キャッシュ、数値形式、並列実行、バッチサイズ、系列長、通信トポロジが実測性能を左右する。精度とレイテンシのトレードオフ、実機上のエネルギー、動的計算の最悪実行時間、量子化と頑健性を評価する必要がある。アクセラレータのデータフロー設計、Rooflineモデル、分散学習、KV cacheの詳細は次の精査対象である。
+メモリ階層、キャッシュ、数値形式、並列実行、バッチサイズ、系列長、通信トポロジが実測性能を左右する。精度とレイテンシのトレードオフ、実機上のエネルギー、動的計算の最悪実行時間、量子化と頑健性を評価する必要がある。各原理は詳細記事で扱う。実機による定量評価は今後の精査対象である。
+
+## 詳細記事への入口
+
+- [量子化・混合精度](../neural-network-quantization/index.md)
+- [枝刈り・疎性](../model-pruning-sparsity/index.md)
+- [Knowledge Distillation](../knowledge-distillation/index.md)
+- [Mixture of Experts](../mixture-of-experts/index.md)
+- [FlashAttention](../attention-memory-io/index.md)
+- [KV Cache・推論サービング](../kv-cache-serving/index.md)
+- [分散学習](../distributed-training/index.md)
+- [Federated Learning](../federated-learning/index.md)
+- [AIアクセラレータ・データフロー](../ai-accelerator-architecture/index.md)
 
 ## 関連知識
 
@@ -65,4 +77,4 @@ FlashAttentionはタイル分割等によってGPUのメモリ階層間の転送
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録に基づく代表例と一般原理の独自解説である。実験の詳細、後続研究の網羅的精査、独立再現は未実施。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

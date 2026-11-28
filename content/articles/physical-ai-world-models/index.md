@@ -54,6 +54,14 @@ VLAではカメラ画像や文章の指示を条件に行動を予測する。�
 
 深層RL、モデルベースRL、模倣学習、マルチモーダル事前学習は相補的である。世界モデルの長期予測誤差、未知物体への転移、リアルタイム性、接触力学、少量の実機データによる適応、検証可能な安全制約が研究課題である。物理環境の変更に対する性能を、学習時の分布と条件を明確にして比較する必要がある。
 
+## 詳細記事への入口
+
+- [世界モデル・Dreamer](../world-models-dreamer/index.md)
+- [Sim2Real・Domain Randomization](../sim-to-real-domain-randomization/index.md)
+- [模倣学習・DAgger](../imitation-learning-dagger/index.md)
+- [VLA・RT-2・OpenVLA](../vision-language-action-models/index.md)
+- [Diffusion Policy](../diffusion-policy/index.md)
+
 ## 関連知識
 
 - [強化学習](../reinforcement-learning-value-policy/index.md)
@@ -63,4 +71,4 @@ VLAではカメラ画像や文章の指示を条件に行動を予測する。�
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録を確認し、数式は原理の独自解説として記述した。個別実験の詳細・定量結果・後続研究の網羅的な本文精査と独立再現は未実施。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

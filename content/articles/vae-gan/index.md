@@ -108,4 +108,11 @@ VAEの再構成結果は条件付き分布の仮定に依存し、ピクセル�
 - Goodfellowら [@goodfellow2014generative]：敵対的な二者最適化による生成学習。
 - [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)：目的関数と到達する解を区別する。
 
-確認範囲：原著2件の目的関数、理論的条件、実験概要（2026-11-28）。後続研究の網羅調査・独立再現は未実施。
+調査範囲：代表原著に基づく原理解説。本文・定量結果の全件再確認、独立再現は未完了。
+
+## 詳細記事への入口
+
+- [VAE・ELBO](../variational-autoencoder/index.md)
+- [GAN](../generative-adversarial-network/index.md)
+- [Autoencoder](../autoencoder/index.md)
+

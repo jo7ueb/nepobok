@@ -67,6 +67,18 @@ $$
 
 2018年頃の言語表現の事前学習、2020年頃の大規模自己回帰と文脈内学習、2022年以降の計算配分・選好学習は相互に補完する。データの重複と評価汚染、長文脈での情報利用、少数言語の能力、学習データの権利、知識更新、事実性が研究課題である。事後学習で観測される能力改善の機序や評価への過適合も今後の精査対象とする。
 
+## 詳細記事への入口
+
+- [Word2Vec・語表現](../word-embeddings/index.md)
+- [Subword Tokenization・BPE](../subword-tokenization/index.md)
+- [BERT](../bert-masked-language-model/index.md)
+- [自己回帰言語モデル・GPT](../autoregressive-language-model/index.md)
+- [Scaling Law・計算最適性](../language-model-scaling-laws/index.md)
+- [LoRA](../lora-parameter-efficient-finetuning/index.md)
+- [RLHF・選好報酬](../rlhf-reward-model/index.md)
+- [DPO](../direct-preference-optimization/index.md)
+- [RAG](../retrieval-augmented-generation/index.md)
+
 ## 関連知識
 
 - [自己回帰と確率密度](../generative-model-density/index.md)
@@ -75,4 +87,4 @@ $$
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録を確認し、数式は原理の独自解説として記述した。個別実験の詳細・定量結果・後続研究の網羅的な本文精査と独立再現は未実施。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

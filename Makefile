@@ -19,6 +19,7 @@ RUN = $(DOCKER) run --rm --init --user "$$(id -u):$$(id -g)" \
 # Deployment container receives only the public output and configuration.
 DEPLOY_RUN = $(DOCKER) run --rm --init --user "$$(id -u):$$(id -g)" \
       --env HOME=/tmp --env CI=true --env WRANGLER_SEND_METRICS=false \
+      --tmpfs /workspace/.wrangler:rw,nosuid,nodev,mode=1777 \
       --mount 'type=bind,source=$(CURDIR)/build/site/_site,target=/workspace/assets,readonly' \
       --mount 'type=bind,source=$(CURDIR)/wrangler.jsonc,target=/workspace/wrangler.jsonc,readonly'
 

@@ -141,7 +141,7 @@ def stage(source, out, fixture=False):
         generated = {"title": meta["title"], "description": meta["summary"]}
         old_ids = sorted(old for old, new in redirects.items() if new == aid)
         if old_ids:
-            generated["aliases"] = [f"../{old}/index.html" for old in old_ids]
+            generated["aliases"] = [f"/knowledge/{old}/index.html" for old in old_ids]
         body = pandoc(["-f", "json", "-t", "markdown", "--wrap=none"],
                       json.dumps(ast, ensure_ascii=False))
         # Preserve normal body semantics; Quarto handles citations, figures and math.

@@ -5,7 +5,7 @@ DOCKER ?= docker
 IMAGE ?= nepobok-dev:local
 PORT ?= 4200
 DEPLOY_IMAGE ?= nepobok-deploy:local
-DEPLOY_TAG ?= local-$(date +%s)-$$
+DEPLOY_TAG ?= local-$$(date +%s)-$$$$
 
 # The source is read-only. Only generated files may be written to build/.
 # Use the caller's UID/GID so generated files remain removable on Linux.
@@ -14,10 +14,10 @@ RUN = $(DOCKER) run --rm --init --user "$$(id -u):$$(id -g)" \
       --mount 'type=bind,source=$(CURDIR),target=/workspace,readonly' \
       --mount 'type=bind,source=$(CURDIR)/build,target=/workspace/build'
 
-.PHONY: help setup build preview test preview-fixture check clean deploy-setup deploy-check deploy
+.PHONY: help setup build preview test preview-fixture check clean validate deploy-setup deploy-check deploy
 
 # Deployment container receives only the public output and configuration.
-DEPLOY_RUN = $(DOCKER) run --rm --init --user "$(id -u):$(id -g)" \
+DEPLOY_RUN = $(DOCKER) run --rm --init --user "$$(id -u):$$(id -g)" \
       --env HOME=/tmp --env CI=true --env WRANGLER_SEND_METRICS=false \
       --mount 'type=bind,source=$(CURDIR)/build/site/_site,target=/workspace/assets,readonly' \
       --mount 'type=bind,source=$(CURDIR)/wrangler.jsonc,target=/workspace/wrangler.jsonc,readonly'
@@ -29,7 +29,8 @@ help:
 	  'make preview          正式サイトのローカルプレビュー' \
 	  'make test             fixtureの生成と受入検査' \
 	  'make preview-fixture  検証用サイトのローカルプレビュー' \
-	  'make check            fixtureの検査と正式サイトの生成' \
+	  'make validate         正本のメタデータ・参照検査' \
+	  'make check            全品質検査と正式サイトの生成' \
 	  'make deploy-check     公開設定のdry run（認証不要）' \
 	  'make deploy           検査済み成果物の公開（認証必要）' \
 	  'make clean            生成物(build/)の削除'
@@ -50,7 +51,11 @@ test: setup
 preview-fixture: setup
 	$(RUN) -p "127.0.0.1:$(PORT):4200" "$(IMAGE)" sh -ec 'python scripts/prepare_site.py --fixture && cd build/fixture && exec quarto preview --host 0.0.0.0 --port 4200 --no-browser'
 
-check: test build
+validate: setup
+	$(RUN) "$(IMAGE)" python scripts/validate.py source
+
+check: validate test build
+	$(RUN) "$(IMAGE)" python scripts/validate.py rendered
 
 clean:
 	rm -rf build/

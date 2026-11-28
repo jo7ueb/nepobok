@@ -116,7 +116,7 @@ jobs:
 
       # Checkout only trusted default-branch code, never PR code in this job.
       - uses: actions/checkout@v4
-        if: steps.current.outputs.action == 'publish' || steps.current.outputs.action == 'cleanup'
+        if: steps.current.outputs.action != ''
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -247,29 +247,11 @@ jobs:
           fi
 
           # Always expose the latest status above the human-authored PR text.
-          # This step uses only trusted inline code, including on quality failure.
+          # This step uses only trusted default-branch code, including on quality failure.
           mkdir -p "$PREVIEW_DIR"
           export PREVIEW_STATUS="$status"
           printf '%s' "$pr" > "$PREVIEW_DIR/pr.json"
-          python3 - "$PREVIEW_DIR/pr.json" "$PREVIEW_DIR/pr-body.md" <<'PY'
-          import json
-          import os
-          import sys
-          from pathlib import Path
-
-          start = "<!-- nepobok-preview-body:start -->"
-          end = "<!-- nepobok-preview-body:end -->"
-          original = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("body") or ""
-          if original.startswith(start + "\n"):
-              boundary = original.find("\n" + end + "\n\n", len(start))
-              if boundary < 0:
-                  raise SystemExit("Malformed preview block; refusing to overwrite PR body")
-              original = original[boundary + len("\n" + end + "\n\n"):]
-          if start in original or end in original:
-              raise SystemExit("Unexpected preview markers; refusing to overwrite PR body")
-          block = start + "\n" + os.environ["PREVIEW_STATUS"] + "\n" + end + "\n\n"
-          Path(sys.argv[2]).write_text(block + original, encoding="utf-8")
-          PY
+          python3 scripts/preview_pr_body.py "$PREVIEW_DIR/pr.json" "$PREVIEW_DIR/pr-body.md"
           # Re-read immediately before writing; do not overwrite a detected edit.
           latest_pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
           jq -e --argjson original "$pr" '

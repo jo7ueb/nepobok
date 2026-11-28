@@ -90,15 +90,26 @@ def main():
                 "domain membership: " + domain)
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
     home = page("index.html")
-    require("最適化を理解する" in home.raw and "勾配法を学ぶ" in home.raw,
-            "curated knowledge entry")
-    require(has_link("index.html", "/knowledge/gradient-descent/"), "curated article on home")
-    require(has_link("index.html", "/knowledge/derivative/"), "unlisted article on home")
-    require("未登録のテーマ" not in home.raw and "未登録の体系" not in home.raw,
-            "empty curated entries omitted")
+    collections = page("collections/index.html")
+    require("原理を理解し、未知を探究する。" in home.raw, "domain-independent mission")
+    require(has_link("index.html", "/collections/"), "curated knowledge entry")
     require(has_link("index.html", "/articles/"), "all articles entry")
-    require(not has_link("index.html", "/domains/") and not has_link("index.html", "/kinds/"),
-            "taxonomy is not primary navigation")
+    require(has_link("index.html", "/domains/"), "secondary domain navigation")
+    for domain in ("mathematics", "artificial-intelligence"):
+        require(has_link("index.html", f"/domains/{domain}/"), "populated root domain: " + domain)
+    require(not has_link("index.html", "/domains/education/"), "empty domain omitted on home")
+    require(not has_link("index.html", "/kinds/"), "kind index remains secondary")
+    require(not any("/knowledge/" in urlsplit(urljoin("/index.html", href)).path
+                    for href in home.links if not urlsplit(href).netloc),
+            "home contains no individual article listings")
+    require(all(label not in home.raw for label in ("最適化を理解する", "勾配法を学ぶ")),
+            "full curated structure moved off home")
+    require("最適化を理解する" in collections.raw and "勾配法を学ぶ" in collections.raw,
+            "curated knowledge entry retained")
+    require(has_link("collections/index.html", "/knowledge/gradient-descent/"), "curated article")
+    require(has_link("collections/index.html", "/knowledge/derivative/"), "unlisted article")
+    require("未登録のテーマ" not in collections.raw and "未登録の体系" not in collections.raw,
+            "empty curated entries omitted")
     for aid in ("gradient-descent", "derivative"):
         require(has_link("articles/index.html", f"/knowledge/{aid}/"), "all articles: " + aid)
     require(has_link("articles/index.html", "/domains/") and

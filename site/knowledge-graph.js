@@ -42,7 +42,7 @@
   }
   const scene=svgEl("g",{},svg), edgeLayer=svgEl("g",{},scene), nodeLayer=svgEl("g",{},scene);
   const controls=el("div"); controls.className="d-flex flex-wrap gap-2 align-items-center mt-2";
-  let scale=1, tx=0, ty=0, selected="", near=false, page=0, shown=[], edges=[], positions=new Map(), gesture=null;
+  let scale=1, tx=0, ty=0, selected="", nearCenter="", page=0, shown=[], edges=[], positions=new Map(), gesture=null;
   const transform=()=>scene.setAttribute("transform", "translate("+tx+" "+ty+") scale("+scale+")");
   const zoom=(factor,x=400,y=210)=>{const next=Math.max(.45,Math.min(4,scale*factor)); tx=x-(x-tx)*next/scale; ty=y-(y-ty)*next/scale; scale=next; transform();};
   button("＋",()=>zoom(1.3),controls).setAttribute("aria-label","拡大");
@@ -50,8 +50,8 @@
   button("表示を戻す",()=>{scale=1;tx=ty=0;transform();},controls);
   const previous=button("前の表示",()=>{page--;render();},controls);
   const next=button("次の表示",()=>{page++;render();},controls);
-  const neighborhood=button("近傍のみ",()=>{near=!near;page=0;render();},controls);
-  const link=el("a","記事を開く",controls); link.hidden=true;
+  const neighborhood=button("近傍のみ",()=>{nearCenter=nearCenter?"":selected;filter.value="";query.value="";page=0;render();},controls);
+  const link=el("a","記事を開く",controls); link.hidden=true; link.className="btn btn-sm btn-primary";
   const legend=el("p","実線：参照 ／ 破線：前提知識（矢印は参照元→参照先）。ノードをドラッグ、背景をドラッグして移動。",root);legend.className="small mt-2 mb-1";
   const colors=el("div"); colors.className="small d-flex gap-2 flex-wrap";
   for(const d of domains) if(data.nodes.some(n=>n.domains.includes(d))){
@@ -60,7 +60,7 @@
   function select(id){
     selected=id; chooser.value=id;
     link.hidden=!byId.has(id); if(!link.hidden){link.href=byId.get(id).url;link.textContent="記事を開く："+byId.get(id).title;}
-    neighborhood.disabled=!id; neighborhood.setAttribute("aria-pressed",String(near));
+    neighborhood.disabled=!id&&!nearCenter; neighborhood.setAttribute("aria-pressed",String(Boolean(nearCenter))); neighborhood.textContent=nearCenter?"近傍表示を解除":"近傍のみ";
     for(const g of nodeLayer.children) {
       const active=g.dataset.id===id;g.querySelector("circle").setAttribute("stroke-width",active?3:1);
     }
@@ -76,29 +76,29 @@
   }
   function render(){
     const q=query.value.trim().toLocaleLowerCase();
-    const neighbors=new Set([selected]);
-    if(near) for(const e of data.edges){if(e.source===selected)neighbors.add(e.target);if(e.target===selected)neighbors.add(e.source);}
-    const matches=data.nodes.filter(n=>(!filter.value||n.domains.includes(filter.value))&&(!q||n.title.toLocaleLowerCase().includes(q)||n.id.includes(q))&&(!near||neighbors.has(n.id)));
+    const neighbors=new Set([nearCenter]);
+    if(nearCenter) for(const e of data.edges){if(e.source===nearCenter)neighbors.add(e.target);if(e.target===nearCenter)neighbors.add(e.source);}
+    const matches=data.nodes.filter(n=>(!filter.value||n.domains.includes(filter.value))&&(!q||n.title.toLocaleLowerCase().includes(q)||n.id.includes(q))&&(!nearCenter||neighbors.has(n.id)));
     page=Math.max(0,Math.min(page,Math.ceil(matches.length/limit)-1));
     shown=matches.slice(page*limit,(page+1)*limit);
     const ids=new Set(shown.map(n=>n.id));
-    if(!ids.has(selected)){selected="";near=false;}
+    if(!ids.has(selected))selected="";
     chooser.replaceChildren(); option(chooser,"","記事を選択"); for(const n of shown)option(chooser,n.id,n.title);
     previous.disabled=page===0;next.disabled=(page+1)*limit>=matches.length;
-    status.textContent="表示 "+shown.length+" / "+matches.length+" 件（全 "+data.nodes.length+" 件）";
+    status.textContent="表示 "+shown.length+" / "+matches.length+" 件（全 "+data.nodes.length+" 件）"+(nearCenter?" ／ "+byId.get(nearCenter).title+" の近傍":"");
     nodeLayer.replaceChildren();edgeLayer.replaceChildren();positions=new Map();
     const count=shown.length;
     shown.forEach((n,i)=>{const a=i*2.3999632297,r=15*Math.sqrt(i);positions.set(n.id,{x:400+Math.cos(a)*r*1.6,y:210+Math.sin(a)*r});});
     edges=data.edges.filter(e=>ids.has(e.source)&&ids.has(e.target)).map(e=>({...e,line:svgEl("line",{stroke:e.type==="prerequisite"?"#333399":"#788394","stroke-width":1.2,"stroke-dasharray":e.type==="prerequisite"?"4 3":"none","marker-end":"url(#kg-"+e.type+")"},edgeLayer)}));
     // Bounded deterministic layout; no animation or all-corpus quadratic simulation.
-    const ps=[...positions.values()];
+    const ps=[...positions.values()], indices=new Map(shown.map((n,i)=>[n.id,i]));
     for(let step=0;step<90;step++){
       const forces=ps.map(p=>({x:(400-p.x)*.015,y:(210-p.y)*.015}));
       for(let i=0;i<count;i++)for(let j=i+1;j<count;j++){
         const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d2=Math.max(16,dx*dx+dy*dy),f=1200/d2/Math.sqrt(d2);
         forces[i].x+=dx*f;forces[i].y+=dy*f;forces[j].x-=dx*f;forces[j].y-=dy*f;
       }
-      for(const e of edges){const a=positions.get(e.source),b=positions.get(e.target),i=shown.findIndex(n=>n.id===e.source),j=shown.findIndex(n=>n.id===e.target),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=.035*(d-85)/d;forces[i].x+=dx*f;forces[i].y+=dy*f;forces[j].x-=dx*f;forces[j].y-=dy*f;}
+      for(const e of edges){const a=positions.get(e.source),b=positions.get(e.target),i=indices.get(e.source),j=indices.get(e.target),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=.035*(d-85)/d;forces[i].x+=dx*f;forces[i].y+=dy*f;forces[j].x-=dx*f;forces[j].y-=dy*f;}
       ps.forEach((p,i)=>{p.x=Math.max(15,Math.min(785,p.x+Math.max(-12,Math.min(12,forces[i].x))));p.y=Math.max(20,Math.min(400,p.y+Math.max(-12,Math.min(12,forces[i].y))));});
     }
     for(const n of shown){
@@ -109,9 +109,9 @@
     }
     paint();select(selected);
   }
-  const reset=()=>{near=false;page=0;render();};
+  const reset=()=>{nearCenter="";page=0;render();};
   filter.addEventListener("change",reset);query.addEventListener("input",reset);
-  chooser.addEventListener("change",()=>{if(near){near=false;render();}select(chooser.value);});
+  chooser.addEventListener("change",()=>select(chooser.value));
   const point=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());};
   svg.addEventListener("pointerdown",e=>{if(e.button!==0||gesture)return;const p=point(e),id=e.target.closest("[data-id]")?.dataset.id;gesture={id,p,initial:p,pointer:e.pointerId,moved:false};svg.setPointerCapture(e.pointerId);});
   svg.addEventListener("pointermove",e=>{if(!gesture||gesture.pointer!==e.pointerId)return;const p=point(e),dx=p.x-gesture.p.x,dy=p.y-gesture.p.y;if(Math.hypot(p.x-gesture.initial.x,p.y-gesture.initial.y)>4)gesture.moved=true;

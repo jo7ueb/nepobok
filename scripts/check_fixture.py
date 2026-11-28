@@ -19,12 +19,19 @@ class Page(HTMLParser):
         super().__init__()
         self.links, self.images, self.ids, self.classes, self.tags = [], [], set(), set(), set()
         self.search_blocks = []
+        self.graph = None
+        self.scripts = []
         self.raw = path.read_text(encoding="utf-8")
         self.feed(self.raw)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.tags.add(tag)
+        if a.get("id") == "knowledge-graph":
+            self.graph = json.loads(a["data-graph"])
+            self.graph_hidden = "hidden" in a
+        if tag == "script" and a.get("src"):
+            self.scripts.append(a["src"])
         if "quarto-include-in-search-index" in a.get("class", "").split():
             self.search_blocks.append((tag, a))
         if a.get("id"):
@@ -91,6 +98,19 @@ def main():
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
     home = page("index.html")
     collections = page("collections/index.html")
+    require(home.graph is not None and home.graph_hidden, "graph payload hidden until JavaScript initializes")
+    require(any(s.endswith("knowledge-graph.js") for s in home.scripts) and
+            (SITE / "knowledge-graph.js").is_file(), "local graph script published")
+    graph_nodes = {n["id"]: n for n in home.graph["nodes"]}
+    require(set(graph_nodes) == {"gradient-descent", "derivative"}, "graph uses only canonical fixture articles")
+    require(all(n["url"] == f"knowledge/{aid}/index.html" and (SITE / n["url"]).is_file()
+                for aid, n in graph_nodes.items()), "all graph node URLs exist")
+    require(set(graph_nodes["gradient-descent"]["domains"]) == {"mathematics", "artificial-intelligence"},
+            "graph preserves multiple root domains")
+    require({(e["source"], e["target"], e["type"]) for e in home.graph["edges"]} == {
+        ("gradient-descent", "derivative", "reference"),
+        ("gradient-descent", "derivative", "prerequisite"),
+    }, "graph distinguishes actual directed reference and prerequisite relationships")
     require("NEPOBOK is Evidence-based, Principle-Oriented Body of Knowledge" in home.raw,
             "formal project name retained on home")
     require("Understand the principles. Explore the unknown." in home.raw,

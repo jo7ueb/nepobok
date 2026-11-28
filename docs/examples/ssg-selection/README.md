@@ -47,12 +47,12 @@ grep -Fq '\eta' "$out/gradient-descent.html"
 
 ## 未実行: SSG・検索の結合検証
 
-実行環境にはHugo、MkDocs、Docusaurus、Sphinx、Quarto、Pagefindがなく、外部ネットワークの名前解決ができないため追加導入できなかった。従って候補の比較は公式文書による確認であり、Hugoの採用は暫定とする。以下は次の検証で確認すべき具体的な手順・判定基準であり、実行済みではない。
+初回検証ではQuarto等のSSGとPagefindを導入できず、結合試験は未実施である。2026-11-28のオーナー決定によりQuartoを採用し、Hugoとの並行PoCは行わない。以下の検証は #7 のMVP受入試験に引き継ぐ。
 
-1. HugoとPandoc、Pagefind extendedを固定バージョンで用意する。fixtureを一時ディレクトリにコピーし、記事を /knowledge/<id>/ に生成する。Pandocの出力は中間生成物とし、必要な本文リンクをAST等で変換する。オリジナルのMarkdownやBibTeXは編集しない。
-2. Hugoの最小テンプレートで分類索引・記事ページ・来歴・前提/逆リンク・旧URLを作る。taxonomy.yml を用い、数学/最適化と人工知能/学習の両方から同じ勾配降下法のURLへ辿れること、親分類からも辿れることを確認する。
+1. Quartoのバージョンを固定する。fixtureから一時的なwebsiteプロジェクトを生成し、記事を /knowledge/<id>/ に配置する。個別BibTeXを集約し、Quarto標準の文献処理を利用する。通常の記事のコード実行は無効とし、オリジナルのMarkdownやBibTeXは編集しない。
+2. Quarto標準のwebsite、listings等を優先し、必要な追加処理で分類索引・記事ページ・来歴・前提/逆リンク・旧URLを作る。taxonomy.yml を用い、数学/最適化と人工知能/学習の両方から同じ勾配降下法のURLへ辿れること、親分類からも辿れることを確認する。
 3. ローカルHTTPサーバで配信し、/knowledge/derivative/#definition、相対SVG、旧ID steepest-gradient-example の転送、数式の実表示と文献一覧を確認する。来歴が初稿AI、執筆・編集AI、ChatGPT (GPT-6.2) と表示されることを確認する。
-4. Pagefind extendedで索引を生成し、lang=jaのページで勾配降下法、本文中の語、GD、gradient descent、数値最適化、LaTeX原文、boyd2004convex等の文献識別子を実際に検索する。必要に応じて明示的な検索用メタデータや数式検索の補助を検討する。記号列の検索性能は未確認。
+4. まずQuarto標準検索で、lang=jaのページについて勾配降下法、本文中の語、GD、gradient descent、数値最適化、LaTeX原文、boyd2004convex等の文献識別子を実際に検索する。不足が確認された場合のみPagefind extended等や検索用メタデータ、数式検索の補助を検討する。記号列の検索性能は未確認。
 5. 一時出力を削除し、正本に変更がないことを確認する。生成物のみでホスティング可能か確認する。
 
-結合検証が終わるまでは #6 の全完了条件を満たしたとは扱わない。#7 の初期スパイクと共通化できるが、採否を確定する前に未達項目を明示し、重大な未達があればQuarto等を再評価する。CI/CDの常設は #10 の範囲とする。
+選定判断は #6 で完了し、未実施の結合検証は #7 の受入条件として管理する。重大な未達があればHugoを再評価する。CI/CDの常設は #10 の範囲とする。

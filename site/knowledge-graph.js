@@ -45,7 +45,7 @@
   for(const [label,dy,dp] of [["←",-.2,0],["→",.2,0],["↑",0,-.2],["↓",0,.2]]){
     button(label,()=>rotate(dy,dp),orbit).setAttribute("aria-label",label+"方向へ回転");
   }
-  const hint=el("div","ドラッグ：3D回転　Shift＋ドラッグ：移動　ホイール／ピンチ：拡大縮小",hud);hint.className="kg-hint";
+  const hint=el("div","背景ドラッグ：回転　ノードドラッグ：移動　Shift＋ドラッグ：パン　ホイール／ピンチ：拡大縮小",hud);hint.className="kg-hint";
   const legend=el("div","実線：参照　破線：前提知識　矢印：参照元 → 参照先",hud);legend.className="kg-legend";
   const panel=el("aside");panel.className="kg-panel";panel.hidden=true;panel.setAttribute("aria-label","選択した知識");
   const close=button("×",()=>select(null),panel);close.className="kg-close";close.setAttribute("aria-label","詳細を閉じる");
@@ -67,7 +67,7 @@
   search.addEventListener("input",refreshOptions);
   search.addEventListener("keydown",e=>{if(e.key==="Enter"&&chooser.options.length>1){select(byId.get(chooser.options[1].value),true);}});
   chooser.addEventListener("change",()=>{if(chooser.value)select(byId.get(chooser.value),true);});
-  filter.addEventListener("change",()=>{domain=filter.value;select(null);refreshOptions();invalidate();});
+  filter.addEventListener("change",()=>{domain=filter.value;cam=initial();select(null);refreshOptions();invalidate();});
   function centerOn(n){if(n){cam.center=[...n.p];cam.panX=0;cam.panY=0;cam.zoom=1.65;}else cam=initial();}
   function select(n,center=false){
     selected=n||null;hover=null;focus=center&&!!n;
@@ -110,6 +110,7 @@
   hero.classList.add("kg-hero");
   // Move the existing mission (not a duplicate) into an immersive, progressive enhancement.
   document.body.append(root);root.append(hero);document.body.classList.add("kg-immersive");
+  for(const region of document.querySelectorAll("#quarto-content, .nav-footer"))region.inert=true;
   root.hidden=false;root.setAttribute("aria-label","NEPOBOK");
   function resize(){
     const rect=root.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);dpr=Math.min(devicePixelRatio||1,2);
@@ -129,7 +130,7 @@
     ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=alpha>.5?1.5:.75;
     ctx.setLineDash(dashed?[4,5]:[]);ctx.beginPath();ctx.moveTo(a.x+ux*a.r,a.y+uy*a.r);ctx.lineTo(x,y);ctx.stroke();
     ctx.setLineDash([]);
-    if(alpha>.35){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-ux*7-uy*3,y-uy*7+ux*3);ctx.lineTo(x-ux*7+uy*3,y-uy*7-ux*3);ctx.closePath();ctx.fill();}
+    if(alpha>.15){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-ux*7-uy*3,y-uy*7+ux*3);ctx.lineTo(x-ux*7+uy*3,y-uy*7-ux*3);ctx.closePath();ctx.fill();}
   }
   function draw(){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -179,7 +180,7 @@
     }
     ctx.globalAlpha=1;counter.textContent=active.length+" articles · "+edges.filter(e=>projections.has(e.source)&&projections.has(e.target)).length+" links";
   }
-  const pointers=new Map();let moved=false,prevPinch=0;
+  const pointers=new Map();let moved=false,prevPinch=0,dragNode=null;
   function hit(x,y){
     for(const p of [...drawn].reverse()){
       if(p.label&&x>=p.label.x&&x<=p.label.x+p.label.w&&y>=p.label.y&&y<=p.label.y+p.label.h)return p.n;
@@ -189,7 +190,7 @@
   function coords(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
   canvas.addEventListener("pointerdown",e=>{
     if(!exploring||e.button>2)return;
-    if(!pointers.size){moved=false;prevPinch=0;}
+    if(!pointers.size){moved=false;prevPinch=0;const p=coords(e);dragNode=e.button===0&&!e.shiftKey?hit(p.x,p.y):null;}
     pointers.set(e.pointerId,coords(e));canvas.setPointerCapture(e.pointerId);canvas.classList.add("kg-dragging");
   });
   canvas.addEventListener("pointermove",e=>{
@@ -202,12 +203,19 @@
       const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y);
       if(prevPinch&&dist>0)zoom(dist/prevPinch);prevPinch=dist;moved=true;
     }else if(e.shiftKey||e.buttons===2||e.buttons===4){cam.panX+=dx;cam.panY+=dy;invalidate();}
-    else rotate(dx*.007,dy*.007);
+    else if(dragNode&&moved){
+      const scale=KG3D.project(dragNode.p,cam,w,h).scale;
+      const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+      dragNode.p[0]+=(dx*cy-dy*sy*sp)/scale;
+      dragNode.p[1]+=dy*cp/scale;
+      dragNode.p[2]+=(-dx*sy-dy*cy*sp)/scale;
+      invalidate();
+    }else rotate(dx*.007,dy*.007);
   });
   function release(e){
     const had=pointers.has(e.pointerId);pointers.delete(e.pointerId);prevPinch=0;
     if(had&&!moved&&!pointers.size&&e.type==="pointerup"){const p=coords(e);select(hit(p.x,p.y));}
-    if(!pointers.size)canvas.classList.remove("kg-dragging");
+    if(!pointers.size){dragNode=null;canvas.classList.remove("kg-dragging");}
   }
   for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,release);
   canvas.addEventListener("pointerleave",()=>{hover=null;invalidate();});

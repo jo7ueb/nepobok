@@ -35,7 +35,7 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
 #knowledge-graph .kg-hero {
   position: absolute; inset: 64px 0 0; margin: 0 auto; width: min(760px, 100%);
   padding: 32px 24px; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; text-align: center; overflow-y: auto;
+  justify-content: center; justify-content: safe center; text-align: center; overflow-y: auto;
 }
 #knowledge-graph .kg-hero h1 {
   color: #fff; font-size: clamp(3rem, 8vw, 6.4rem); font-weight: 750;
@@ -66,7 +66,7 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
 #knowledge-graph .kg-controls input { width: min(190px, 100%); }
 #knowledge-graph .kg-controls select { max-width: min(280px, 100%); }
 #knowledge-graph .kg-controls input::placeholder { color: #b0bcd3; }
-#knowledge-graph .kg-tools { position: absolute; bottom: 38px; left: 0; font-size: .84rem; }
+#knowledge-graph .kg-tools { position: absolute; bottom: 52px; left: 0; font-size: .84rem; }
 #knowledge-graph .kg-orbit { display: flex; gap: 4px; }
 #knowledge-graph .kg-hint, #knowledge-graph .kg-legend { position: absolute; bottom: 17px; left: 0; color: #b1c0d9; font-size: .73rem; background: #0b1223b8; }
 #knowledge-graph .kg-legend { bottom: 0; }
@@ -95,10 +95,10 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
   #knowledge-graph .kg-controls { gap: 4px; }
   #knowledge-graph .kg-controls input { width: 140px; }
   #knowledge-graph .kg-controls select { max-width: 190px; }
-  #knowledge-graph .kg-tools { bottom: 44px; }
+  #knowledge-graph .kg-tools { bottom: 62px; }
   #knowledge-graph .kg-hint { bottom: 19px; font-size: .66rem; }
   #knowledge-graph .kg-legend { font-size: .66rem; }
-  #knowledge-graph .kg-panel { top: auto; bottom: 100px; right: 10px; width: calc(100% - 20px); max-height: 36vh; padding: 12px; }
+  #knowledge-graph .kg-panel { top: auto; bottom: 115px; right: 10px; width: calc(100% - 20px); max-height: 36vh; padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #knowledge-graph .kg-canvas, #knowledge-graph .kg-veil { transition: none; }

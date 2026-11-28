@@ -15,6 +15,17 @@ jobs:
       - name: Test preview automation
         run: python3 -m unittest discover -s scripts -p 'test_preview_*.py'
       - run: make check
+      - name: Test knowledge graph in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nepobok-browser" --no-save --no-package-lock playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/nepobok-browser/node_modules" node scripts/check_graph_browser.cjs
+      - name: Upload graph review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graph-review
+          path: build/graph-review/
+          if-no-files-found: ignore
       - run: make deploy-check
       - run: git diff --exit-code
       - uses: actions/upload-artifact@v4

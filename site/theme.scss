@@ -320,3 +320,38 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
 @media (prefers-reduced-motion: reduce) {
   #knowledge-graph .kg-canvas, #knowledge-graph .kg-veil { transition: none; }
 }
+
+/* Secondary knowledge and provenance stay visible but distinct from the explanation. */
+body:not(.kg-immersive) main.content .nepobok-article-meta {
+  background: $nepo-surface;
+  border: 1px solid #34445f;
+  border-radius: 12px;
+  margin-top: 3rem;
+  padding: 1.25rem clamp(1rem, 3vw, 1.6rem);
+  color: $nepo-muted;
+  font-size: .92rem;
+}
+body:not(.kg-immersive) main.content .nepobok-article-meta h2 {
+  font-size: 1.12rem;
+  color: #dce3ff;
+  margin: 1.6rem 0 .75rem;
+  padding-bottom: .45rem;
+}
+body:not(.kg-immersive) main.content .nepobok-article-meta > :first-child,
+body:not(.kg-immersive) main.content .nepobok-article-meta > :first-child > h2 { margin-top: 0; }
+body:not(.kg-immersive) main.content .nepobok-article-meta > :last-child { margin-bottom: 0; }
+/* Keep Quarto's search UI on the same surfaces, including overlay results. */
+body:not(.kg-immersive) .aa-DetachedFormContainer,
+body:not(.kg-immersive) .aa-DetachedContainer,
+body:not(.kg-immersive) .aa-Panel,
+body:not(.kg-immersive) .aa-Form {
+  --aa-background-color-rgb: 16, 26, 48;
+  --aa-text-color-rgb: 226, 232, 240;
+  --aa-muted-color-rgb: 177, 192, 217;
+  --aa-selected-color-rgb: 165, 180, 252;
+  --aa-selected-color-alpha: .16;
+  --aa-input-border-color-rgb: 82, 97, 122;
+  --aa-input-background-color-rgb: 23, 34, 56;
+}
+body:not(.kg-immersive) .aa-Panel .aa-Item a { color: $nepo-link; }
+body:not(.kg-immersive) .aa-Panel .search-result-text { color: $nepo-muted; }

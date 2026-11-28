@@ -76,6 +76,62 @@ async function main(){
       await context.close();
       console.log("PASS rendered "+key+" viewport: landing, explore, 3D rotation, selection, home");
     }
+
+    // Exercise the shared reader design on the actual rendered fixture and site.
+    function luminance(rgb){
+      const v=rgb.match(/\d+(?:\.\d+)?/g).slice(0,3).map(x=>Number(x)/255)
+        .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+      return .2126*v[0]+.7152*v[1]+.0722*v[2];
+    }
+    function contrast(a,b){
+      const l=[luminance(a),luminance(b)].sort((x,y)=>y-x);
+      return (l[0]+.05)/(l[1]+.05);
+    }
+    fs.mkdirSync("build/reader-review",{recursive:true});
+    for(const [label,viewport] of [["desktop",{width:1440,height:1000}],["mobile",{width:390,height:844}]]){
+      const context=await browser.newContext({viewport,reducedMotion:"reduce"});
+      const page=await context.newPage();
+      await page.goto(url+"/fixture/knowledge/gradient-descent/index.html",{waitUntil:"load"});
+      const main=page.locator("main.content");
+      await main.waitFor();
+      assert.ok(await page.locator("h1.title").isVisible());
+      assert.ok(await main.locator("table").isVisible());
+      assert.ok(await main.locator(".math.display").first().isVisible());
+      assert.ok(await main.locator("pre").first().isVisible());
+      assert.ok(await main.locator(".nepobok-article-meta").isVisible());
+      assert.ok(await main.locator("#refs").isVisible());
+      const colors=await main.evaluate(e=>({
+        body:getComputedStyle(document.body).backgroundColor,
+        text:getComputedStyle(e).color,
+        link:getComputedStyle(e.querySelector("p a")).color,
+        code:getComputedStyle(e.querySelector("pre")).backgroundColor,
+        fig:getComputedStyle(e.querySelector("img")).backgroundColor
+      }));
+      assert.ok(luminance(colors.body)<.1,"dark reader background");
+      assert.ok(contrast(colors.text,colors.body)>=4.5,"body text contrast");
+      assert.ok(contrast(colors.link,colors.body)>=4.5,"link contrast");
+      assert.ok(luminance(colors.code)<.1,"dark code background");
+      assert.ok(luminance(colors.fig)>.8,"diagram background preserves dark source ink");
+      const noOverflow=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3);
+      assert.ok(noOverflow,"reader fits viewport");
+      await page.screenshot({path:"build/reader-review/fixture-"+label+".png",fullPage:true});
+      const contentLink=main.locator('a[href*="derivative/index.html"]').first();
+      await contentLink.click();
+      await page.waitForURL(/derivative\/index\.html/);
+      assert.ok(await page.locator("h1.title").isVisible());
+      const article="attention-transformer";
+      await page.goto(url+"/site/knowledge/"+article+"/index.html",{waitUntil:"load"});
+      assert.ok(await page.locator("h1.title").isVisible());
+      assert.ok(await page.locator("main.content .math.display").first().isVisible());
+      await page.screenshot({path:"build/reader-review/article-"+label+".png",fullPage:true});
+      await page.goto(url+"/site/collections/index.html",{waitUntil:"load"});
+      assert.ok(await page.locator("h1.title").isVisible());
+      assert.ok(await page.locator("main.content a").first().isVisible());
+      await page.screenshot({path:"build/reader-review/collections-"+label+".png"});
+      await context.close();
+      console.log("PASS reader "+label+": contrast, math, table, code, diagram, metadata, navigation, collections");
+    }
+
     const context=await browser.newContext({javaScriptEnabled:false});
     const page=await context.newPage();
     await page.goto(url+"/fixture/index.html");

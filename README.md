@@ -69,11 +69,11 @@ AIによる調査・執筆・編集を活用するが、AI利用を明示し、�
 
 ### 関連規約・整備状況
 
-立ち上げ段階のため、詳細規約と閲覧基盤は未整備である。決定・整備状況は以下の Issue で追跡する。
+立ち上げ段階のため、一部の詳細規約と閲覧基盤は未整備である。整備済みの規約と後続Issueは以下のとおり。
 
 | 項目 | 参照先 |
 | --- | --- |
-| AIエージェント運用規約 | [#2](https://github.com/nepo-lab/nepobok/issues/2) |
+| AIエージェント運用規約 | [AGENTS.md](AGENTS.md)・[GitHub運用規約](docs/governance/github-workflow.md)・[AI利用・安全規約](docs/governance/ai-use.md) |
 | ライセンスの詳細 | [#3](https://github.com/nepo-lab/nepobok/issues/3) |
 | 情報アーキテクチャ | [#4](https://github.com/nepo-lab/nepobok/issues/4) |
 | 執筆規約・品質基準 | [#5](https://github.com/nepo-lab/nepobok/issues/5) |

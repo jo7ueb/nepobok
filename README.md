@@ -69,7 +69,7 @@ AIによる調査・執筆・編集を活用するが、実際のツール名と
 
 ### ローカル閲覧・検証
 
-GNU Make、Python 3.12、Quarto 1.8.27を用意し、リポジトリのルートで `make preview` を実行すると、正式サイトをローカルで閲覧できる。操作一覧は `make help`、ビルド・受入検査は `make check`。詳細は [ビルド手順](docs/design/site-mvp.md) を参照する。
+DockerとGNU Makeを用意し、リポジトリのルートで `make preview` を実行すると、http://localhost:4200/ で正式サイトを閲覧できる。Python・Quarto等の実行環境はDockerで管理するため、ホストへの個別インストールは不要。操作一覧は `make help`、ビルド・受入検査は `make check`。詳細は [ビルド手順](docs/design/site-mvp.md) を参照する。
 
 ### 関連規約・整備状況
 

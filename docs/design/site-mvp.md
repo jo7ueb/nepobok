@@ -4,7 +4,7 @@
 
 ## ビルド
 
-GNU Make、Python 3.12、Quarto 1.8.27（[公式配布](https://quarto.org/docs/download/)）を用意する。MVPではこのバージョンを再現基準とし、更新は別途検証する。POSIXシェル環境（Linux/macOS、WindowsではWSL等）でリポジトリのルートから実行する。
+ホスト側はDocker（BuildKitが利用可能なもの）とGNU Makeを用意する。POSIXシェル環境（Linux/macOS、WindowsではDocker DesktopとWSL等）でリポジトリのルートから実行する。Python 3.12、Quarto 1.8.27、PandocおよびPython依存関係はDockerfileで管理し、ホスト側へのインストールや仮想環境の作成は不要。Dockerイメージは初回に自動構築され、以後はビルドキャッシュを利用する。Quartoはamd64/arm64用の公式パッケージを取得し、SHA-256を照合する。
 
 普段の閲覧・執筆確認は次のコマンドだけでよい。
 
@@ -12,9 +12,11 @@ GNU Make、Python 3.12、Quarto 1.8.27（[公式配布](https://quarto.org/docs/
 make preview
 ```
 
-初回のPython仮想環境作成・依存関係のインストールも自動で行う。正本を編集した後はプレビューを停止し、再度 `make preview` を実行して生成プロジェクトを更新する。生成先のファイルを直接編集しない。
+ブラウザで http://localhost:4200/ を開く。コンテナ内のプレビューをホストのループバックにのみ公開する。ポートが競合する場合は `make preview PORT=4201` のように変更できる。Ctrl+Cで終了する。正本を編集した後はプレビューを停止し、再度 `make preview` を実行して生成プロジェクトを更新する。生成先のファイルを直接編集しない。
 
-`make` または `make help` で利用可能な操作を確認できる。全体のビルド・検査は `make check`、正式サイトの静的ファイル生成のみなら `make build`、検証用サイトの閲覧は `make preview-fixture` を使う。fixtureは検証専用であり正式公開しない。依存関係の準備のみは `make setup`、fixtureの受入検査のみは `make test`、生成物の削除は `make clean` とする。
+`make` または `make help` で利用可能な操作を確認できる。全体のビルド・検査は `make check`、正式サイトの静的ファイル生成のみなら `make build`、検証用サイトの閲覧は `make preview-fixture` を使う。fixtureは検証専用であり正式公開しない。Dockerイメージの準備のみは `make setup`、fixtureの受入検査のみは `make test`、生成物の削除は `make clean` とする。
+
+コンテナは実行ごとに破棄される。正本のマウントは読み取り専用、生成物はホストの build/ に書き出す。実行時はホストのUID/GIDを利用する。CIも同じDockerfileとMakefileを使用する。
 
 正本の記事が未登録の場合、正式サイトは案内・空の分類索引のみを生成する。既存の研究草稿を無断移動・公開しない。記事追加時は information-architecture.md に従って index.md、必要な図、分類・文献を追加する。再生成に手動のナビゲーション登録は不要。生成した build/ はGitに含めない。
 

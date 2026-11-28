@@ -1,0 +1,15 @@
+---
+title: NEPOBOK
+toc: false
+---
+**NEPOBOK is Evidence-based, Principle-Oriented Body of Knowledge**
+
+*Understand the principles. Explore the unknown.*
+
+原理を理解し、未知を探究する。
+
+研究・教育・実務で得た知識を根拠と原理に基づいて体系化する。
+
+- [分野から探す](domains/index.qmd)
+- [記事種別から探す](kinds/index.qmd)
+- [プロジェクトの理念・規約](https://github.com/nepo-lab/nepobok)

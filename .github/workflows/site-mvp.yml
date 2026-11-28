@@ -1,0 +1,32 @@
+name: Quarto MVP
+on:
+  pull_request:
+    paths:
+      - 'Makefile'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'site/**'
+      - 'scripts/**'
+      - 'content/**'
+      - 'references/**'
+      - 'docs/examples/architecture-fixture/**'
+      - '.github/workflows/site-mvp.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make check
+      - run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixture-preview
+          path: build/fixture/_site/
+          include-hidden-files: true
+          if-no-files-found: ignore

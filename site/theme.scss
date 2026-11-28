@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*-- scss:defaults --*/
+$primary: #333399;
+$navbar-bg: #333399;
+$navbar-fg: #ffffff;
+/*-- scss:rules --*/
+main.content {
+  overflow-wrap: anywhere;
+}

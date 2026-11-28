@@ -67,6 +67,10 @@ AIによる調査・執筆・編集を活用するが、実際のツール名と
 
 誤りの指摘や改善提案は [Issues](https://github.com/nepo-lab/nepobok/issues)、変更の提案は Pull Request を通じて受け付ける。変更はレビューを経て取り込む。学生の参加は任意とし、貢献者のクレジット、著作権、公開同意、未発表成果に配慮する。具体的な参加手順と権利保護は [貢献ガイドライン](CONTRIBUTING.md) を参照する。
 
+### ローカル閲覧・検証
+
+DockerとGNU Makeを用意し、リポジトリのルートで `make preview` を実行すると、http://localhost:4200/ で正式サイトを閲覧できる。Python・Quarto等の実行環境はDockerで管理するため、ホストへの個別インストールは不要。操作一覧は `make help`、ビルド・受入検査は `make check`。詳細は [ビルド手順](docs/design/site-mvp.md) を参照する。
+
 ### 関連規約・整備状況
 
 立ち上げ段階のため、一部の詳細規約と閲覧基盤は未整備である。整備済みの規約と後続Issueは以下のとおり。
@@ -78,5 +82,5 @@ AIによる調査・執筆・編集を活用するが、実際のツール名と
 | 情報アーキテクチャ | [#4](https://github.com/nepo-lab/nepobok/issues/4) |
 | 執筆規約・品質基準 | [執筆規約・コンテンツ品質基準](docs/governance/writing-standards.md) |
 | 静的サイトジェネレータの選定 | [#6](https://github.com/nepo-lab/nepobok/issues/6) |
-| 閲覧基盤の構築 | [#7](https://github.com/nepo-lab/nepobok/issues/7) |
+| 閲覧基盤の構築 | [Quarto MVP・ビルド手順](docs/design/site-mvp.md)・[#7](https://github.com/nepo-lab/nepobok/issues/7) |
 | 貢献ガイドライン | [CONTRIBUTING.md](CONTRIBUTING.md) |

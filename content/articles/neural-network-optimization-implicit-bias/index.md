@@ -159,4 +159,11 @@ Dinhらはこの種の再スケーリング対称性を用い、1隠れ層のReL
 
 ## 関連知識
 
-[AI研究全体マップ](../../../docs/research-drafts/ai-research-map.md) のA1・D1に対応する。BP・代替学習則の詳細は [#27](https://github.com/nepo-lab/nepobok/issues/27)、表現能力と線形領域は [#28](https://github.com/nepo-lab/nepobok/issues/28)、特徴学習と頑健性は [#29](https://github.com/nepo-lab/nepobok/issues/29) の担当範囲である。これらの正式記事への相互参照と共通索引は親 [#9](https://github.com/nepo-lab/nepobok/issues/9) で実在確認のうえ接続する。
+- [AI研究全体マップ](../ai-research-map/index.md)
+- [BPと代替学習則](../neural-learning-rules/index.md)
+- [ニューラルネットワークの表現能力](../neural-network-expressivity/index.md)
+- [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
+- [SGD・Momentum・Adam・AdamW](../stochastic-gradient-optimization/index.md)
+- [Xavier・He初期化](../weight-initialization/index.md)
+- [Neural Tangent Kernel](../neural-tangent-kernel/index.md)
+- [汎化・補間・Double Descent](../generalization-double-descent/index.md)

@@ -134,4 +134,9 @@ CIFAR-10とTiny-ImageNetを対象に、教師あり学習、対照学習（SimCL
 
 ## 関連知識
 
-領域マップのB1（表現学習）、D2（頑健性・品質保証）に対応する。敵対的サンプルの発生原理は [#25](https://github.com/nepo-lab/nepobok/issues/25)、攻撃・評価は [#26](https://github.com/nepo-lab/nepobok/issues/26)、学習則は [#27](https://github.com/nepo-lab/nepobok/issues/27)、表現能力は [#28](https://github.com/nepo-lab/nepobok/issues/28)、最適化と暗黙的バイアスは [#30](https://github.com/nepo-lab/nepobok/issues/30) が担当する。記事が統合された後、親Issue #9 において正式な相互参照を接続する。
+- [AI研究全体マップ](../ai-research-map/index.md)
+- [敵対的サンプルの発見と発生原理](../adversarial-example-origins/index.md)
+- [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
+- [BPと代替学習則](../neural-learning-rules/index.md)
+- [ニューラルネットワークの表現能力](../neural-network-expressivity/index.md)
+- [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)

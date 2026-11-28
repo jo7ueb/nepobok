@@ -107,6 +107,10 @@ HoらのDDPMは既存の拡散確率モデルとdenoising score matchingの関�
 
 拡散モデルを全て確率的サンプラーに限定することはできない。連続時間の拡散には決定論的ODEによる表現もあり、Flow Matchingも拡散型の確率経路を扱える。上表は原型の比較であって、相互排他的な分類ではない。
 
+### 潜在空間での拡散
+
+Latent Diffusion Modelsは事前学習済みAutoencoderによる圧縮表現を対象に拡散過程を学ぶ [@rombach2022latentdiffusion]。画素空間より小さな潜在空間での反復は演算負荷を下げる狙いがあるが、表現の圧縮誤差が生成結果を制約する。文章などの条件付けと、拡散をどの空間で計算するかは別の設計判断である。
+
 ## 限界と未解決課題
 
 速度場の近似誤差や数値積分の離散化誤差は生成結果に影響する。条件付き軌道が直線でも、学習される周辺速度場の軌道が必ず直線になるわけではない。モデル評価回数、演算量、実測遅延、生成品質を区別する必要がある。
@@ -120,3 +124,11 @@ HoらのDDPMは既存の拡散確率モデルとdenoising score matchingの関�
 - [ニューラルネットワークの最適化](../neural-network-optimization-implicit-bias/index.md)：学習目的と最適化の基礎。
 
 確認範囲は原著2件の数式・実験概要（2026-11-28）。独立再現や現代の生成モデル全体の性能比較は未実施。
+
+## 詳細記事への入口
+
+- [DDPM](../denoising-diffusion/index.md)
+- [Flow Matching](../flow-matching/index.md)
+- [Score-based Generative Model](../score-based-generative-models/index.md)
+- [Diffusion Policy](../diffusion-policy/index.md)
+

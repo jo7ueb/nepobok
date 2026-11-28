@@ -1,0 +1,30 @@
+---
+schema_version: 1
+id: transfer-learning-domain-adaptation
+title: "転移学習とDomain Adaptation"
+summary: "学習済み表現の再利用と分布の差に対する学習を区別する。"
+kind: method
+domains: [artificial-intelligence, mathematics]
+provenance:
+  initial_creation: ai
+  human_contribution: false
+  ai_contributors:
+    - tool: ChatGPT
+      model: GPT-6.2
+---
+
+## 原理
+
+源領域 $P_S(x,y)$ と対象領域 $P_T(x,y)$ が異なる場合、源領域で学んだ特徴抽出器を対象領域で固定して分類ヘッドだけ学ぶ方法と、全体または一部をfine-tuningする方法がある。転移効果は領域間の特徴・ラベル関係の共有に依存する。
+
+Domain-Adversarial Neural Networkでは特徴抽出器 $F$、分類器 $C$、領域識別器 $D$ を設け、分類損失を減らしつつ、源・対象の識別が困難な特徴を学ぶ [@ganin2016domainadversarial]。概念的な目的は $\min_{F,C}\max_D (L_{\rm cls}-\lambda L_{\rm dom})$ である。領域識別器は領域分類損失を減らし、特徴抽出器は逆方向の信号を受ける。
+
+例えば照明だけが異なる画像の分類なら照明依存の特徴を弱めることが役立つ可能性がある。一方、対象領域でラベルと照明の関係そのものが変われば領域不変な特徴だけでは足りない。
+
+## 限界
+
+対象ラベルの有無、ラベル集合、クラス比率、条件付き分布の変化を区別する。負の転移が起こり得るため対象領域の独立データで評価する。[自己教師あり学習](../self-supervised-contrastive-learning/index.md)、[Sim2Real](../sim-to-real-domain-randomization/index.md)を参照。
+
+## 調査範囲
+
+数式・例は独自解説。参照文献は既存書誌または今回確認した公開書誌・抄録に基づく。実験条件・定理の完全な精読と独立再現は未実施。

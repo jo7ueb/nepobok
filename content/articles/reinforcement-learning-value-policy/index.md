@@ -123,4 +123,14 @@ $$
 - Schulmanら [@schulman2017proximal]：PPOの代理目的とベンチマーク。2017年のarXivプレプリントとして参照する。
 - [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)：目的関数と最適化による解の選択。
 
-確認範囲：原著2件の学習方法と評価概要（2026-11-28）。独立再現・理論と後続手法の網羅調査は未実施。
+調査範囲：代表原著に基づく原理解説。本文・定量結果の全件再確認、独立再現は未完了。
+
+## 詳細記事への入口
+
+- [DQN](../deep-q-network/index.md)
+- [方策勾配・PPO](../policy-gradient-ppo/index.md)
+- [Soft Actor-Critic](../soft-actor-critic/index.md)
+- [オフライン強化学習](../offline-reinforcement-learning/index.md)
+- [AlphaGo・MuZero・探索と計画](../planning-model-based-rl/index.md)
+- [GRPO・推論モデル](../grpo-reasoning-reinforcement-learning/index.md)
+

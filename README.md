@@ -50,3 +50,35 @@ NEPOBOK（ネポボック）は、研究、教育、実務および日常の探�
 | DRY | 共通の知識を重複して管理せず、適切に相互参照する。 |
 
 閲覧基盤は知識へのアクセス手段であり、NEPOBOKそのものではない。静的サイトジェネレータはコンテンツの要求を整理した後に選定する。
+
+## 公開・運営方針
+
+本プロジェクトは公開リポジトリで運営する。個人のライフワークとしての継続性を保ちつつ、公開可能な知識を社会へ還元する。学生や外部の研究者・技術者による自発的な貢献を歓迎する。
+
+事実、原著の主張、実証結果、仮説、執筆者の考察を区別し、原典に遡れるようにする。数式は記号の意味、何を計算しているか、なぜ必要かを平易な日本語で説明する。必要に応じて直感的説明、図解、具体例を加え、共通の数学概念は相互参照する。
+
+AIによる調査・執筆・編集を活用するが、AI利用を明示し、出典の検証と人間によるレビューを重視する。分からないことや未検証の主張を確定した知識として扱わない。
+
+### ライセンス
+
+オリジナルの知識コンテンツは CC BY 4.0、ビルド・支援コードは MIT License とする方針である。第三者著作物にはそれぞれの権利条件が適用される。ライセンス本文と適用範囲は [#3](https://github.com/nepo-lab/nepobok/issues/3) で整備予定であり、現段階では未整備である。
+
+### 貢献方法
+
+誤りの指摘や改善提案は [Issues](https://github.com/nepo-lab/nepobok/issues)、変更の提案は Pull Request を通じて受け付ける。変更はレビューを経て取り込む。学生の参加は任意とし、貢献者のクレジット、著作権、公開同意、未発表成果に配慮する。
+
+### 関連規約・整備状況
+
+立ち上げ段階のため、詳細規約と閲覧基盤は未整備である。決定・整備状況は以下の Issue で追跡する。
+
+| 項目 | 参照先 |
+| --- | --- |
+| AIエージェント運用規約 | [#2](https://github.com/nepo-lab/nepobok/issues/2) |
+| ライセンスの詳細 | [#3](https://github.com/nepo-lab/nepobok/issues/3) |
+| 情報アーキテクチャ | [#4](https://github.com/nepo-lab/nepobok/issues/4) |
+| 執筆規約・品質基準 | [#5](https://github.com/nepo-lab/nepobok/issues/5) |
+| 静的サイトジェネレータの選定 | [#6](https://github.com/nepo-lab/nepobok/issues/6) |
+| 閲覧基盤の構築 | [#7](https://github.com/nepo-lab/nepobok/issues/7) |
+| 貢献ガイドライン | [#11](https://github.com/nepo-lab/nepobok/issues/11) |
+
+<!-- AI-assisted draft: ChatGPT; based on project owner decisions. -->

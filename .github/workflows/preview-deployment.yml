@@ -163,21 +163,36 @@ jobs:
           else
             [[ "$(jq -r .state <<< "$pr")" == closed ]] || exit 0
           fi
-          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          : "${CLOUDFLARE_API_TOKEN:?Missing preview API token}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          mkdir -p "$PREVIEW_DIR/output"
+          rm -f "$PREVIEW_DIR/output/result.ndjson"
           # No PR code, configuration, hooks, or package installation with credentials.
           wrangler=(docker run --rm --init --user "$(id -u):$(id -g)"
-            -e HOME=/tmp -e CI=true -e WRANGLER_SEND_METRICS=false
+            -e HOME=/tmp -e CI=true -e WRANGLER_SEND_METRICS=false -e FORCE_COLOR=0
+            -e WRANGLER_OUTPUT_FILE_PATH=/output/result.ndjson
+            --mount "type=bind,source=$PREVIEW_DIR/output,target=/output"
             -e CLOUDFLARE_API_TOKEN -e CLOUDFLARE_ACCOUNT_ID
             --tmpfs /workspace/.wrangler:rw,nosuid,nodev,mode=1777
             --mount "type=bind,source=$PREVIEW_DIR/assets,target=/workspace/assets,readonly"
             --mount "type=bind,source=$PREVIEW_DIR/wrangler.jsonc,target=/workspace/wrangler.jsonc,readonly"
             nepobok-preview-deploy wrangler)
           if [[ "$OPERATION" == cleanup ]]; then
-            "${wrangler[@]}" preview delete --name "pr-$PR_NUMBER" --skip-confirmation
+            # Cloudflare returns 10025 if the named preview does not exist.
+            # Treat only that specific API error as successful cleanup.
+            if ! "${wrangler[@]}" preview delete --name "pr-$PR_NUMBER" --skip-confirmation > "$PREVIEW_DIR/output/delete.log" 2>&1; then
+              if ! grep -Fq "Preview not found. [code: 10025]" "$PREVIEW_DIR/output/delete.log"; then
+                cat "$PREVIEW_DIR/output/delete.log" >&2
+                exit 1
+              fi
+              echo "Preview already absent."
+            fi
             echo 'deleted=true' >> "$GITHUB_OUTPUT"
           else
-            output=$("${wrangler[@]}" preview --name "pr-$PR_NUMBER" --ignore-base-config --json)
-            url=$(jq -er '.preview.urls[0]' <<< "$output")
+            # Static Assets progress contaminates stdout even with --json (workers-sdk #16028).
+            # Use the supported NDJSON output file, outside the public assets directory.
+            "${wrangler[@]}" preview --name "pr-$PR_NUMBER" --ignore-base-config
+            url=$(python3 scripts/preview_output.py "$PREVIEW_DIR/output/result.ndjson" "$PR_NUMBER")
             [[ "$url" =~ ^https://pr-$PR_NUMBER-nepobok-preview\.[a-z0-9-]+\.workers\.dev/?$ ]] || {
               echo 'Unexpected preview URL' >&2; exit 1;
             }

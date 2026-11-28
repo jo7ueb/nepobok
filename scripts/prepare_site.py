@@ -130,6 +130,7 @@ def stage(source, out, fixture=False):
     redirects = read_yaml(source / "content/redirects.yml") or {}
     articles = {}
     incoming = defaultdict(set)
+    relationships = set()
     for path in sorted((source / "content/articles").glob("*/index.md")):
         meta, body = read_article(path)
         ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
@@ -142,15 +143,23 @@ def stage(source, out, fixture=False):
                     image=node["t"] == "Image")
                 if dest is not None:
                     incoming[dest].add(meta["id"])
+                    relationships.add((meta["id"], dest, "reference"))
             elif node.get("t") == "Math":
                 math.add(node["c"][1])
             elif node.get("t") == "Cite":
                 citations.update(c["citationId"] for c in node["c"][0])
         for dest in meta.get("prerequisites", []):
             incoming[dest].add(meta["id"])
+            relationships.add((meta["id"], dest, "prerequisite"))
         articles[meta["id"]] = (meta, path, ast, math, citations)
     if set(incoming) - set(articles):
         raise ValueError(f"Missing referenced articles: {set(incoming) - set(articles)}")
+    graph = {
+        "nodes": [{"id": aid, "title": m["title"], "domains": sorted({d.split("/")[0] for d in m["domains"]}),
+                   "url": f"knowledge/{aid}/index.html"} for aid, (m, *_) in articles.items()],
+        "edges": [{"source": a, "target": b, "type": kind} for a, b, kind in sorted(relationships) if a != b],
+        "domains": {d: taxonomy[d]["title"] for d in sorted(taxonomy) if "/" not in d},
+    }
     bibliography = sorted((source / "references").glob("*.bib"))
     if bibliography:
         (out / "bibliography.bib").write_text(
@@ -211,6 +220,9 @@ def stage(source, out, fixture=False):
             f.write(link("分野から探す", "domains/index.qmd") + "：" + examples + "\n\n")
         if not articles:
             f.write("知識記事は準備中です。\n\n")
+        if articles:
+            payload = escape(json.dumps(graph, ensure_ascii=False), quote=True)
+            f.write("\n```{=html}\n" + f'<div id="knowledge-graph" data-graph="{payload}" hidden></div>' + "\n<script src='knowledge-graph.js' defer></script>\n```\n\n")
         f.write(link("NEPOBOKについて", f"{repository_url.rstrip('/')}/blob/"
                      f"{quote(repository_branch, safe='')}/README.md") + "\n")
     write_page(out / "articles/index.qmd", {"title": "全記事一覧", "toc": False},

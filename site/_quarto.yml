@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _site
+  resources:
+    - knowledge-graph.js
 website:
   title: NEPOBOK
   repo-url: https://github.com/nepo-lab/nepobok

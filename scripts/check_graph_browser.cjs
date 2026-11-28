@@ -49,6 +49,11 @@ async function main(){
       await page.getByRole("button",{name:/Explore/}).waitFor();
       assert.ok(await stage.locator(".kg-hero").isVisible());
       assert.ok(await stage.locator(".kg-hero h1").textContent()==="NEPOBOK");
+      const credit=stage.locator(".kg-hero .nepobok-project-credit");
+      assert.ok(await credit.isVisible());
+      assert.match(await credit.textContent(),/Founded and maintained by /);
+      const creditHref=await credit.getAttribute("href");
+      assert.match(creditHref,/about\//);
       const box=await stage.boundingBox();
       assert.ok(box.width>=viewport.width-2&&box.height>=viewport.height-2);
       assert.match(await canvas.evaluate(e=>getComputedStyle(e).filter),/blur/);
@@ -82,6 +87,14 @@ async function main(){
     assert.ok(await page.locator("#nepobok-hero").isVisible());
     assert.ok(!(await page.locator("#knowledge-graph").isVisible()));
     assert.ok(await page.getByRole("link",{name:"全記事一覧",exact:true}).first().isVisible());
+    assert.ok(await page.locator("#nepobok-hero .nepobok-project-credit").isVisible());
+    await page.goto(url+"/fixture/knowledge/gradient-descent/index.html");
+    const footerCredit=page.locator(".nav-footer").getByRole("link",{name:/Founded and maintained by /});
+    assert.ok(await footerCredit.isVisible());
+    await footerCredit.click();
+    await page.waitForURL(/\/about\/(?:index\.html)?$/);
+    assert.ok(await page.getByRole("heading",{name:"Contributors",exact:true}).isVisible());
+    await page.screenshot({path:"build/graph-review/fixture-about.png"});
     await context.close();
     console.log("PASS JavaScript disabled fallback");
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

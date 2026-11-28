@@ -176,29 +176,43 @@ def stage(source, out, fixture=False):
         overview = collection.get("overview")
         if overview in articles:
             featured.add(overview)
-            topics.extend(["まずは " + article_link(overview, "knowledge/") + " から全体像をつかむ。", ""])
+            topics.extend(["まずは " + article_link(overview, "../knowledge/") + " から全体像をつかむ。", ""])
         for topic in collection["topics"]:
             ids = [aid for aid in topic["articles"] if aid in articles]
             if not ids:
                 continue
             featured.update(ids)
             topics.extend(["### " + md_text(topic["title"]), "", md_text(topic["description"]),
-                           "", listing(ids, "knowledge/", ordered=True), ""])
+                           "", listing(ids, "../knowledge/", ordered=True), ""])
         if topics:
             sections.extend(["## " + md_text(collection["title"]), "",
                              md_text(collection["description"]), "", *topics])
     remaining = set(articles) - featured
     if remaining:
         sections.extend(["## " + ("そのほかの知識" if featured else "読み始める"),
-                         "", listing(remaining, "knowledge/"), ""])
+                         "", listing(remaining, "../knowledge/"), ""])
     if not sections:
         sections.extend(["知識記事は準備中です。", ""])
-    sections.extend(["## 個別の記事を探す", "",
-                     "右上の検索から技術名・用語を検索できます。",
-                     "", "- " + link("全記事一覧", "articles/index.qmd"),
-                     "- [プロジェクトの理念・規約](" + repository_url + ")", ""])
+    write_page(out / "collections/index.qmd", {"title": "知識体系をたどる"},
+               "関心のあるテーマから読み始め、関連する原理や研究へ進めます。読む順番は自由です。\n\n"
+               + "\n".join(sections))
+
+    # Bound the landing page independently of article and domain counts.
+    root_domains = [d for d in sorted(taxonomy) if "/" not in d
+                    and any(any(ad == d or ad.startswith(d + "/") for ad in m["domains"])
+                            for m, *_ in articles.values())]
     with (out / "index.qmd").open("a", encoding="utf-8") as f:
-        f.write("\n" + "\n".join(sections))
+        f.write("\n")
+        if root_domains:
+            examples = " · ".join(link(taxonomy[d]["title"], "domains/" + d + "/index.qmd")
+                                  for d in root_domains[:4])
+            if len(root_domains) > 4:
+                examples += " · ほか"
+            f.write(link("分野から探す", "domains/index.qmd") + "：" + examples + "\n\n")
+        if not articles:
+            f.write("知識記事は準備中です。\n\n")
+        f.write(link("NEPOBOKについて", f"{repository_url.rstrip('/')}/blob/"
+                     f"{quote(repository_branch, safe='')}/README.md") + "\n")
     write_page(out / "articles/index.qmd", {"title": "全記事一覧", "toc": False},
                f"全 {len(articles)} 件の知識記事。検索や分類も利用できます。\n\n"
                + listing(articles, "../knowledge/")
@@ -271,9 +285,7 @@ def stage(source, out, fixture=False):
                    "## 記事\n\n" + listing(ids, prefix))
     write_page(out / "domains/index.qmd", {"title": "分野から探す"},
                "\n".join("- " + link(taxonomy[d]["title"], d + "/index.qmd")
-                         for d in sorted(taxonomy) if "/" not in d
-                         and any(any(ad == d or ad.startswith(d + "/") for ad in m["domains"])
-                                 for m, *_ in articles.values())) or "分野は準備中です。")
+                         for d in root_domains) or "分野は準備中です。")
     for kind, label in KINDS.items():
         write_page(out / "kinds" / kind / "index.qmd", {"title": label},
                    listing([aid for aid, (m, *_) in articles.items() if m["kind"] == kind],

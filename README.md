@@ -61,7 +61,7 @@ AIによる調査・執筆・編集を活用するが、実際のツール名と
 
 ### ライセンス
 
-オリジナルの知識コンテンツは CC BY 4.0、ビルド・支援コードは MIT License とする方針である。第三者著作物にはそれぞれの権利条件が適用される。ライセンス本文と適用範囲は [#3](https://github.com/nepo-lab/nepobok/issues/3) で整備予定であり、現段階では未整備である。
+オリジナルの知識コンテンツ・独自図表・管理文書は [CC BY-NC-SA 4.0](LICENSE-CC-BY-NC-SA-4.0)、独自サンプルコードおよびビルド・支援コードは [GPL-3.0-or-later](LICENSE-GPL-3.0) とする。知識の学習・活用を歓迎し、コンテンツそのものの営利利用でライセンスの許諾範囲を超える場合は別途許諾と適切な対価を求める。第三者著作物にはそれぞれの権利条件が適用される。適用範囲、帰属表示、引用・図表の扱いは [ライセンス規約](docs/governance/licensing.md) を参照する。
 
 ### 貢献方法
 
@@ -74,7 +74,7 @@ AIによる調査・執筆・編集を活用するが、実際のツール名と
 | 項目 | 参照先 |
 | --- | --- |
 | AIエージェント運用規約 | [AGENTS.md](AGENTS.md)・[GitHub運用規約](docs/governance/github-workflow.md)・[AI利用・安全規約](docs/governance/ai-use.md) |
-| ライセンスの詳細 | [#3](https://github.com/nepo-lab/nepobok/issues/3) |
+| ライセンスの詳細 | [ライセンス規約](docs/governance/licensing.md) |
 | 情報アーキテクチャ | [#4](https://github.com/nepo-lab/nepobok/issues/4) |
 | 執筆規約・品質基準 | [#5](https://github.com/nepo-lab/nepobok/issues/5) |
 | 静的サイトジェネレータの選定 | [#6](https://github.com/nepo-lab/nepobok/issues/6) |

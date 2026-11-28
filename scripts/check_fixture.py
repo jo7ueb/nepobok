@@ -85,6 +85,24 @@ def main():
         require(has_link(f"domains/{domain}/index.html", "/knowledge/gradient-descent/"),
                 "domain membership: " + domain)
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
+    home = page("index.html")
+    require("最適化を理解する" in home.raw and "勾配法を学ぶ" in home.raw,
+            "curated knowledge entry")
+    require(has_link("index.html", "/knowledge/gradient-descent/"), "curated article on home")
+    require(has_link("index.html", "/knowledge/derivative/"), "unlisted article on home")
+    require("未登録のテーマ" not in home.raw and "未登録の体系" not in home.raw,
+            "empty curated entries omitted")
+    require(has_link("index.html", "/articles/"), "all articles entry")
+    require(not has_link("index.html", "/domains/") and not has_link("index.html", "/kinds/"),
+            "taxonomy is not primary navigation")
+    for aid in ("gradient-descent", "derivative"):
+        require(has_link("articles/index.html", f"/knowledge/{aid}/"), "all articles: " + aid)
+    require(has_link("articles/index.html", "/domains/") and
+            has_link("articles/index.html", "/kinds/"), "secondary browse indexes")
+    require(not has_link("domains/index.html", "/domains/education/"), "empty domain omitted")
+    require(not has_link("kinds/index.html", "/kinds/work/"), "empty kind omitted")
+    require((SITE / "domains/education/index.html").is_file() and
+            (SITE / "kinds/work/index.html").is_file(), "existing index URLs retained")
     require("table" in gp.tags, "table")
     require("math" in gp.classes and {"inline", "display"} <= gp.classes, "math markup")
     require(any("descent.svg" in x for x in gp.images), "figure link")

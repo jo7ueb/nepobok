@@ -1,0 +1,17 @@
+collections:
+  - title: 最適化を理解する
+    description: 検証用の知識体系
+    overview: not-yet-published
+    topics:
+      - title: 勾配法を学ぶ
+        description: 検証用テーマ
+        articles: [gradient-descent, not-yet-published]
+      - title: 未登録のテーマ
+        description: 表示しない
+        articles: [not-yet-published]
+  - title: 未登録の体系
+    description: 表示しない
+    topics:
+      - title: 未登録のテーマ
+        description: 表示しない
+        articles: [not-yet-published]

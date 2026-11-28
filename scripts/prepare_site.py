@@ -162,9 +162,48 @@ def stage(source, out, fixture=False):
     def article_link(aid, prefix="../"):
         return link(articles[aid][0]["title"], f"{prefix}{aid}/index.qmd")
 
-    def listing(ids, prefix):
+    def listing(ids, prefix, *, ordered=False):
         return "\n".join("- " + article_link(aid, prefix) + " — " +
-                         md_text(articles[aid][0]["summary"]) for aid in sorted(ids)) or "記事は準備中です。"
+                         md_text(articles[aid][0]["summary"])
+                         for aid in (ids if ordered else sorted(ids))) or "記事は準備中です。"
+
+    navigation = read_yaml(source / "content/navigation.yml") or {}
+    sections = []
+    featured = set()
+    for collection in navigation.get("collections", []):
+        topics = []
+        overview = collection.get("overview")
+        if overview in articles:
+            featured.add(overview)
+            topics.extend(["まずは " + article_link(overview, "knowledge/") + " から全体像をつかむ。", ""])
+        for topic in collection["topics"]:
+            ids = [aid for aid in topic["articles"] if aid in articles]
+            if not ids:
+                continue
+            featured.update(ids)
+            topics.extend(["### " + md_text(topic["title"]), "", md_text(topic["description"]),
+                           "", listing(ids, "knowledge/", ordered=True), ""])
+        if topics:
+            sections.extend(["## " + md_text(collection["title"]), "",
+                             md_text(collection["description"]), "", *topics])
+    remaining = set(articles) - featured
+    if remaining:
+        sections.extend(["## " + ("そのほかの知識" if featured else "読み始める"),
+                         "", listing(remaining, "knowledge/"), ""])
+    if not sections:
+        sections.extend(["知識記事は準備中です。", ""])
+    sections.extend(["## 個別の記事を探す", "",
+                     "右上の検索から技術名・用語を検索できます。",
+                     "", "- " + link("全記事一覧", "articles/index.qmd"),
+                     "- [プロジェクトの理念・規約](" + repository_url + ")", ""])
+    with (out / "index.qmd").open("a", encoding="utf-8") as f:
+        f.write("\n" + "\n".join(sections))
+    write_page(out / "articles/index.qmd", {"title": "全記事一覧", "toc": False},
+               f"全 {len(articles)} 件の知識記事。検索や分類も利用できます。\n\n"
+               + listing(articles, "../knowledge/")
+               + "\n\n## 絞り込み\n\n"
+               + "- " + link("分野", "../domains/index.qmd") + "\n"
+               + "- " + link("記事種別", "../kinds/index.qmd"))
 
     for aid, (meta, path, ast, math, citations) in articles.items():
         dest = out / "knowledge" / aid
@@ -221,7 +260,9 @@ def stage(source, out, fixture=False):
         prefix = "../" * (len(parts) + 1) + "knowledge/"
         ids = [aid for aid, (m, *_) in articles.items()
                if any(d == domain or d.startswith(domain + "/") for d in m["domains"])]
-        children = [d for d in sorted(taxonomy) if d.rpartition("/")[0] == domain]
+        children = [d for d in sorted(taxonomy) if d.rpartition("/")[0] == domain
+                    and any(any(ad == d or ad.startswith(d + "/") for ad in m["domains"])
+                            for m, *_ in articles.values())]
         child_links = ["- " + link(taxonomy[d]["title"], d.rsplit("/", 1)[-1] + "/index.qmd")
                        for d in children]
         write_page(out / "domains" / domain / "index.qmd", {"title": data["title"]},
@@ -229,13 +270,17 @@ def stage(source, out, fixture=False):
                    "## 記事\n\n" + listing(ids, prefix))
     write_page(out / "domains/index.qmd", {"title": "分野から探す"},
                "\n".join("- " + link(taxonomy[d]["title"], d + "/index.qmd")
-                         for d in sorted(taxonomy) if "/" not in d) or "分野は準備中です。")
+                         for d in sorted(taxonomy) if "/" not in d
+                         and any(any(ad == d or ad.startswith(d + "/") for ad in m["domains"])
+                                 for m, *_ in articles.values())) or "分野は準備中です。")
     for kind, label in KINDS.items():
         write_page(out / "kinds" / kind / "index.qmd", {"title": label},
                    listing([aid for aid, (m, *_) in articles.items() if m["kind"] == kind],
                            "../../knowledge/"))
     write_page(out / "kinds/index.qmd", {"title": "記事種別から探す"},
-               "\n".join("- " + link(label, kind + "/index.qmd") for kind, label in KINDS.items()))
+               "\n".join("- " + link(label, kind + "/index.qmd") for kind, label in KINDS.items()
+                         if any(m["kind"] == kind for m, *_ in articles.values()))
+               or "記事は準備中です。")
     if fixture:
         with (out / "index.qmd").open("a", encoding="utf-8") as f:
             f.write("\n> 検証用サイトです。正式な公開サイトではありません。\n")

@@ -2,6 +2,7 @@
 """Smoke checks for the rendered fixture; browser search quality is a separate test."""
 import json
 import re
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -17,12 +18,15 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.links, self.images, self.ids, self.classes, self.tags = [], [], set(), set(), set()
+        self.search_blocks = []
         self.raw = path.read_text(encoding="utf-8")
         self.feed(self.raw)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.tags.add(tag)
+        if "quarto-include-in-search-index" in a.get("class", "").split():
+            self.search_blocks.append((tag, a))
         if a.get("id"):
             self.ids.add(a["id"])
         self.classes.update(a.get("class", "").split())
@@ -115,10 +119,26 @@ def main():
     index = json.loads((SITE / "search.json").read_text(encoding="utf-8"))
     records = [x for x in index if "knowledge/gradient-descent/" in x.get("href", "")]
     require(bool(records), "article indexed")
-    text = json.dumps(records, ensure_ascii=False)
-    for term in ("勾配降下法", "目的関数", "GD", "gradient descent", "数値最適化",
-                 "eta", "boyd2004convex"):
-        require(term in text, "indexed term: " + term)
+    require(len(gp.search_blocks) == 1, "one search-only block")
+    tag, attrs = gp.search_blocks[0]
+    require(tag == "div" and "hidden" in attrs and attrs.get("aria-hidden") == "true",
+            "search-only terms hidden from visual and accessibility trees")
+    for article in (gp, dp):
+        require(all(label not in article.raw for label in
+                    ("検索用索引", "別名・タグ：", "LaTeX原文：", "文献識別子：")),
+                "no generated search headings or labels in article or TOC")
+    text = unescape(json.dumps(records, ensure_ascii=False))
+    for term in ("勾配降下法", "目的関数"):
+        require(term in text, "indexed article content: " + term)
+    root_records = [x for x in records if x.get("href") == g]
+    require(len(root_records) == 1 and root_records[0].get("section") == "",
+            "search metadata points to canonical article, not a hidden section")
+    root_text = unescape(root_records[0]["text"])
+    for term in ("GD", "gradient descent", "数値最適化",
+                 r"x_{k+1}=x_k-\eta f'(x_k)", "boyd2004convex"):
+        require(term in root_text, "indexed search-only term: " + term)
+    require(all("検索用索引" not in x.get("section", "") for x in records),
+            "no artificial search-result section")
     require("検証用" in gp.raw, "fixture labeled")
     print("Fixture HTML and index checks complete; actual search UI and mobile layout remain manual.")
 

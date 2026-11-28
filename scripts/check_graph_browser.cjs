@@ -115,9 +115,16 @@ async function main(){
       const noOverflow=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3);
       assert.ok(noOverflow,"reader fits viewport");
       await page.screenshot({path:"build/reader-review/fixture-"+label+".png",fullPage:true});
-      const contentLink=main.locator('a[href*="derivative/index.html"]').first();
+      // Quarto may emit a directory URL rather than an explicit index.html.
+      // Check the actual user-visible link and normalize only the index suffix.
+      const contentLink=main.getByRole("link",{name:"導関数",exact:true}).first();
+      await contentLink.waitFor({state:"visible"});
+      const target=new URL(await contentLink.getAttribute("href"),page.url());
+      const canonical=u=>u.pathname.replace(/\/index\.html$/,"/");
+      assert.equal(canonical(target),"/fixture/knowledge/derivative/");
+      assert.equal(target.hash,"#definition");
       await contentLink.click();
-      await page.waitForURL(/derivative\/index\.html/);
+      await page.waitForURL(u=>canonical(u)===canonical(target)&&u.hash===target.hash);
       assert.ok(await page.locator("h1.title").isVisible());
       const article="attention-transformer";
       await page.goto(url+"/site/knowledge/"+article+"/index.html",{waitUntil:"load"});

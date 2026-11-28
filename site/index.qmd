@@ -3,6 +3,8 @@ title: NEPOBOK
 toc: false
 ---
 
+::: {#nepobok-hero}
+
 **NEPOBOK is Evidence-based, Principle-Oriented Body of Knowledge**
 
 *Understand the principles. Explore the unknown.*
@@ -14,3 +16,5 @@ toc: false
 [知識体系をたどる](collections/index.qmd){.btn .btn-primary} [全記事一覧](articles/index.qmd){.btn .btn-outline-primary}
 
 用語・技術名から探すには、画面上部の検索を利用してください。
+
+:::

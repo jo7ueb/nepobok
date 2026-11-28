@@ -108,6 +108,7 @@ provenance:
 | 2021 | B1 | He et al. [@he2022mae] | arXiv→CVPR 2022 | 画像のマスク復元事前学習 |
 | 2021 | C1 | Hu et al. [@hu2022lora] | arXiv→ICLR 2022 | 低ランクの追加重み |
 | 2021 | D3 | Fedus et al. [@fedus2022switch] | arXiv→JMLR 2022 | 疎な専門家ルーティング |
+| 2021 | C1/D2 | Lee et al. [@lee2022deduplicating] | arXiv→ACL 2022 | 言語モデルの事前学習データの重複と記憶・評価重複の関係を検討 |
 | 2022 | B4 | Journé et al., [Hebbian Deep Learning Without Feedback](https://arxiv.org/abs/2209.11883) | arXiv初出 | フィードバックなしの多層SoftHebb学習を報告 |
 | 2022 | C1/D1 | Hoffmann et al., [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556) | NeurIPS | 固定計算予算におけるデータ量・モデル規模の配分を再検討 |
 | 2022 | C1/B3 | Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) | NeurIPS | 人の選好を利用する指示追従の事後学習 |
@@ -125,10 +126,15 @@ provenance:
 | 2023 | C4 | Brohan et al. [@brohan2023rt2] | arXiv初出 | 視覚言語モデルから行動トークン生成 |
 | 2023 | C4 | Chi et al. [@chi2023diffusionpolicy] | arXiv初出 | 条件付き拡散による連続行動列 |
 | 2023 | D3 | Kwon et al. [@kwon2023pagedattention] | SOSP | KV cacheのページ管理 |
+| 2023 | C1 | Xie et al. [@xie2023doremi] | NeurIPS | 代理モデルで事前学習の領域混合比を最適化 |
+| 2023 | C2/C1 | Gadre et al. [@gadre2023datacomp] | NeurIPS | 固定のCLIP学習方式・予算でデータセット選別を比較 |
+| 2023 | D2 | Shi et al. [@shi2024pretrainingdata] | arXiv→ICLR 2024 | 低確率トークンを利用した学習データ所属推定 |
+| 2023 | D2 | Oren et al. [@oren2024contamination] | arXiv→ICLR 2024 | ベンチマークの順序を利用する汚染検定 |
 | 2024 | C4 | Kim et al., [OpenVLA: An Open-Source Vision-Language-Action Model](https://arxiv.org/abs/2406.09246) | arXiv初出 | 視覚・言語からロボット行動を出力する事前学習モデル |
 | 2024 | C3/D3 | Snell et al., [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314) | arXiv初出 | 推論時の計算配分とモデル拡大を比較 |
 | 2024 | C3 | Shao et al. [@shao2024deepseekmath] | arXiv初出 | GRPOを用いた数学推論の学習 |
 | 2024 | C3 | Hao et al. [@hao2024coconut] | arXiv→COLM 2025 | 連続潜在状態による推論 |
+| 2024 | D2 | Duan et al. [@duan2024membership] | COLM | 所属推定における分布シフトの交絡とMIMIR |
 | 2025 | C3/B3 | DeepSeek-AI et al., [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) | arXiv初出・Nature関連報告 2025 | RLによる推論能力向上の報告。Nature版は https://doi.org/10.1038/s41586-025-09422-z |
 | 2025 | B4 | Qiu et al., [Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning](https://arxiv.org/abs/2509.24372) | arXiv v1、2026年ICML | 大規模言語モデルの事後学習で進化戦略を再検討。[2026年の会議掲載版](https://proceedings.mlr.press/v306/qiu26f.html)も確認 |
 | 2025 | A3/C3 | Saunshi et al., [Reasoning with Latent Thoughts: On the Power of Looped Transformers](https://arxiv.org/abs/2502.17416) | ICLR | 共有ブロックの反復による実効計算深度と推論の関係 |

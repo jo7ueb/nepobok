@@ -1,0 +1,22 @@
+# 閲覧用の編集された知識体系。記事の分類・書誌とは独立。
+# IDが未登録の項目はサイトに表示しない。
+collections:
+  - title: 人工知能
+    description: 学習の原理、ニューラルネットワークの性質、信頼性を理解する。
+    overview: ai-research-map
+    topics:
+      - title: ニューラルネットワークはどう学ぶのか
+        description: 学習則と最適化が、モデルの解をどのように決めるかを考える。
+        articles:
+          - neural-learning-rules
+          - neural-network-optimization-implicit-bias
+      - title: ニューラルネットワークは何を表現できるのか
+        description: モデルの表現能力と、深さ・幅・非線形性の関係を理解する。
+        articles:
+          - neural-network-expressivity
+      - title: AIの予測はどこまで信頼できるのか
+        description: 敵対的サンプルの発生、攻撃と防御、特徴学習の観点をたどる。
+        articles:
+          - adversarial-example-origins
+          - adversarial-robustness
+          - feature-learning-and-adversarial-robustness

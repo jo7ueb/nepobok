@@ -10,6 +10,4 @@ toc: false
 
 研究・教育・実務で得た知識を根拠と原理に基づいて体系化する。
 
-- [分野から探す](domains/index.qmd)
-- [記事種別から探す](kinds/index.qmd)
-- [プロジェクトの理念・規約](https://github.com/nepo-lab/nepobok)
+関心のあるテーマから読み始め、関連する原理や研究へ進めます。読む順番は自由です。

@@ -9,11 +9,9 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: ホーム
-      - href: domains/index.qmd
-        text: 分野
-      - href: kinds/index.qmd
-        text: 記事種別
+        text: 知識体系
+      - href: articles/index.qmd
+        text: 全記事一覧
     right:
       - icon: github
         aria-label: GitHub

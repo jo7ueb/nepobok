@@ -154,9 +154,21 @@ def stage(source, out, fixture=False):
         articles[meta["id"]] = (meta, path, ast, math, citations)
     if set(incoming) - set(articles):
         raise ValueError(f"Missing referenced articles: {set(incoming) - set(articles)}")
+    navigation = read_yaml(source / "content/navigation.yml") or {}
+    graph_groups = []
+    graph_overviews = []
+    for collection in navigation.get("collections", []):
+        if collection.get("overview") in articles:
+            graph_overviews.append(collection["overview"])
+        for topic in collection["topics"]:
+            members = [aid for aid in topic["articles"] if aid in articles]
+            if members:
+                graph_groups.append({"title": f'{collection["title"]} / {topic["title"]}', "members": members})
     graph = {
-        "nodes": [{"id": aid, "title": m["title"], "domains": sorted({d.split("/")[0] for d in m["domains"]}),
+        "nodes": [{"id": aid, "title": m["title"], "summary": m["summary"], "kind": KINDS[m["kind"]], "domains": sorted({d.split("/")[0] for d in m["domains"]}),
                    "url": f"knowledge/{aid}/index.html"} for aid, (m, *_) in articles.items()],
+        "groups": graph_groups,
+        "overviews": list(dict.fromkeys(graph_overviews)),
         "edges": [{"source": a, "target": b, "type": kind} for a, b, kind in sorted(relationships) if a != b],
         "domains": {d: taxonomy[d]["title"] for d in sorted(taxonomy) if "/" not in d},
     }
@@ -177,7 +189,6 @@ def stage(source, out, fixture=False):
                          md_text(articles[aid][0]["summary"])
                          for aid in (ids if ordered else sorted(ids))) or "記事は準備中です。"
 
-    navigation = read_yaml(source / "content/navigation.yml") or {}
     sections = []
     featured = set()
     for collection in navigation.get("collections", []):

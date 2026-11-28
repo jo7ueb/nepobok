@@ -105,6 +105,10 @@ def main():
     require(set(graph_nodes) == {"gradient-descent", "derivative"}, "graph uses only canonical fixture articles")
     require(all(n["url"] == f"knowledge/{aid}/index.html" and (SITE / n["url"]).is_file()
                 for aid, n in graph_nodes.items()), "all graph node URLs exist")
+    require(all(n["title"] and n["summary"] and n["kind"] for n in graph_nodes.values()),
+            "graph nodes carry meaningful article labels and descriptions")
+    require(all(aid in graph_nodes for group in home.graph["groups"] for aid in group["members"]),
+            "graph navigation groups contain only published articles")
     require(set(graph_nodes["gradient-descent"]["domains"]) == {"mathematics", "artificial-intelligence"},
             "graph preserves multiple root domains")
     require({(e["source"], e["target"], e["type"]) for e in home.graph["edges"]} == {

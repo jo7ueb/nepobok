@@ -78,5 +78,5 @@ AIによる調査・執筆・編集を活用するが、実際のツール名と
 | 情報アーキテクチャ | [#4](https://github.com/nepo-lab/nepobok/issues/4) |
 | 執筆規約・品質基準 | [執筆規約・コンテンツ品質基準](docs/governance/writing-standards.md) |
 | 静的サイトジェネレータの選定 | [#6](https://github.com/nepo-lab/nepobok/issues/6) |
-| 閲覧基盤の構築 | [#7](https://github.com/nepo-lab/nepobok/issues/7) |
+| 閲覧基盤の構築 | [Quarto MVP・ビルド手順](docs/design/site-mvp.md)・[#7](https://github.com/nepo-lab/nepobok/issues/7) |
 | 貢献ガイドライン | [CONTRIBUTING.md](CONTRIBUTING.md) |

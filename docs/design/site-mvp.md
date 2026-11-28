@@ -22,13 +22,11 @@ make preview
 
 ## 公開方式
 
-Cloudflare Pagesで build/site/_site/ の静的ファイルのみを配信する。公開URL候補は https://nepobok.yendo.info/。ホストのルートに配置する。Pagesは index.html を末尾スラッシュ付きURLに正規化する（[公式仕様](https://developers.cloudflare.com/pages/configuration/serving-pages/)）。GitHub Actionsでビルド・検証後、承認済みtrunkの成果物をデプロイする方針。自動デプロイ、認証情報、DNS/カスタムドメイン設定は #10 および管理者による設定の対象。
-
-手動公開する場合は正式サイトの生成物をPages Direct Uploadへ渡す。fixture、正本リポジトリ、認証情報をアップロードしない。未承認の公開・外部サービス設定変更は実施しない。
+Cloudflare Workers Static Assetsで build/site/_site/ のみを配信する。正本・fixture・生成用プロジェクトを公開せず、生成物をGit管理しない。詳細は [CI/CD運用手順](ci-cd.md) に従う。
 
 ## 受入試験
 
-PRのQuarto MVP workflowはfixtureのHTML・検索インデックスの検査と正式サイトのビルドを行う。CI/CD全般は #10 に統合する。
+Site quality and deployment workflowはメタデータ、文献、リンク、fixtureおよび正式サイトのビルド・検査を行う。
 
 | 項目 | 判定方法 |
 | --- | --- |
@@ -37,7 +35,7 @@ PRのQuarto MVP workflowはfixtureのHTML・検索インデックスの検査と
 | 検索 | search.jsonに日本語・別名・タグ・数式原文・文献キーが含まれることを検査。ブラウザで実際の検索結果も確認 |
 | UI | PC・モバイルでナビゲーション・検索・表・数式の表示を確認 |
 | 正本保全 | git diffと生成先分離を確認 |
-| 公開 | PagesのHTTPS・DNS・正規URL・旧URLを公開後に確認 |
+| 公開 | WorkersのHTTPS・DNS・正規URL・旧URLを公開後に確認 |
 
 インデックスへの収録は検索精度の保証ではない。ブラウザで検索語「勾配降下法」「目的関数」「GD」「gradient descent」「数値最適化」「eta」「boyd2004convex」、LaTeXの記号列を実際に入力する。不足が確認された場合にのみPagefind等の追加を検討する。実機・実公開の未検証項目はIssue/PRで管理する。
 

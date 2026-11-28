@@ -91,6 +91,10 @@ def main():
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
     home = page("index.html")
     collections = page("collections/index.html")
+    require("NEPOBOK is Evidence-based, Principle-Oriented Body of Knowledge" in home.raw,
+            "formal project name retained on home")
+    require("Understand the principles. Explore the unknown." in home.raw,
+            "English slogan retained on home")
     require("原理を理解し、未知を探究する。" in home.raw, "domain-independent mission")
     require(has_link("index.html", "/collections/"), "curated knowledge entry")
     require(has_link("index.html", "/articles/"), "all articles entry")

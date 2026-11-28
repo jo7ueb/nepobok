@@ -1,0 +1,214 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Stage a Quarto website from canonical NEPOBOK Markdown and BibTeX."""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / ".build"
+FIXTURE = ROOT / "docs/examples/architecture-fixture"
+ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+ARTICLE_LINK = re.compile(r"\.\./([a-z0-9]+(?:-[a-z0-9]+)*)/index\.md(#[^ ]+)?")
+KINDS = {"concept": "概念・原理", "method": "手法", "work": "研究成果",
+         "survey": "レビュー・年表", "guide": "実践・手順"}
+
+
+def read_yaml(path):
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def dump_yaml(data):
+    return yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
+
+
+def write_page(path, meta, body):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("---\n" + dump_yaml(meta) + "---\n\n" + body + "\n", encoding="utf-8")
+
+
+def pandoc(args, value):
+    return subprocess.run(["quarto", "pandoc", *args], input=value, text=True,
+                          encoding="utf-8", capture_output=True, check=True).stdout
+
+
+def nodes(value):
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from nodes(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from nodes(child)
+
+
+def md_text(value):
+    return re.sub(r'([\\\x60*_{}\[\]<>#!|$])', r'\\\1', str(value).replace("\n", " "))
+
+
+def link(label, target):
+    return f"[{md_text(label)}]({target})"
+
+
+def read_article(path):
+    parts = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    if not parts or parts[0].strip() != "---":
+        raise ValueError(f"Missing front matter: {path}")
+    end = next(i for i in range(1, len(parts)) if parts[i].strip() == "---")
+    meta = yaml.safe_load("".join(parts[1:end]))
+    if meta["id"] != path.parent.name or not ID.fullmatch(meta["id"]):
+        raise ValueError(f"Invalid article ID: {path}")
+    return meta, "".join(parts[end + 1:])
+
+
+def provenance(meta):
+    p = meta["provenance"]
+    initial = {"human": "人間", "ai": "AI", "collaborative": "共同"}[p["initial_creation"]]
+    ai = p["ai_contributors"]
+    human = p["human_contribution"]
+    editing = "人間とAIの共同" if human and ai else "人間" if human else "AI"
+    lines = ["## 来歴", "", f"- 初稿：{initial}", f"- 執筆・編集：{editing}"]
+    if ai:
+        lines.append("- AI関与：" + "、".join(
+            f'{md_text(a["tool"])}（{md_text(a["model"] or "モデル不明")}）' for a in ai))
+    return "\n".join(lines)
+
+
+def stage(source, out, fixture=False):
+    # Only stage a fixed, disposable project directory; never write into sources.
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(ROOT / "site", out)
+    taxonomy = read_yaml(source / "content/taxonomy.yml") or {}
+    redirects = read_yaml(source / "content/redirects.yml") or {}
+    articles = {}
+    incoming = defaultdict(set)
+    for path in sorted((source / "content/articles").glob("*/index.md")):
+        meta, body = read_article(path)
+        ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
+        math, citations = set(), set()
+        for node in nodes(ast):
+            if node.get("t") == "Link":
+                target = node["c"][2]
+                match = ARTICLE_LINK.fullmatch(target[0])
+                if match:
+                    dest, anchor = match.groups()
+                    incoming[dest].add(meta["id"])
+                    # Quarto input link; Quarto resolves to the generated HTML.
+                    target[0] = f"../{dest}/index.qmd" + (anchor or "")
+            elif node.get("t") == "Math":
+                math.add(node["c"][1])
+            elif node.get("t") == "Cite":
+                citations.update(c["citationId"] for c in node["c"][0])
+        for dest in meta.get("prerequisites", []):
+            incoming[dest].add(meta["id"])
+        articles[meta["id"]] = (meta, path, ast, math, citations)
+    if set(incoming) - set(articles):
+        raise ValueError(f"Missing referenced articles: {set(incoming) - set(articles)}")
+    bibliography = sorted((source / "references").glob("*.bib"))
+    if bibliography:
+        (out / "bibliography.bib").write_text(
+            "\n\n".join(p.read_text(encoding="utf-8").strip() for p in bibliography) + "\n",
+            encoding="utf-8")
+        config = read_yaml(out / "_quarto.yml")
+        config["bibliography"] = "bibliography.bib"
+        (out / "_quarto.yml").write_text(dump_yaml(config), encoding="utf-8")
+
+    def article_link(aid, prefix="../"):
+        return link(articles[aid][0]["title"], f"{prefix}{aid}/index.qmd")
+
+    def listing(ids, prefix):
+        return "\n".join("- " + article_link(aid, prefix) + " — " +
+                         md_text(articles[aid][0]["summary"]) for aid in sorted(ids)) or "記事は準備中です。"
+
+    for aid, (meta, path, ast, math, citations) in articles.items():
+        dest = out / "knowledge" / aid
+        dest.mkdir(parents=True)
+        if (path.parent / "figures").is_dir():
+            shutil.copytree(path.parent / "figures", dest / "figures")
+        for domain in meta["domains"]:
+            if domain not in taxonomy:
+                raise ValueError(f"Unknown domain: {domain}")
+        if meta["kind"] not in KINDS:
+            raise ValueError(f"Unknown kind: {meta['kind']}")
+        # Only allowed display metadata goes into the generated front matter;
+        # source metadata must not override Quarto execution or project options.
+        generated = {"title": meta["title"], "description": meta["summary"]}
+        old_ids = sorted(old for old, new in redirects.items() if new == aid)
+        if old_ids:
+            generated["aliases"] = [f"../{old}/index.html" for old in old_ids]
+        body = pandoc(["-f", "json", "-t", "markdown", "--wrap=none"],
+                      json.dumps(ast, ensure_ascii=False))
+        # Preserve normal body semantics; Quarto handles citations, figures and math.
+        sections = [body.rstrip(), "## 分類", ""]
+        sections.extend("- " + link(taxonomy[d]["title"], "../../domains/" + d + "/index.qmd")
+                        for d in meta["domains"])
+        sections.append("- " + link(KINDS[meta["kind"]], "../../kinds/" + meta["kind"] + "/index.qmd"))
+        if meta.get("prerequisites"):
+            sections.extend(["", "## 前提知識", ""] +
+                            ["- " + article_link(a) for a in meta["prerequisites"]])
+        if incoming[aid] - {aid}:
+            sections.extend(["", "## この知識を参照する記事", ""] +
+                            ["- " + article_link(a) for a in sorted(incoming[aid] - {aid})])
+        sections.extend(["", provenance(meta)])
+        terms = list(meta.get("aliases", [])) + list(meta.get("tags", []))
+        if terms or math or citations:
+            sections.extend(["", "## 検索用索引", ""])
+            if terms:
+                sections.append("別名・タグ：" + "、".join(md_text(t) for t in terms))
+            if math:
+                sections.extend(["", "LaTeX原文：", ""] +
+                                ["- " + md_text(m) for m in sorted(math)])
+            if citations:
+                sections.extend(["", "文献識別子：" + "、".join(md_text(c) for c in sorted(citations))])
+        if fixture:
+            sections[:0] = ["> 検証用サンプル（公開知識の正本ではありません）。", ""]
+        write_page(dest / "index.qmd", generated, "\n".join(sections))
+    for old, new in redirects.items():
+        if not ID.fullmatch(old) or old in articles or new not in articles:
+            raise ValueError(f"Invalid redirect: {old} -> {new}")
+    for domain, data in sorted(taxonomy.items()):
+        parts = domain.split("/")
+        if not all(ID.fullmatch(part) for part in parts):
+            raise ValueError(f"Invalid taxonomy key: {domain}")
+        if len(parts) > 1 and "/".join(parts[:-1]) not in taxonomy:
+            raise ValueError(f"Missing parent domain: {domain}")
+        prefix = "../" * (len(parts) + 1) + "knowledge/"
+        ids = [aid for aid, (m, *_) in articles.items()
+               if any(d == domain or d.startswith(domain + "/") for d in m["domains"])]
+        children = [d for d in sorted(taxonomy) if d.rpartition("/")[0] == domain]
+        child_links = ["- " + link(taxonomy[d]["title"], d.rsplit("/", 1)[-1] + "/index.qmd")
+                       for d in children]
+        write_page(out / "domains" / domain / "index.qmd", {"title": data["title"]},
+                   ("## 下位分野\n\n" + "\n".join(child_links) + "\n\n" if children else "") +
+                   "## 記事\n\n" + listing(ids, prefix))
+    write_page(out / "domains/index.qmd", {"title": "分野から探す"},
+               "\n".join("- " + link(taxonomy[d]["title"], d + "/index.qmd")
+                         for d in sorted(taxonomy) if "/" not in d) or "分野は準備中です。")
+    for kind, label in KINDS.items():
+        write_page(out / "kinds" / kind / "index.qmd", {"title": label},
+                   listing([aid for aid, (m, *_) in articles.items() if m["kind"] == kind],
+                           "../../knowledge/"))
+    write_page(out / "kinds/index.qmd", {"title": "記事種別から探す"},
+               "\n".join("- " + link(label, kind + "/index.qmd") for kind, label in KINDS.items()))
+    if fixture:
+        with (out / "index.qmd").open("a", encoding="utf-8") as f:
+            f.write("\n> 検証用サイトです。正式な公開サイトではありません。\n")
+    print(f"Prepared {len(articles)} articles: {out.relative_to(ROOT)}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixture", action="store_true", help="use test content, never publish")
+    args = parser.parse_args()
+    stage(FIXTURE if args.fixture else ROOT, BUILD / ("fixture" if args.fixture else "site"),
+          args.fixture)
+
+
+if __name__ == "__main__":
+    main()

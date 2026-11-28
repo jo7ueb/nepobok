@@ -1,22 +1,86 @@
 # 閲覧用の編集された知識体系。記事の分類・書誌とは独立。
-# IDが未登録の項目はサイトに表示しない。
 collections:
   - title: 人工知能
-    description: 学習の原理、ニューラルネットワークの性質、信頼性を理解する。
+    description: 第三次AIブーム以降の研究を原理・系譜・能力・品質の観点から辿る。
     overview: ai-research-map
     topics:
-      - title: ニューラルネットワークはどう学ぶのか
-        description: 学習則と最適化が、モデルの解をどのように決めるかを考える。
+      - title: 技術の歴史をたどる
+        description: 2006年頃の再興から現在までの代表的な研究を年代順に把握する。
         articles:
+          - ai-research-timeline
+      - title: 深層学習と最適化
+        description: 学習できる構造と学習が選択する解の違い。
+        articles:
+          - deep-learning-revival
           - neural-learning-rules
           - neural-network-optimization-implicit-bias
-      - title: ニューラルネットワークは何を表現できるのか
-        description: モデルの表現能力と、深さ・幅・非線形性の関係を理解する。
+      - title: 画像と空間構造
+        description: 局所性、残差、パッチ、集合予測。
+        articles:
+          - cnn-resnet-vision-transformer
+          - object-detection
+      - title: 系列と反復計算
+        description: トークン間の関係、状態の記憶、計算の反復。
+        articles:
+          - attention-transformer
+          - recurrent-state-space-models
+      - title: 多様な計算構造
+        description: グラフ、発火イベント、明示的規則と決定木。
+        articles:
+          - alternative-architectures
+          - tree-ensemble-learning
+      - title: 表現学習と継続学習
+        description: データからの学習信号、変化する環境への適応。
+        articles:
+          - self-supervised-contrastive-learning
+          - continual-learning
+      - title: 生成原理
+        description: データ分布の表現、学習とサンプリング。
+        articles:
+          - generative-model-density
+          - vae-gan
+          - diffusion-flow-matching
+      - title: 強化学習・探索
+        description: 報酬、価値、方策、モデルに基づく計画。
+        articles:
+          - reinforcement-learning-value-policy
+          - planning-model-based-rl
+      - title: 学習原理の代替
+        description: BP以外の更新・探索方法と比較条件。
+        articles:
+          - evolution-strategies
+      - title: 言語と基盤モデル
+        description: 事前学習、文脈内学習、事後学習、検索拡張。
+        articles:
+          - language-foundation-models
+      - title: マルチモーダル
+        description: 画像と言語等の接続、知覚と生成。
+        articles:
+          - multimodal-learning
+      - title: 推論・エージェント
+        description: 中間推論、探索、外部行動、推論時計算。
+        articles:
+          - reasoning-agents-test-time-compute
+      - title: フィジカルAI
+        description: 環境の予測、実機への転移、行動生成。
+        articles:
+          - physical-ai-world-models
+      - title: 理論
+        description: 表現可能性、最適化、汎化の区別。
         articles:
           - neural-network-expressivity
-      - title: AIの予測はどこまで信頼できるのか
-        description: 敵対的サンプルの発生、攻撃と防御、特徴学習の観点をたどる。
+      - title: 信頼性と品質保証
+        description: 頑健性、特徴学習、校正、分布変化。
         articles:
           - adversarial-example-origins
           - adversarial-robustness
           - feature-learning-and-adversarial-robustness
+          - ml-quality-assurance
+      - title: 計算効率
+        description: 精度、演算量、記憶、転送、実装。
+        articles:
+          - efficient-neural-computing
+      - title: 科学・工学への応用
+        description: 自然現象の予測、科学的知識を利用したモデル。
+        articles:
+          - scientific-machine-learning

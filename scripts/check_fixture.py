@@ -5,11 +5,12 @@ import re
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import urljoin, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, resolve_link
+from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml
 
 SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
@@ -100,8 +101,41 @@ def main():
         require(has_link(f"domains/{domain}/index.html", "/knowledge/gradient-descent/"),
                 "domain membership: " + domain)
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
+    credits = read_credits(ROOT / "credits.yml")
+    founder = credits["founder"]
+    require(founder["name_ja"] in (ROOT / "README.md").read_text(encoding="utf-8"), "README names the project founder")
+    label = "Founded and maintained by " + founder["name_en"]
+    footer_label = "創設・運営：" + founder["short_name_ja"]
+    about = page("about/index.html")
+    require(founder["short_name_ja"] in "".join(about.text_parts) and "貢献者" in "".join(about.text_parts)
+            and founder["url"] in about.links and founder["name_ja"] not in "".join(about.text_parts)
+            and founder["name_en"] not in "".join(about.text_parts),
+            "About page displays surname, personal website and contributor credits")
+    require(label in "".join(page("index.html").text_parts), "English landing credit")
+    for route in ("index.html", g, d, "collections/index.html", "articles/index.html"):
+        require(footer_label in "".join(page(route).text_parts) and has_link(route, "/about/"),
+                "project attribution and About link: " + route)
+    with TemporaryDirectory() as temp:
+        out = Path(temp)
+        (out / "index.qmd").write_text("<!-- NEPOBOK_PROJECT_CREDIT -->", encoding="utf-8")
+        sample = {"founder": founder, "contributors": [{"name": "Example Contributor", "contribution": "説明の改善"}]}
+        credit_file = out / "credits.yml"
+        credit_file.write_text(dump_yaml(sample), encoding="utf-8")
+        website = {"repo-url": repo, "repo-branch": branch, "page-footer": {}}
+        stage_credits(out, website, read_credits(credit_file))
+        require("Example Contributor" in (out / "about/index.qmd").read_text(encoding="utf-8"),
+                "a reviewed contributor can be added without changing templates")
+        sample["contributors"].append({"name": "Example Contributor", "contribution": "重複"})
+        credit_file.write_text(dump_yaml(sample), encoding="utf-8")
+        try:
+            read_credits(credit_file)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("duplicate credit was accepted")
     home = page("index.html")
     collections = page("collections/index.html")
+    require("nepobok-project-credit" in home.classes, "project attribution in hero")
     require("nepobok-hero" in home.ids, "static mission remains available without JavaScript")
     require(any(s.endswith("knowledge-graph-layout.js") for s in home.scripts) and
             (SITE / "knowledge-graph-layout.js").is_file(), "local 3D layout script published")

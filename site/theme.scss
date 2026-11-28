@@ -261,6 +261,11 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
 #knowledge-graph .kg-hero p { margin: 0 0 1rem; max-width: 650px; line-height: 1.8; }
 #knowledge-graph .kg-hero p strong { font-weight: 550; font-size: clamp(.9rem, 2.3vw, 1.12rem); color: #c7d2fe; }
 #knowledge-graph .kg-hero p em { color: #e0e7ff; }
+#knowledge-graph .kg-hero .nepobok-project-credit {
+  display: inline-block; color: #c7d2fe; font-size: .82rem; letter-spacing: .025em;
+  text-decoration: none; border-bottom: 1px solid #52617a;
+}
+#knowledge-graph .kg-hero .nepobok-project-credit:hover { color: white; border-color: #a5b4fc; }
 #knowledge-graph .kg-hero .btn { color: #d0d8f4; background: transparent; border: 1px solid #52617a; font-size: .85rem; margin: .2rem; }
 #knowledge-graph button, #knowledge-graph select, #knowledge-graph input {
   color: #e8edff; background: #172238e8; border: 1px solid #53627f;

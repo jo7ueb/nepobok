@@ -17,4 +17,6 @@ toc: false
 
 用語・技術名から探すには、画面上部の検索を利用してください。
 
+<!-- NEPOBOK_PROJECT_CREDIT -->
+
 :::

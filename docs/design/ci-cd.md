@@ -2,7 +2,7 @@
 
 ## 方針
 
-GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare WorkerのStatic Assetsへ公開する。生成物をGitに保存しない。Quality Check（quality-check.yml）はPRおよび手動実行で品質を検査し、公開しない。Deployment（deployment.yml）はtrunkのサイト関連変更またはtrunkでの手動実行だけを対象とし、同じMakefileによる検査成功後に公開する。両者の実行履歴・責務を分離する。人間のレビュー・公開可否・権利確認は機械検査とは別である。公開ブランチの保護・レビュー運用は管理者が維持する。
+GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare WorkerのStatic Assetsへ公開する。生成物をGitに保存しない。Quality Check（quality-check.yml）はPRおよび手動実行で品質を検査し、公開しない。Deployment（deployment.yml）はtrunkのサイト関連変更またはtrunkでの手動実行だけを対象とし、同じMakefileによる検査成功後に公開する。Preview Deployment（preview-deployment.yml）はPRの検査済みサイトを独立したWorker Previewsへ公開・削除する。各workflowの実行履歴・責務を分離する。人間のレビュー・公開可否・権利確認は機械検査とは別である。公開ブランチの保護・レビュー運用は管理者が維持する。
 
 ## 管理者の初回設定
 
@@ -11,6 +11,31 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 3. GitHub [Repository secrets](https://github.com/nepo-lab/nepobok/settings/secrets/actions) に CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID を登録。Account IDはCloudflareのアカウント識別子でありZone IDとは異なる。値をチャットやログに貼らない。
 4. 本PRのレビュー・マージ後、Deploymentのdeployジョブを確認する。失敗時はWorker名、トークン対象、シークレット名・Account IDを確認する。権限を広げて回避しない。
 5. 初回公開成功後、CloudflareのWorker → Domains & routes → Add → Custom domain で nepobok.yendo.info を追加する。既存DNSとの競合を確認し、HTTPSで閲覧する。カスタムドメインはWranglerから変更しない。
+
+## PRプレビュー（#55）
+
+本番Worker `nepobok` とは別のWorker `nepobok-preview` に、Cloudflare Worker PreviewsをPR番号ごとに作成する。既存のWrangler 4.168.0は必要な4.135.0以上を満たす。固定URLは `https://pr-<番号>-nepobok-preview.<アカウントサブドメイン>.workers.dev`。Cloudflareが返したURLをPRに掲載する。
+
+### 初回設定（管理者）
+
+1. Cloudflare Workers & Pagesで `nepobok-preview` Workerを作成する。Hello World等で初期化し、アカウントのworkers.devサブドメインを有効にする。既存Worker `nepobok` のドメイン・ルート・本番設定は変更しない。
+2. API Tokensでプレビュー専用のトークンを発行する。Specified Workersで `nepobok-preview` のみを対象としたEditorを付与する。本番Worker、DNS、アカウント全体への権限は与えない。Preview作成・削除に必要な権限が不足する場合は公式仕様と実際のエラーを確認し、無条件で権限を広げない。
+3. GitHub Settings → Environments で `preview` を作成し、Deployment branches and tagsをSelected branches and tagsにして `trunk` ブランチのみ許可する。Environment secret `CLOUDFLARE_PREVIEW_API_TOKEN` に新しいトークンを設定する。Account IDは既存の `CLOUDFLARE_ACCOUNT_ID` を利用する。プレビュー用トークンはRepository secretに置かない。利用開始前に環境制限を確認する。
+4. workflowのマージ後、既存PRにはtrunkの変更を取り込みQuality Checkを再実行させる。既定ブランチにworkflowが存在すること、検査済み成果物が生成されることが自動公開の前提である。
+
+### 実行と安全性
+
+- Quality CheckはDraftを含むすべてのPRで実施する。同一リポジトリからtrunkへのPRのみ、品質検査成功後の正式サイトの静的成果物を7日間保存する。PR番号、head SHA、検査対象のマージ候補SHA、実行attemptを成果物名に含める。
+- Preview Deploymentは `workflow_run` で起動し、GitHub APIの実行情報と現在のPRを照合する。実行が成功した最新headの最新attemptのみ、現在のマージ候補に対応する成果物を取得する。古い実行や閉じたPRの公開は行わない。マージ候補が変わり成果物が一致しないときは品質検査をやり直す。
+- 認証を持つジョブは既定ブランチの固定設定・Dockerfileだけを使用する。PR成果物は静的ファイルとして別ディレクトリに展開し、PR由来のスクリプト・Wrangler設定・パッケージを実行しない。外部forkは公開・削除対象外。プレビュー用トークンはCloudflare操作ステップにのみ渡し、本番のトークンは利用しない。
+- 同じPRの公開・削除は共通のconcurrency groupにキューイングし、ロック取得後および公開直前にPRの状態とSHAを確認する。処理中に更新された場合は新しい検査済み成果物で更新する。失敗時はPRの専用状態コメントに失敗を記録し、古いサイトが残る場合があることを明示する。人間のレビューコメントは編集しない。
+- プレビュー専用の `_headers` で `X-Robots-Tag: noindex, nofollow` を設定する。公開後はトップ・search.jsonのHTTP応答とnoindexを検査する。これはアクセス制御ではなく、プレビューは公開可能な内容だけを扱う。必要なら別途Cloudflare Accessを設定する。
+- PRクローズ時は既定ブランチの `pull_request_target` により、PRのコードをチェックアウトせず当該Previewのみ削除する。失敗時はActionsのPreview Deploymentからtrunkを選び、閉じたPR番号を指定して手動再実行する。未作成のPreviewの削除に失敗した場合も、Cloudflareダッシュボードで当該Previewの有無を確認する。Worker全体は削除しない。
+- 同一リポジトリへpushできる者は信頼された開発者に限定する。既存の本番Repository secretの保護は別途trunk限定のproduction Environmentへの移行を検討する。プレビュー追加だけで既存の本番シークレットの保護設定が変更されるわけではない。
+
+初回受入は、異なる2つのPRを開き、URL・SHA・PC/モバイル表示、検索、追加pushでの更新、品質検査失敗、古い実行の再実行、PRクローズ後の削除、外部forkのスキップおよび本番無影響を確認してIssue #55に記録する。実環境の確認まではIssueを完了としない。
+
+公式資料：[Worker Previews](https://developers.cloudflare.com/workers/previews/)、[設定](https://developers.cloudflare.com/workers/previews/configuration/)、[CI例](https://developers.cloudflare.com/workers/previews/examples/)、[静的アセットのヘッダー](https://developers.cloudflare.com/workers/static-assets/headers/)、[GitHub Actionsイベント](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)、[concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)。
 
 ## 通常の操作
 

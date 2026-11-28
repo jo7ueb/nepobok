@@ -40,9 +40,17 @@ def read_credits(path):
         return isinstance(value, str) and bool(value.strip()) and value == value.strip() and all(
             c.isprintable() for c in value)
     if (not isinstance(data, dict) or set(data) != {"founder", "contributors"}
-            or not public_text(data["founder"]) or not isinstance(data["contributors"], list)):
+            or not isinstance(data["founder"], dict) or not isinstance(data["contributors"], list)):
         raise ValueError("Invalid public project credits")
-    names = {data["founder"].casefold()}
+    founder = data["founder"]
+    if set(founder) != {"name_en", "name_ja", "short_name_ja", "url"} or not all(
+            public_text(value) for value in founder.values()):
+        raise ValueError("Invalid founder credit")
+    url = urlsplit(founder["url"])
+    if (url.scheme != "https" or not url.hostname or url.username or url.password
+            or re.search(r'[\s<>()\\]', founder["url"])):
+        raise ValueError("Invalid founder website URL")
+    names = {founder[key].casefold() for key in ("name_en", "name_ja", "short_name_ja")}
     for entry in data["contributors"]:
         if (not isinstance(entry, dict) or set(entry) != {"name", "contribution"}
                 or not all(public_text(entry[k]) for k in ("name", "contribution"))
@@ -54,8 +62,9 @@ def read_credits(path):
 
 def stage_credits(out, website, credits):
     founder = credits["founder"]
-    label = "Founded and maintained by " + founder
-    website["page-footer"]["center"] = [{"text": label, "href": "about/index.qmd"}]
+    label = "Founded and maintained by " + founder["name_en"]
+    short_name = founder["short_name_ja"]
+    website["page-footer"]["center"] = [{"text": "創設・運営：" + short_name, "href": "about/index.qmd"}]
     home = out / "index.qmd"
     marker = "<!-- NEPOBOK_PROJECT_CREDIT -->"
     template = home.read_text(encoding="utf-8")
@@ -64,15 +73,15 @@ def stage_credits(out, website, credits):
     home.write_text(template.replace(marker, link(label, "about/index.qmd")
                                     + "{.nepobok-project-credit}"), encoding="utf-8")
     lines = [
-        f"NEPOBOKは **{md_text(founder)}** が創設・運営する公開知識体系です。",
+        f"NEPOBOKは **{link(short_name, founder['url'])}** が創設・運営する公開知識体系です。",
         "",
         "個人の研究・教育・実務・日常の探究を通じた知識の蓄積を基盤とし、生涯にわたる知的活動の一環として継続的に発展させます。特定の所属機関の公式事業であることを前提とせず、外部からの自発的な貢献を歓迎します。",
         "",
-        "## Founder & Maintainer",
+        "## 創設・運営",
         "",
-        md_text(founder),
+        link(short_name, founder["url"]),
         "",
-        "## Contributors",
+        "## 貢献者",
         "",
     ]
     if credits["contributors"]:

@@ -51,7 +51,7 @@ async function main(){
       assert.ok(await stage.locator(".kg-hero h1").textContent()==="NEPOBOK");
       const credit=stage.locator(".kg-hero .nepobok-project-credit");
       assert.ok(await credit.isVisible());
-      assert.match(await credit.textContent(),/Founded and maintained by /);
+      assert.equal(await credit.textContent(),"Founded and maintained by ENDO Yasunori");
       const creditHref=await credit.getAttribute("href");
       assert.match(creditHref,/about\//);
       const box=await stage.boundingBox();
@@ -89,11 +89,15 @@ async function main(){
     assert.ok(await page.getByRole("link",{name:"全記事一覧",exact:true}).first().isVisible());
     assert.ok(await page.locator("#nepobok-hero .nepobok-project-credit").isVisible());
     await page.goto(url+"/fixture/knowledge/gradient-descent/index.html");
-    const footerCredit=page.locator(".nav-footer").getByRole("link",{name:/Founded and maintained by /});
+    const footerCredit=page.locator(".nav-footer").getByRole("link",{name:"創設・運営：遠藤",exact:true});
     assert.ok(await footerCredit.isVisible());
     await footerCredit.click();
     await page.waitForURL(/\/about\/(?:index\.html)?$/);
-    assert.ok(await page.getByRole("heading",{name:"Contributors",exact:true}).isVisible());
+    assert.ok(await page.getByRole("heading",{name:"貢献者",exact:true}).isVisible());
+    const founder=page.locator("main.content").getByRole("link",{name:"遠藤",exact:true}).first();
+    assert.equal(await founder.getAttribute("href"),"https://yendo.info/");
+    const aboutText=await page.locator("main.content").innerText();
+    assert.ok(!aboutText.includes("遠藤靖典")&&!aboutText.includes("ENDO Yasunori"));
     await page.screenshot({path:"build/graph-review/fixture-about.png"});
     await context.close();
     console.log("PASS JavaScript disabled fallback");

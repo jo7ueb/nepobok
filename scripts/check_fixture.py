@@ -103,13 +103,17 @@ def main():
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
     credits = read_credits(ROOT / "credits.yml")
     founder = credits["founder"]
-    require(founder in (ROOT / "README.md").read_text(encoding="utf-8"), "README names the project founder")
-    label = "Founded and maintained by " + founder
+    require(founder["name_ja"] in (ROOT / "README.md").read_text(encoding="utf-8"), "README names the project founder")
+    label = "Founded and maintained by " + founder["name_en"]
+    footer_label = "創設・運営：" + founder["short_name_ja"]
     about = page("about/index.html")
-    require(founder in "".join(about.text_parts) and "Contributors" in "".join(about.text_parts),
-            "About page displays founder and contributor credits")
+    require(founder["short_name_ja"] in "".join(about.text_parts) and "貢献者" in "".join(about.text_parts)
+            and founder["url"] in about.links and founder["name_ja"] not in "".join(about.text_parts)
+            and founder["name_en"] not in "".join(about.text_parts),
+            "About page displays surname, personal website and contributor credits")
+    require(label in "".join(page("index.html").text_parts), "English landing credit")
     for route in ("index.html", g, d, "collections/index.html", "articles/index.html"):
-        require(label in "".join(page(route).text_parts) and has_link(route, "/about/"),
+        require(footer_label in "".join(page(route).text_parts) and has_link(route, "/about/"),
                 "project attribution and About link: " + route)
     with TemporaryDirectory() as temp:
         out = Path(temp)

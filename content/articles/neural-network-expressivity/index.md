@@ -154,4 +154,4 @@ HaninとRolnickは適切なランダム初期化の条件下で、固定した�
 
 ## 関連知識
 
-本稿は [AI研究全体マップの草稿](https://github.com/nepo-lab/nepobok/blob/trunk/docs/research-drafts/ai-research-map.md) の D1 に対応する。最適化・学習則はA1/B4、敵対的サンプルと頑健性はD2の詳細記事に委ねる。正式記事間のリンクは対象記事が存在することを確認してから親Issue #9 で統合する。
+本稿は [AI研究全体マップの草稿](../../../docs/research-drafts/ai-research-map.md) の D1 に対応する。最適化・学習則はA1/B4、敵対的サンプルと頑健性はD2の詳細記事に委ねる。正式記事間のリンクは対象記事が存在することを確認してから親Issue #9 で統合する。

@@ -28,8 +28,9 @@ execute:
 format:
   html:
     theme:
-      - cosmo
+      - darkly
       - theme.scss
     toc: true
     html-math-method: mathjax
     link-citations: true
+    highlight-style: breezedark

@@ -187,6 +187,8 @@ def main():
     require(not has_link("kinds/index.html", "/kinds/work/"), "empty kind omitted")
     require((SITE / "domains/education/index.html").is_file() and
             (SITE / "kinds/work/index.html").is_file(), "existing index URLs retained")
+    require("nepobok-article-meta" in gp.classes, "article metadata presentation wrapper")
+    require("sourceCode" in gp.classes and "pre" in gp.tags, "highlighted code example")
     require("table" in gp.tags, "table")
     require("math" in gp.classes and {"inline", "display"} <= gp.classes, "math markup")
     require(any("descent.svg" in x for x in gp.images), "figure link")

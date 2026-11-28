@@ -335,7 +335,7 @@ def stage(source, out, fixture=False):
         body = pandoc(["-f", "json", "-t", "markdown", "--wrap=none"],
                       json.dumps(ast, ensure_ascii=False))
         # Preserve normal body semantics; Quarto handles citations, figures and math.
-        sections = [body.rstrip(), "## 分類", ""]
+        sections = [body.rstrip(), "", "::: {.nepobok-article-meta}", "", "## 分類", ""]
         sections.extend("- " + link(taxonomy[d]["title"], "../../domains/" + d + "/index.qmd")
                         for d in meta["domains"])
         sections.append("- " + link(KINDS[meta["kind"]], "../../kinds/" + meta["kind"] + "/index.qmd"))
@@ -345,7 +345,7 @@ def stage(source, out, fixture=False):
         if incoming[aid] - {aid}:
             sections.extend(["", "## この知識を参照する記事", ""] +
                             ["- " + article_link(a) for a in sorted(incoming[aid] - {aid})])
-        sections.extend(["", provenance(meta)])
+        sections.extend(["", provenance(meta), "", ":::"])
         # Quarto 1.8 indexes hidden elements with this class in the page-level
         # search record. Raw HTML prevents Pandoc from interpreting TeX or keys
         # as visible markup. Escape all source-derived values.

@@ -6,6 +6,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+import yaml
+
+from prepare_site import ROOT, FIXTURE, resolve_link
+
 SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
 
@@ -54,6 +58,28 @@ def main():
     require("definition" in dp.ids, "stable section anchor")
     require(has_link(g, "/knowledge/derivative/#definition"), "article link and anchor")
     require(has_link(d, "/knowledge/gradient-descent/"), "reverse link")
+    website = yaml.safe_load((ROOT / "site/_quarto.yml").read_text(encoding="utf-8"))["website"]
+    repo, branch = website["repo-url"], website["repo-branch"]
+    expected = f"{repo}/blob/{branch}/docs/examples/architecture-fixture/README.md"
+    require(expected in gp.links, "repository document resolved without copying")
+    article = FIXTURE / "content/articles/gradient-descent/index.md"
+    target, aid = resolve_link("../../../README.md#example", article, FIXTURE,
+                               "https://example.org/other/repository", "other-branch")
+    require(target == "https://example.org/other/repository/blob/other-branch/docs/examples/architecture-fixture/README.md#example"
+            and aid is None, "repository relocation preserves source and fragment")
+    target, aid = resolve_link("../derivative/index.md#definition", article, FIXTURE,
+                               "https://example.org/other/repository", "other-branch")
+    require(target == "../derivative/index.qmd#definition" and aid == "derivative",
+            "article URL independent of repository host")
+    target, aid = resolve_link("figures/descent.svg", article, FIXTURE, repo, branch, image=True)
+    require(target == "../gradient-descent/figures/descent.svg" and aid is None,
+            "figure resolved within published assets")
+    try:
+        resolve_link("missing.md", article, FIXTURE, repo, branch)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing source link was accepted")
     for domain in ("mathematics", "mathematics/optimization",
                    "artificial-intelligence", "artificial-intelligence/learning"):
         require(has_link(f"domains/{domain}/index.html", "/knowledge/gradient-descent/"),

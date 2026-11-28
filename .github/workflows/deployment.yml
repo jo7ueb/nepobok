@@ -1,0 +1,44 @@
+name: Deployment
+on:
+  push:
+    branches: [trunk]
+    paths:
+      - 'Makefile'
+      - 'Dockerfile*'
+      - '.dockerignore'
+      - 'wrangler.jsonc'
+      - 'site/**'
+      - 'scripts/**'
+      - 'content/**'
+      - 'references/**'
+      - 'docs/examples/architecture-fixture/**'
+      - '.github/workflows/quality-check.yml'
+      - '.github/workflows/deployment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.repository == 'nepo-lab/nepobok' && github.ref == 'refs/heads/trunk' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: nepobok-production
+      cancel-in-progress: false
+    steps:
+      # Acquire the deployment lock before checking out the latest approved trunk.
+      # A rerun of an old event must not roll the public site back.
+      - uses: actions/checkout@v4
+        with:
+          ref: trunk
+          persist-credentials: false
+      - run: make check
+      - run: make deploy-check
+      - run: git diff --exit-code
+      - name: Publish validated static assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_TAG: run-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          echo "Deploying commit $(git rev-parse HEAD)"
+          make deploy

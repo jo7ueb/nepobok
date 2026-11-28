@@ -1,0 +1,20 @@
+mathematics:
+  title: 数学
+computer-science:
+  title: 計算機科学
+artificial-intelligence:
+  title: 人工知能
+computer-engineering:
+  title: コンピュータ工学
+software-engineering:
+  title: ソフトウェア工学
+embedded-systems:
+  title: 組込みシステム
+information-security:
+  title: 情報セキュリティ
+research-methodology:
+  title: 研究方法論
+education:
+  title: 教育
+management:
+  title: マネジメント

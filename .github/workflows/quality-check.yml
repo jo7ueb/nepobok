@@ -1,27 +1,30 @@
-name: Quarto MVP
+name: Quality Check
 on:
   pull_request:
     paths:
       - 'Makefile'
-      - 'Dockerfile'
+      - 'Dockerfile*'
       - '.dockerignore'
+      - 'wrangler.jsonc'
       - 'site/**'
       - 'scripts/**'
       - 'content/**'
       - 'references/**'
       - 'docs/examples/architecture-fixture/**'
-      - '.github/workflows/site-mvp.yml'
+      - '.github/workflows/quality-check.yml'
+      - '.github/workflows/deployment.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  fixture:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: make check
+      - run: make deploy-check
       - run: git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: always()

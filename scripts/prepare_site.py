@@ -7,6 +7,7 @@ import shutil
 import subprocess
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 import yaml
 
@@ -14,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 FIXTURE = ROOT / "docs/examples/architecture-fixture"
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ARTICLE_LINK = re.compile(r"\.\./([a-z0-9]+(?:-[a-z0-9]+)*)/index\.md(#[^ ]+)?")
 KINDS = {"concept": "概念・原理", "method": "手法", "work": "研究成果",
          "survey": "レビュー・年表", "guide": "実践・手順"}
 
@@ -79,11 +79,52 @@ def provenance(meta):
     return "\n".join(lines)
 
 
+def resolve_link(url, article, source, repository_url, repository_branch, *, image=False):
+    """Resolve source-relative paths to staged pages/assets or repository documents."""
+    parts = urlsplit(url)
+    if parts.scheme or parts.netloc or not parts.path or parts.path.startswith("/"):
+        return url, None
+    dest = (article.parent / unquote(parts.path)).resolve()
+    if not dest.is_relative_to(ROOT) or not dest.exists():
+        raise ValueError(f"Invalid local reference: {article}: {url}")
+    article_root = source / "content/articles"
+    target_id = None
+    if dest.is_relative_to(article_root):
+        relative = dest.relative_to(article_root)
+        if len(relative.parts) == 2 and relative.name == "index.md":
+            if image:
+                raise ValueError(f"Article is not an image: {article}: {url}")
+            target_id = relative.parts[0]
+            path = f"../{target_id}/index.qmd"
+        elif len(relative.parts) >= 3 and relative.parts[1] == "figures" and dest.is_file():
+            path = "../" + quote(relative.as_posix(), safe="/")
+        else:
+            path = None
+    else:
+        path = None
+    if path is not None:
+        return urlunsplit(("", "", path, parts.query, parts.fragment)), target_id
+    if image:
+        raise ValueError(f"Image is outside the staged figures: {article}: {url}")
+    # Repository documents are not copied into the public site.
+    kind = "tree" if dest.is_dir() else "blob"
+    path = quote(dest.relative_to(ROOT).as_posix(), safe="/")
+    link = f"{repository_url.rstrip('/')}/{kind}/{quote(repository_branch, safe='')}/{path}"
+    return urlunsplit((*urlsplit(link)[:3], parts.query, parts.fragment)), None
+
+
 def stage(source, out, fixture=False):
     # Only stage a fixed, disposable project directory; never write into sources.
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "site", out)
+    config = read_yaml(out / "_quarto.yml")
+    website = config["website"]
+    repository_url = website["repo-url"]
+    repository_branch = website["repo-branch"]
+    website["navbar"]["right"][0]["href"] = repository_url
+    website["page-footer"]["right"][0]["href"] = repository_url.rstrip("/") + "/issues"
+    (out / "_quarto.yml").write_text(dump_yaml(config), encoding="utf-8")
     taxonomy = read_yaml(source / "content/taxonomy.yml") or {}
     redirects = read_yaml(source / "content/redirects.yml") or {}
     articles = {}
@@ -93,14 +134,13 @@ def stage(source, out, fixture=False):
         ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
         math, citations = set(), set()
         for node in nodes(ast):
-            if node.get("t") == "Link":
+            if node.get("t") in ("Link", "Image"):
                 target = node["c"][2]
-                match = ARTICLE_LINK.fullmatch(target[0])
-                if match:
-                    dest, anchor = match.groups()
+                target[0], dest = resolve_link(
+                    target[0], path, source, repository_url, repository_branch,
+                    image=node["t"] == "Image")
+                if dest is not None:
                     incoming[dest].add(meta["id"])
-                    # Quarto input link; Quarto resolves to the generated HTML.
-                    target[0] = f"../{dest}/index.qmd" + (anchor or "")
             elif node.get("t") == "Math":
                 math.add(node["c"][1])
             elif node.get("t") == "Cite":

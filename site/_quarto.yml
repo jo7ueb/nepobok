@@ -3,6 +3,8 @@ project:
   output-dir: _site
 website:
   title: NEPOBOK
+  repo-url: https://github.com/nepo-lab/nepobok
+  repo-branch: trunk
   search: true
   navbar:
     left:
@@ -13,14 +15,12 @@ website:
       - href: kinds/index.qmd
         text: 記事種別
     right:
-      - href: https://github.com/nepo-lab/nepobok
-        icon: github
+      - icon: github
         aria-label: GitHub
   page-footer:
     left: "NEPOBOK · CC BY-NC-SA 4.0（第三者資料を除く）"
     right:
-      - href: https://github.com/nepo-lab/nepobok/issues
-        text: 訂正・提案
+      - text: 訂正・提案
 lang: ja
 execute:
   enabled: false

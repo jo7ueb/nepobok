@@ -26,15 +26,15 @@ jobs:
           version: '1.8.27'
       - run: pip install -r scripts/requirements.txt
       - run: python scripts/prepare_site.py --fixture
-      - run: quarto render .build/fixture
+      - run: cd build/fixture && quarto render
       - run: python scripts/check_fixture.py
       - run: python scripts/prepare_site.py
-      - run: quarto render .build/site
+      - run: cd build/site && quarto render
       - run: git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fixture-preview
-          path: .build/fixture/_site/
+          path: build/fixture/_site/
           include-hidden-files: true
           if-no-files-found: ignore

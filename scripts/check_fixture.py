@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-SITE = Path(__file__).resolve().parents[1] / ".build/fixture/_site"
+SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
 
 class Page(HTMLParser):

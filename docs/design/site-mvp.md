@@ -11,24 +11,24 @@ python -m venv .venv
 # venvを有効化してから実行
 pip install -r scripts/requirements.txt
 python scripts/prepare_site.py --fixture
-quarto render .build/fixture
+(cd build/fixture && quarto render)
 python scripts/check_fixture.py
-quarto preview .build/fixture
+(cd build/fixture && quarto preview)
 ```
 
 fixtureは検証専用であり正式公開しない。正式サイトは以下のコマンドで生成する。
 
 ```sh
 python scripts/prepare_site.py
-quarto render .build/site
-quarto preview .build/site
+(cd build/site && quarto render)
+(cd build/site && quarto preview)
 ```
 
-正本の記事が未登録の場合、正式サイトは案内・空の分類索引のみを生成する。既存の研究草稿を無断移動・公開しない。記事追加時は information-architecture.md に従って index.md、必要な図、分類・文献を追加する。再生成に手動のナビゲーション登録は不要。生成した .build/ はGitに含めない。
+正本の記事が未登録の場合、正式サイトは案内・空の分類索引のみを生成する。既存の研究草稿を無断移動・公開しない。記事追加時は information-architecture.md に従って index.md、必要な図、分類・文献を追加する。再生成に手動のナビゲーション登録は不要。生成した build/ はGitに含めない。
 
 ## 公開方式
 
-Cloudflare Pagesで .build/site/_site/ の静的ファイルのみを配信する。公開URL候補は https://nepobok.yendo.info/。ホストのルートに配置する。Pagesは index.html を末尾スラッシュ付きURLに正規化する（[公式仕様](https://developers.cloudflare.com/pages/configuration/serving-pages/)）。GitHub Actionsでビルド・検証後、承認済みtrunkの成果物をデプロイする方針。自動デプロイ、認証情報、DNS/カスタムドメイン設定は #10 および管理者による設定の対象。
+Cloudflare Pagesで build/site/_site/ の静的ファイルのみを配信する。公開URL候補は https://nepobok.yendo.info/。ホストのルートに配置する。Pagesは index.html を末尾スラッシュ付きURLに正規化する（[公式仕様](https://developers.cloudflare.com/pages/configuration/serving-pages/)）。GitHub Actionsでビルド・検証後、承認済みtrunkの成果物をデプロイする方針。自動デプロイ、認証情報、DNS/カスタムドメイン設定は #10 および管理者による設定の対象。
 
 手動公開する場合は正式サイトの生成物をPages Direct Uploadへ渡す。fixture、正本リポジトリ、認証情報をアップロードしない。未承認の公開・外部サービス設定変更は実施しない。
 

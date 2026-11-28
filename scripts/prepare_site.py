@@ -11,7 +11,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / ".build"
+BUILD = ROOT / "build"
 FIXTURE = ROOT / "docs/examples/architecture-fixture"
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 ARTICLE_LINK = re.compile(r"\.\./([a-z0-9]+(?:-[a-z0-9]+)*)/index\.md(#[^ ]+)?")

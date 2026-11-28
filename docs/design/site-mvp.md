@@ -4,25 +4,17 @@
 
 ## ビルド
 
-Python 3.12、Quarto 1.8.27（[公式配布](https://quarto.org/docs/download/)）を用意する。MVPではこのバージョンを再現基準とし、更新は別途検証する。
+GNU Make、Python 3.12、Quarto 1.8.27（[公式配布](https://quarto.org/docs/download/)）を用意する。MVPではこのバージョンを再現基準とし、更新は別途検証する。POSIXシェル環境（Linux/macOS、WindowsではWSL等）でリポジトリのルートから実行する。
+
+普段の閲覧・執筆確認は次のコマンドだけでよい。
 
 ```sh
-python -m venv .venv
-# venvを有効化してから実行
-pip install -r scripts/requirements.txt
-python scripts/prepare_site.py --fixture
-(cd build/fixture && quarto render)
-python scripts/check_fixture.py
-(cd build/fixture && quarto preview)
+make preview
 ```
 
-fixtureは検証専用であり正式公開しない。正式サイトは以下のコマンドで生成する。
+初回のPython仮想環境作成・依存関係のインストールも自動で行う。正本を編集した後はプレビューを停止し、再度 `make preview` を実行して生成プロジェクトを更新する。生成先のファイルを直接編集しない。
 
-```sh
-python scripts/prepare_site.py
-(cd build/site && quarto render)
-(cd build/site && quarto preview)
-```
+`make` または `make help` で利用可能な操作を確認できる。全体のビルド・検査は `make check`、正式サイトの静的ファイル生成のみなら `make build`、検証用サイトの閲覧は `make preview-fixture` を使う。fixtureは検証専用であり正式公開しない。依存関係の準備のみは `make setup`、fixtureの受入検査のみは `make test`、生成物の削除は `make clean` とする。
 
 正本の記事が未登録の場合、正式サイトは案内・空の分類索引のみを生成する。既存の研究草稿を無断移動・公開しない。記事追加時は information-architecture.md に従って index.md、必要な図、分類・文献を追加する。再生成に手動のナビゲーション登録は不要。生成した build/ はGitに含めない。
 

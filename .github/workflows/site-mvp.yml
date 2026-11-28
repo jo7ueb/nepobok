@@ -2,6 +2,7 @@ name: Quarto MVP
 on:
   pull_request:
     paths:
+      - 'Makefile'
       - 'site/**'
       - 'scripts/**'
       - 'content/**'
@@ -24,12 +25,7 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
           version: '1.8.27'
-      - run: pip install -r scripts/requirements.txt
-      - run: python scripts/prepare_site.py --fixture
-      - run: cd build/fixture && quarto render
-      - run: python scripts/check_fixture.py
-      - run: python scripts/prepare_site.py
-      - run: cd build/site && quarto render
+      - run: make check
       - run: git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: always()

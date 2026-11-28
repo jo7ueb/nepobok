@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Test preview output parser
+        run: python3 -m unittest discover -s scripts -p test_preview_output.py
       - run: make check
       - run: make deploy-check
       - run: git diff --exit-code

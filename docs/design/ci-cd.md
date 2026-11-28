@@ -29,8 +29,9 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 - Preview Deploymentは `workflow_run` で起動し、GitHub APIの実行情報と現在のPRを照合する。実行が成功した最新headの最新attemptのみ、現在のマージ候補に対応する成果物を取得する。古い実行や閉じたPRの公開は行わない。マージ候補が変わり成果物が一致しないときは品質検査をやり直す。
 - 認証を持つジョブは既定ブランチの固定設定・Dockerfileだけを使用する。PR成果物は静的ファイルとして別ディレクトリに展開し、PR由来のスクリプト・Wrangler設定・パッケージを実行しない。外部forkは公開・削除対象外。プレビュー用トークンはCloudflare操作ステップにのみ渡し、本番のトークンは利用しない。
 - 同じPRの公開・削除は共通のconcurrency groupにキューイングし、ロック取得後および公開直前にPRの状態とSHAを確認する。処理中に更新された場合は新しい検査済み成果物で更新する。失敗時はPRの専用状態コメントに失敗を記録し、古いサイトが残る場合があることを明示する。人間のレビューコメントは編集しない。
+- Wranglerの標準出力はStatic Assetsの進捗ログを含むため、URLの取得には専用のNDJSON出力ファイル（WRANGLER_OUTPUT_FILE_PATH）を利用する。出力ファイルは公開アセットの外に置く。関連不具合：[workers-sdk #16028](https://github.com/cloudflare/workers-sdk/issues/16028)。
 - プレビュー専用の `_headers` で `X-Robots-Tag: noindex, nofollow` を設定する。公開後はトップ・search.jsonのHTTP応答とnoindexを検査する。これはアクセス制御ではなく、プレビューは公開可能な内容だけを扱う。必要なら別途Cloudflare Accessを設定する。
-- PRクローズ時は既定ブランチの `pull_request_target` により、PRのコードをチェックアウトせず当該Previewのみ削除する。失敗時はActionsのPreview Deploymentからtrunkを選び、閉じたPR番号を指定して手動再実行する。未作成のPreviewの削除に失敗した場合も、Cloudflareダッシュボードで当該Previewの有無を確認する。Worker全体は削除しない。
+- PRクローズ時は既定ブランチの `pull_request_target` により、PRのコードをチェックアウトせず当該Previewのみ削除する。失敗時はActionsのPreview Deploymentからtrunkを選び、閉じたPR番号を指定して手動再実行する。既に存在しないPreviewの削除（Cloudflareエラー10025）は成功と扱う。それ以外の削除失敗はCloudflareダッシュボードで当該Previewの有無を確認する。Worker全体は削除しない。
 - 同一リポジトリへpushできる者は信頼された開発者に限定する。既存の本番Repository secretの保護は別途trunk限定のproduction Environmentへの移行を検討する。プレビュー追加だけで既存の本番シークレットの保護設定が変更されるわけではない。
 
 初回受入は、異なる2つのPRを開き、URL・SHA・PC/モバイル表示、検索、追加pushでの更新、品質検査失敗、古い実行の再実行、PRクローズ後の削除、外部forkのスキップおよび本番無影響を確認してIssue #55に記録する。実環境の確認まではIssueを完了としない。

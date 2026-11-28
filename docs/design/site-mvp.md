@@ -26,7 +26,7 @@ Cloudflare Workers Static Assetsで build/site/_site/ のみを配信する。�
 
 ## 受入試験
 
-Site quality and deployment workflowはメタデータ、文献、リンク、fixtureおよび正式サイトのビルド・検査を行う。
+Quality Check workflowはメタデータ、文献、リンク、fixtureおよび正式サイトのビルド・検査を行う。
 
 | 項目 | 判定方法 |
 | --- | --- |

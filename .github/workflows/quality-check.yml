@@ -1,0 +1,35 @@
+name: Quality Check
+on:
+  pull_request:
+    paths:
+      - 'Makefile'
+      - 'Dockerfile*'
+      - '.dockerignore'
+      - 'wrangler.jsonc'
+      - 'site/**'
+      - 'scripts/**'
+      - 'content/**'
+      - 'references/**'
+      - 'docs/examples/architecture-fixture/**'
+      - '.github/workflows/quality-check.yml'
+      - '.github/workflows/deployment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make check
+      - run: make deploy-check
+      - run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixture-preview
+          path: build/fixture/_site/
+          include-hidden-files: true
+          if-no-files-found: ignore

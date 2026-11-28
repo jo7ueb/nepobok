@@ -33,6 +33,70 @@ def write_page(path, meta, body):
     path.write_text("---\n" + dump_yaml(meta) + "---\n\n" + body + "\n", encoding="utf-8")
 
 
+def read_credits(path):
+    """Load only the public project-level attribution, never rights/consent records."""
+    data = read_yaml(path)
+    def public_text(value):
+        return isinstance(value, str) and bool(value.strip()) and value == value.strip() and all(
+            c.isprintable() for c in value)
+    if (not isinstance(data, dict) or set(data) != {"founder", "contributors"}
+            or not public_text(data["founder"]) or not isinstance(data["contributors"], list)):
+        raise ValueError("Invalid public project credits")
+    names = {data["founder"].casefold()}
+    for entry in data["contributors"]:
+        if (not isinstance(entry, dict) or set(entry) != {"name", "contribution"}
+                or not all(public_text(entry[k]) for k in ("name", "contribution"))
+                or entry["name"].casefold() in names):
+            raise ValueError("Invalid or duplicate public contributor credit")
+        names.add(entry["name"].casefold())
+    return data
+
+
+def stage_credits(out, website, credits):
+    founder = credits["founder"]
+    label = "Founded and maintained by " + founder
+    website["page-footer"]["center"] = [{"text": label, "href": "about/index.qmd"}]
+    home = out / "index.qmd"
+    marker = "<!-- NEPOBOK_PROJECT_CREDIT -->"
+    template = home.read_text(encoding="utf-8")
+    if template.count(marker) != 1:
+        raise ValueError("Expected one project attribution marker on home")
+    home.write_text(template.replace(marker, link(label, "about/index.qmd")
+                                    + "{.nepobok-project-credit}"), encoding="utf-8")
+    lines = [
+        f"NEPOBOKは **{md_text(founder)}** が創設・運営する公開知識体系です。",
+        "",
+        "個人の研究・教育・実務・日常の探究を通じた知識の蓄積を基盤とし、生涯にわたる知的活動の一環として継続的に発展させます。特定の所属機関の公式事業であることを前提とせず、外部からの自発的な貢献を歓迎します。",
+        "",
+        "## Founder & Maintainer",
+        "",
+        md_text(founder),
+        "",
+        "## Contributors",
+        "",
+    ]
+    if credits["contributors"]:
+        for entry in credits["contributors"]:
+            lines.append(f'- **{md_text(entry["name"])}**：{md_text(entry["contribution"])}')
+    else:
+        lines.append("公開クレジットに登録された外部貢献者はまだいません。")
+    repo = website["repo-url"].rstrip("/")
+    branch = quote(website["repo-branch"], safe="")
+    lines += [
+        "",
+        "## 貢献と帰属",
+        "",
+        "プロジェクトの創設・運営への帰属と、個別の記事・図表・コードの著作者、貢献者、第三者素材、AI利用の来歴は区別します。公開クレジットは確認済みの貢献と公開同意に基づいて更新します。",
+        "",
+        "- " + link("プロジェクトの理念・運営方針", f"{repo}/blob/{branch}/README.md"),
+        "- " + link("貢献ガイドライン", f"{repo}/blob/{branch}/CONTRIBUTING.md"),
+        "- " + link("ライセンスと帰属表示", f"{repo}/blob/{branch}/docs/governance/licensing.md"),
+        "- " + link("公開クレジットの正本", f"{repo}/blob/{branch}/credits.yml"),
+    ]
+    write_page(out / "about/index.qmd", {"title": "NEPOBOKについて", "toc": False},
+               "\n".join(lines))
+
+
 def pandoc(args, value):
     return subprocess.run(["quarto", "pandoc", *args], input=value, text=True,
                           encoding="utf-8", capture_output=True, check=True).stdout
@@ -125,6 +189,7 @@ def stage(source, out, fixture=False):
     repository_branch = website["repo-branch"]
     website["navbar"]["right"][0]["href"] = repository_url
     website["page-footer"]["right"][0]["href"] = repository_url.rstrip("/") + "/issues"
+    stage_credits(out, website, read_credits(ROOT / "credits.yml"))
     (out / "_quarto.yml").write_text(dump_yaml(config), encoding="utf-8")
     taxonomy = read_yaml(source / "content/taxonomy.yml") or {}
     redirects = read_yaml(source / "content/redirects.yml") or {}
@@ -234,8 +299,7 @@ def stage(source, out, fixture=False):
         if articles:
             payload = escape(json.dumps(graph, ensure_ascii=False), quote=True)
             f.write("\n```{=html}\n" + f'<div id="knowledge-graph" data-graph="{payload}" hidden></div>' + "\n<script src='knowledge-graph-layout.js' defer></script>\n<script src='knowledge-graph.js' defer></script>\n```\n\n")
-        f.write(link("NEPOBOKについて", f"{repository_url.rstrip('/')}/blob/"
-                     f"{quote(repository_branch, safe='')}/README.md") + "\n")
+        f.write(link("NEPOBOKについて", "about/index.qmd") + "\n")
     write_page(out / "articles/index.qmd", {"title": "全記事一覧", "toc": False},
                f"全 {len(articles)} 件の知識記事。検索や分類も利用できます。\n\n"
                + listing(articles, "../knowledge/")

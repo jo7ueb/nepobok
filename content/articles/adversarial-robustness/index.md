@@ -187,6 +187,10 @@ Athalyeらは、勾配が有用な探索方向を示さないことによる見�
 
 ## 関連知識と確認範囲
 
-本記事は [AI研究全体マップ](../../../docs/research-drafts/ai-research-map.md) のD2に対応する。発生原因・非頑健特徴、学習理論、数学的最適化、検証・認証の詳細は独立した関連知識として扱う。正式記事が存在する時点で親Issue [#9](https://github.com/nepo-lab/nepobok/issues/9) の統合時に相互参照する。
+- [AI研究全体マップ](../ai-research-map/index.md)
+- [敵対的サンプルの発見と発生原理](../adversarial-example-origins/index.md)
+- [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
+- [認証付き頑健性・Randomized Smoothing](../certified-robustness/index.md)
+- [形式検証・Reluplex](../neural-network-formal-verification/index.md)
 
 原著の本文について、FGSMの式と学習目的（Goodfellowら第4・6節）、頑健最適化と実験条件（Madryら第2・5節）、Square Attackの目的と候補探索・比較（第3・5節）、勾配難読化と診断（Athalyeら第3・4節）、AutoAttackの構成・予算（Croceら第4・5節）の該当箇所を確認した。全文の逐語的精読、全補足資料の検証、実験の独立再現、近年の全研究の網羅調査は行っていない。図表の転載はせず、数式・比較表・計算例は独自の説明として記載した。

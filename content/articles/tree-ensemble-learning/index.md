@@ -41,7 +41,8 @@ $$
 - [ニューラルネットの最適化](../neural-network-optimization-implicit-bias/index.md)
 - [品質保証](../ml-quality-assurance/index.md)
 - [計算効率](../efficient-neural-computing/index.md)
+- [GNN・SNN・ニューロシンボリックAI（概説）](../alternative-architectures/index.md)
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録に基づく代表例と一般原理の独自解説。詳細な実験条件・後続研究の網羅的精査・独立再現は未実施。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

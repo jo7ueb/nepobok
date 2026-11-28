@@ -39,7 +39,9 @@ AlphaGoの2016年の報告は深層ネットワークと木探索を統合した
 - [強化学習の価値・方策](../reinforcement-learning-value-policy/index.md)
 - [世界モデルとフィジカルAI](../physical-ai-world-models/index.md)
 - [推論・エージェント](../reasoning-agents-test-time-compute/index.md)
+- [世界モデル・Dreamer](../world-models-dreamer/index.md)
+- [CoT・Self-Consistency・探索・検証器](../reasoning-search-verification/index.md)
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録に基づく代表例と一般原理の独自解説。詳細な実験条件・後続研究の網羅的精査・独立再現は未実施。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

@@ -46,7 +46,8 @@ Salimansらは2017年、共通乱数を利用して評価通信を抑え、並�
 
 - [誤差逆伝播と代替学習則](../neural-learning-rules/index.md)
 - [強化学習](../reinforcement-learning-value-policy/index.md)
+- [SGD・Momentum・Adam・AdamW](../stochastic-gradient-optimization/index.md)
 
 ## 調査範囲
 
-初稿（2026-11-28）。原著の公開書誌・抄録を確認した範囲で位置づけ、数式は一般的な原理の独自解説として記述した。個別の定理・実験条件・定量結果の本文精査、後続研究の網羅的調査、独立再現は未実施である。
+初稿（2026-11-28）。原理・具体例は独自の解説である。代表文献の公開書誌・抄録は一部照合したが、既存登録を含む全件の独立照合、本文・定量結果の精査、独立再現は未完了。

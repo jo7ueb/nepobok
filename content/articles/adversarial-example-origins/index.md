@@ -189,4 +189,7 @@ Ilyasらは、通常の分類には役立つが小さな摂動で変化する特
 
 ## 関連知識
 
-[AI研究の全体マップ D2](https://github.com/nepo-lab/nepobok/blob/trunk/docs/research-drafts/ai-research-map.md) と [初期領域別レビュー #9](https://github.com/nepo-lab/nepobok/issues/9) に位置付ける。ノルム・双対性、勾配・Taylor展開、ReLUの区分アフィン性、最適化と汎化、敵対的攻撃・防御、特徴学習は隣接知識である。独立記事への相互リンクは実在を確認後、親Issueで統合する。
+- [AI研究全体マップ](../ai-research-map/index.md)
+- [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
+- [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
+- [ニューラルネットワークの表現能力](../neural-network-expressivity/index.md)

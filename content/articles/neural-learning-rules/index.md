@@ -241,7 +241,12 @@ SGD型の更新では $W_l\leftarrow W_l-\eta D_l$ となる。原著では隠�
 
 ## 関連知識
 
-本記事は学習則を対象とする。表現可能性、最適化による解の選択、特徴学習と頑健性、敵対的攻撃の評価の詳細は領域別レビューで扱う。共通概念や文献はその正式記事の公開後に接続し、未作成記事への相対リンクは置かない。
+- [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)
+- [ニューラルネットワークの表現能力](../neural-network-expressivity/index.md)
+- [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
+- [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
+- [進化戦略](../evolution-strategies/index.md)
+- [SGD・Momentum・Adam・AdamW](../stochastic-gradient-optimization/index.md)
 
 ## 参考文献
 

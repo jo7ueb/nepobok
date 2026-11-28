@@ -154,4 +154,8 @@ HaninとRolnickは適切なランダム初期化の条件下で、固定した�
 
 ## 関連知識
 
-本稿は [AI研究全体マップの草稿](../../../docs/research-drafts/ai-research-map.md) の D1 に対応する。最適化・学習則はA1/B4、敵対的サンプルと頑健性はD2の詳細記事に委ねる。正式記事間のリンクは対象記事が存在することを確認してから親Issue #9 で統合する。
+- [AI研究全体マップ](../ai-research-map/index.md)
+- [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)
+- [BPと代替学習則](../neural-learning-rules/index.md)
+- [敵対的サンプルの発見と発生原理](../adversarial-example-origins/index.md)
+- [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)

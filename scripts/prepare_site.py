@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 from collections import defaultdict
+from html import escape
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
@@ -235,16 +236,16 @@ def stage(source, out, fixture=False):
             sections.extend(["", "## この知識を参照する記事", ""] +
                             ["- " + article_link(a) for a in sorted(incoming[aid] - {aid})])
         sections.extend(["", provenance(meta)])
+        # Quarto 1.8 indexes hidden elements with this class in the page-level
+        # search record. Raw HTML prevents Pandoc from interpreting TeX or keys
+        # as visible markup. Escape all source-derived values.
         terms = list(meta.get("aliases", [])) + list(meta.get("tags", []))
-        if terms or math or citations:
-            sections.extend(["", "## 検索用索引", ""])
-            if terms:
-                sections.append("別名・タグ：" + "、".join(md_text(t) for t in terms))
-            if math:
-                sections.extend(["", "LaTeX原文：", ""] +
-                                ["- " + md_text(m) for m in sorted(math)])
-            if citations:
-                sections.extend(["", "文献識別子：" + "、".join(md_text(c) for c in sorted(citations))])
+        terms += sorted(math) + sorted(citations)
+        if terms:
+            sections.extend(["", "```{=html}",
+                             '<div class="quarto-include-in-search-index" hidden aria-hidden="true">',
+                             " ".join(escape(term) for term in dict.fromkeys(terms)),
+                             "</div>", "```"])
         if fixture:
             sections[:0] = ["> 検証用サンプル（公開知識の正本ではありません）。", ""]
         write_page(dest / "index.qmd", generated, "\n".join(sections))

@@ -141,6 +141,7 @@ BP・Hebbian・Feedback Alignment・Predictive Coding・ESの原理と比較条�
 - [BERT](../bert-masked-language-model/index.md)
 - [自己回帰言語モデル・GPT](../autoregressive-language-model/index.md)
 - [Scaling Law・計算最適性](../language-model-scaling-laws/index.md)
+- [学習データの選別・重複除去・混合比](../training-data-curation/index.md)
 - [LoRA](../lora-parameter-efficient-finetuning/index.md)
 - [RLHF・選好報酬](../rlhf-reward-model/index.md)
 - [DPO](../direct-preference-optimization/index.md)
@@ -188,6 +189,7 @@ BP・Hebbian・Feedback Alignment・Predictive Coding・ESの原理と比較条�
 攻撃・防御・保証・校正・未知入力・プライバシー・公平性を独立した品質属性として扱う。
 
 - [機械学習の品質保証（概説）](../ml-quality-assurance/index.md)
+- [評価データ汚染と学習データ所属の推定](../benchmark-contamination/index.md)
 - [敵対的サンプルの発見と発生原理](../adversarial-example-origins/index.md)
 - [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
@@ -230,8 +232,8 @@ BP・Hebbian・Feedback Alignment・Predictive Coding・ESの原理と比較条�
 
 ## 知識体系の範囲と更新
 
-初版は2026-11-28時点の代表的な研究を中心とする。全体マップ・年表を含む103記事を16領域へ整理した。領域別記事には比較・概説と、独立して参照できる原理・手法の記事がある。基本概念・用語の詳しい解説を一箇所に集め、他の記事は必要な範囲で参照する。
+初版は2026-11-28時点の代表的な研究を中心とする。初版の103記事に学習データと評価汚染の2記事を追加した。領域は引き続き16領域とする。領域別記事には比較・概説と、独立して参照できる原理・手法の記事がある。基本概念・用語の詳しい解説を一箇所に集め、他の記事は必要な範囲で参照する。
 
-文献の書誌・抄録の確認範囲には差がある。原著の全実験条件、定理の仮定、批判的研究、独立再現は今後の精査対象である。特に、学習データの品質・権利・来歴、音声生成と動画生成、科学的発見、オープンセット・分布変化の評価、継続学習の後続手法、ロボットの安全性、2026年の最新研究は継続的に増補する。AI全体の全研究を網羅したとはみなさない。
+文献の書誌・抄録の確認範囲には差がある。原著の全実験条件、定理の仮定、批判的研究、独立再現は今後の精査対象である。特に、学習データの権利・来歴、データ選別の後続研究、音声生成と動画生成、科学的発見、オープンセット・分布変化の評価、継続学習の後続手法、ロボットの安全性、2026年の最新研究は継続的に増補する。AI全体の全研究を網羅したとはみなさない。
 
 記事は研究上の未解決事項と編集上の未調査事項を区別し、原著の報告・一般原理・独自の説明例を混同しない。年表では初出年と掲載年を区別する。

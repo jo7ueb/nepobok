@@ -74,6 +74,7 @@ $$
 - [BERT](../bert-masked-language-model/index.md)
 - [自己回帰言語モデル・GPT](../autoregressive-language-model/index.md)
 - [Scaling Law・計算最適性](../language-model-scaling-laws/index.md)
+- [学習データの選別・重複除去・混合比](../training-data-curation/index.md)
 - [LoRA](../lora-parameter-efficient-finetuning/index.md)
 - [RLHF・選好報酬](../rlhf-reward-model/index.md)
 - [DPO](../direct-preference-optimization/index.md)
@@ -81,6 +82,7 @@ $$
 
 ## 関連知識
 
+- [評価データ汚染](../benchmark-contamination/index.md)
 - [自己回帰と確率密度](../generative-model-density/index.md)
 - [AttentionとTransformer](../attention-transformer/index.md)
 - [強化学習](../reinforcement-learning-value-policy/index.md)

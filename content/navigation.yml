@@ -93,6 +93,7 @@ collections:
           - bert-masked-language-model
           - autoregressive-language-model
           - language-model-scaling-laws
+          - training-data-curation
           - lora-parameter-efficient-finetuning
           - rlhf-reward-model
           - direct-preference-optimization
@@ -130,6 +131,7 @@ collections:
         description: 攻撃・防御・保証・校正・未知入力・プライバシー・公平性を独立した品質属性として扱う。
         articles:
           - ml-quality-assurance
+          - benchmark-contamination
           - adversarial-example-origins
           - adversarial-robustness
           - feature-learning-and-adversarial-robustness

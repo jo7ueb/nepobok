@@ -113,6 +113,9 @@
     scale=all?Math.max(.03,fitted):Math.max(.85,Math.min(1,fitted));
     tx=Math.max(12,(width-worldW*scale)/2);ty=Math.max(12,(height-worldH*scale)/2);
     if(all){tx=(width-worldW*scale)/2;ty=(height-worldH*scale)/2;}
+    if(!all&&mode==="overview"&&positions.has(selected)&&overviews.includes(selected)){
+      const p=positions.get(selected);tx=width/2-(p.x+W/2)*scale;
+    }
     if(!all&&mode==="focus"&&positions.has(focusId)){
       const p=positions.get(focusId);tx=width/2-(p.x+W/2)*scale;ty=Math.min(12,height/2-(p.y+p.h/2)*scale);
     }
@@ -140,6 +143,12 @@
     const cols=Math.max(1,Math.min(3,Math.floor((width-24)/(W+GAP+22))));
     const colW=W+22, cell=colW+GAP;
     let y=0;
+    if(mode==="overview"&&groupsToShow[0]?.title==="全体像"){
+      const g=groupsToShow.shift(), hub=g.members[0], x=(cols-1)*cell/2;
+      const h=place(hub,x+11,32,"全体の入口");groupBox(x,0,colW,h+44,g.title);y=h+64;
+      // Additional collection overviews must also remain reachable.
+      if(g.members.length>1)groupsToShow.unshift({title:"その他の全体像",members:g.members.slice(1)});
+    }
     for(let i=0;i<groupsToShow.length;i+=cols){
       let rowH=0;
       groupsToShow.slice(i,i+cols).forEach((g,j)=>{
@@ -198,7 +207,11 @@
     const sameCol=Math.abs(dx)<W/2;
     let x1,y1,x2,y2,path;
     const offset=e.type==="prerequisite"?5:-5;
-    if(sameCol){
+    if(mode==="overview"&&overviews.includes(e.source)&&dy>0){
+      x1=a.x+W/2+offset;y1=a.y+a.h;x2=b.x+W/2+offset;y2=b.y;
+      const mid=(y1+y2)/2;
+      path="M "+x1+" "+y1+" C "+x1+" "+mid+" "+x2+" "+mid+" "+x2+" "+y2;
+    }else if(sameCol){
       const side=dy>0?1:-1;
       x1=a.x+(side>0?W:0);x2=b.x+(side>0?W:0);
       y1=a.y+a.h/2+offset;y2=b.y+b.h/2+offset;

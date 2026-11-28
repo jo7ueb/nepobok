@@ -1,0 +1,230 @@
+name: Preview Deployment
+on:
+  workflow_run:
+    workflows: [Quality Check]
+    types: [completed]
+  pull_request_target:
+    types: [closed]
+    branches: [trunk]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Closed PR number for retrying cleanup
+        required: true
+        type: number
+
+permissions: {}
+
+jobs:
+  resolve:
+    if: github.repository == 'nepo-lab/nepobok' && github.ref == 'refs/heads/trunk'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      pr: ${{ steps.resolve.outputs.pr }}
+      head: ${{ steps.resolve.outputs.head }}
+      operation: ${{ steps.resolve.outputs.operation }}
+    steps:
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            # Trust GitHub's run metadata, not a PR-produced artifact manifest.
+            jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .workflow_run.event == "pull_request" and
+              .workflow_run.head_repository.full_name == $repo
+            ' "$GITHUB_EVENT_PATH" >/dev/null || exit 0
+            branch=$(jq -er '.workflow_run.head_branch' "$GITHUB_EVENT_PATH")
+            head=$(jq -er '.workflow_run.head_sha' "$GITHUB_EVENT_PATH")
+            [[ "$head" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            # Some workflow_run payloads omit pull_requests; resolve by exact head.
+            pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+              -f state=open -f base=trunk -f "head=${GITHUB_REPOSITORY%%/*}:$branch" |
+              jq -r --arg repo "$GITHUB_REPOSITORY" --arg head "$head" '
+                [.[] | select(.head.repo.full_name == $repo and .head.sha == $head)]
+                | if length == 1 then .[0].number else empty end')
+            [[ -n "$pr" ]] || exit 0
+            operation=publish
+          else
+            if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then
+              jq -e --arg repo "$GITHUB_REPOSITORY" '.pull_request.head.repo.full_name == $repo' "$GITHUB_EVENT_PATH" >/dev/null || exit 0
+              pr=$(jq -er '.pull_request.number' "$GITHUB_EVENT_PATH")
+            else
+              pr=$(jq -er '.inputs.pr' "$GITHUB_EVENT_PATH")
+            fi
+            head=
+            operation=cleanup
+          fi
+          [[ "$pr" =~ ^[1-9][0-9]*$ ]] || exit 1
+          printf 'pr=%s\nhead=%s\noperation=%s\n' "$pr" "$head" "$operation" >> "$GITHUB_OUTPUT"
+
+  preview:
+    needs: resolve
+    if: needs.resolve.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preview
+    concurrency:
+      group: nepobok-preview-${{ needs.resolve.outputs.pr }}
+      queue: max
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    env:
+      PR_NUMBER: ${{ needs.resolve.outputs.pr }}
+      HEAD_SHA: ${{ needs.resolve.outputs.head }}
+      OPERATION: ${{ needs.resolve.outputs.operation }}
+      GH_TOKEN: ${{ github.token }}
+      PREVIEW_DIR: ${{ runner.temp }}/nepobok-preview
+    steps:
+      - name: Verify current PR and select artifact
+        id: current
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .head.repo.full_name == $repo and .base.ref == "trunk"
+          ' <<< "$pr" >/dev/null || exit 0
+          if [[ "$OPERATION" == cleanup ]]; then
+            [[ "$(jq -r .state <<< "$pr")" == closed ]] || exit 0
+            echo 'action=cleanup' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          jq -e --arg head "$HEAD_SHA" '.state == "open" and .head.sha == $head' <<< "$pr" >/dev/null || exit 0
+          run_id=$(jq -er '.workflow_run.id' "$GITHUB_EVENT_PATH")
+          attempt=$(jq -er '.workflow_run.run_attempt' "$GITHUB_EVENT_PATH")
+          # Ignore superseded reruns and older runs for the same head.
+          latest=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/quality-check.yml/runs" \
+            -f event=pull_request -f "head_sha=$HEAD_SHA" -f per_page=1 |
+            jq -er '.workflow_runs[0].id')
+          [[ "$latest" == "$run_id" ]] || exit 0
+          current_attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" --jq .run_attempt)
+          [[ "$current_attempt" == "$attempt" ]] || exit 0
+          if [[ "$(jq -r '.workflow_run.conclusion' "$GITHUB_EVENT_PATH")" != success ]]; then
+            echo 'action=quality-failed' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          merge=$(jq -r '.merge_commit_sha // ""' <<< "$pr")
+          [[ "$merge" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          artifact="site-preview-$PR_NUMBER-$HEAD_SHA-$merge-$attempt"
+          printf 'action=publish\nrun_id=%s\nartifact=%s\nmerge=%s\n' "$run_id" "$artifact" "$merge" >> "$GITHUB_OUTPUT"
+
+      # Checkout only trusted default-branch code, never PR code in this job.
+      - uses: actions/checkout@v4
+        if: steps.current.outputs.action == 'publish' || steps.current.outputs.action == 'cleanup'
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build trusted deployment image
+        if: steps.current.outputs.action == 'publish' || steps.current.outputs.action == 'cleanup'
+        run: docker build -f Dockerfile.deploy -t nepobok-preview-deploy .
+      - uses: actions/download-artifact@v4
+        if: steps.current.outputs.action == 'publish'
+        with:
+          name: ${{ steps.current.outputs.artifact }}
+          run-id: ${{ steps.current.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ env.PREVIEW_DIR }}/assets
+      - name: Prepare static-only preview
+        if: steps.current.outputs.action == 'publish' || steps.current.outputs.action == 'cleanup'
+        run: |
+          set -euo pipefail
+          mkdir -p "$PREVIEW_DIR/assets"
+          cp wrangler.preview.jsonc "$PREVIEW_DIR/wrangler.jsonc"
+          if [[ "$OPERATION" == publish ]]; then
+            test -f "$PREVIEW_DIR/assets/index.html"
+            if find "$PREVIEW_DIR/assets" ! -type f ! -type d -print -quit | grep -q .; then
+              echo 'Unexpected non-regular file in static artifact' >&2
+              exit 1
+            fi
+            # Replace only preview headers, never mutate the production artifact.
+            printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$PREVIEW_DIR/assets/_headers"
+          fi
+      - name: Publish or delete preview
+        id: cloudflare
+        if: steps.current.outputs.action == 'publish' || steps.current.outputs.action == 'cleanup'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PREVIEW_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MERGE_SHA: ${{ steps.current.outputs.merge }}
+        run: |
+          set -euo pipefail
+          # Check again after download/image preparation and while holding the PR lock.
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if [[ "$OPERATION" == publish ]]; then
+            jq -e --arg head "$HEAD_SHA" --arg merge "$MERGE_SHA" '
+              .state == "open" and .head.sha == $head and .merge_commit_sha == $merge
+            ' <<< "$pr" >/dev/null || exit 0
+          else
+            [[ "$(jq -r .state <<< "$pr")" == closed ]] || exit 0
+          fi
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          # No PR code, configuration, hooks, or package installation with credentials.
+          wrangler=(docker run --rm --init --user "$(id -u):$(id -g)"
+            -e HOME=/tmp -e CI=true -e WRANGLER_SEND_METRICS=false
+            -e CLOUDFLARE_API_TOKEN -e CLOUDFLARE_ACCOUNT_ID
+            --tmpfs /workspace/.wrangler:rw,nosuid,nodev,mode=1777
+            --mount "type=bind,source=$PREVIEW_DIR/assets,target=/workspace/assets,readonly"
+            --mount "type=bind,source=$PREVIEW_DIR/wrangler.jsonc,target=/workspace/wrangler.jsonc,readonly"
+            nepobok-preview-deploy wrangler)
+          if [[ "$OPERATION" == cleanup ]]; then
+            "${wrangler[@]}" preview delete --name "pr-$PR_NUMBER" --skip-confirmation
+            echo 'deleted=true' >> "$GITHUB_OUTPUT"
+          else
+            output=$("${wrangler[@]}" preview --name "pr-$PR_NUMBER" --ignore-base-config --json)
+            url=$(jq -er '.preview.urls[0]' <<< "$output")
+            [[ "$url" =~ ^https://pr-$PR_NUMBER-nepobok-preview\.[a-z0-9-]+\.workers\.dev/?$ ]] || {
+              echo 'Unexpected preview URL' >&2; exit 1;
+            }
+            printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify published site
+        if: steps.cloudflare.outputs.url != ''
+        env:
+          PREVIEW_URL: ${{ steps.cloudflare.outputs.url }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 \
+            --dump-header "$RUNNER_TEMP/preview-headers" --output /dev/null "${PREVIEW_URL%/}/"
+          grep -Eiq '^x-robots-tag:.*noindex' "$RUNNER_TEMP/preview-headers"
+          curl --fail --silent --show-error --max-time 30 "${PREVIEW_URL%/}/search.json" -o /dev/null
+      - name: Update preview status comment
+        if: always() && steps.current.outputs.action != ''
+        env:
+          ACTION: ${{ steps.current.outputs.action }}
+          JOB_STATUS: ${{ job.status }}
+          PREVIEW_URL: ${{ steps.cloudflare.outputs.url }}
+          DELETED: ${{ steps.cloudflare.outputs.deleted }}
+          MERGE_SHA: ${{ steps.current.outputs.merge }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if [[ "$OPERATION" == cleanup ]]; then
+            [[ "$(jq -r .state <<< "$pr")" == closed ]] || exit 0
+          else
+            jq -e --arg head "$HEAD_SHA" '.state == "open" and .head.sha == $head' <<< "$pr" >/dev/null || exit 0
+          fi
+          marker='<!-- nepobok-preview-status -->'
+          if [[ "$ACTION" == quality-failed ]]; then
+            message="品質検査失敗：最新コミット $HEAD_SHA のプレビューは未公開。以前のURLが残っていても最新版ではありません。"
+          elif [[ "$JOB_STATUS" != success ]]; then
+            message="プレビュー処理失敗：対象 $HEAD_SHA。以前のプレビューが残っている可能性があります。"
+          elif [[ "$DELETED" == true ]]; then
+            message="PRクローズに伴いプレビューを削除しました。"
+          elif [[ -n "$PREVIEW_URL" ]]; then
+            message=$(printf 'プレビュー: %s\n\nPR head: `%s`\n検査済みマージ候補: `%s`' "$PREVIEW_URL" "$HEAD_SHA" "$MERGE_SHA")
+          else
+            exit 0
+          fi
+          body=$(printf '%s\n%s\n\n[実行履歴](%s/%s/actions/runs/%s)' "$marker" "$message" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" |
+            jq -s -r --arg marker "$marker" '[.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith($marker)))] | last | .id // empty')
+          if [[ -n "$id" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f "body=$body" >/dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -f "body=$body" >/dev/null
+          fi

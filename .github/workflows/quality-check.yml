@@ -1,18 +1,7 @@
 name: Quality Check
 on:
   pull_request:
-    paths:
-      - 'Makefile'
-      - 'Dockerfile*'
-      - '.dockerignore'
-      - 'wrangler.jsonc'
-      - 'site/**'
-      - 'scripts/**'
-      - 'content/**'
-      - 'references/**'
-      - 'docs/examples/architecture-fixture/**'
-      - '.github/workflows/quality-check.yml'
-      - '.github/workflows/deployment.yml'
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,3 +22,13 @@ jobs:
           path: build/fixture/_site/
           include-hidden-files: true
           if-no-files-found: ignore
+
+      - name: Upload validated PR site
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'trunk'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-preview-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: build/site/_site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

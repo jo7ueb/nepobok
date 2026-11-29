@@ -3,7 +3,7 @@ schema_version: 1
 id: robust-critical-finetuning
 title: "RiFT：敵対的頑健性を維持する部分追加学習とMRC"
 summary: "重みの最悪方向への摂動に対する頑健損失の感度を定義し、追加学習と重みの補間による精度改善の意味と限界を検討する。"
-kind: method
+kind: work
 domains: [artificial-intelligence, information-security, mathematics]
 aliases: [RiFT, Robust Critical Fine-Tuning, Module Robust Criticality, MRC]
 tags: [敵対的頑健性, fine-tuning, 頑健最適化]

@@ -19,6 +19,13 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_prepare_image.py'
       - name: Test preview automation
         run: python3 -m unittest discover -s scripts -p 'test_preview_*.py'
+      - name: Authenticate read-only GHCR client
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          if ! printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
+            echo '::warning::GHCR login failed; using anonymous pull or local build'
+          fi
       - run: make check
       - name: Test knowledge graph and reader in Chrome
         run: |

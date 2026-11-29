@@ -21,6 +21,10 @@ Domain-Adversarial Neural Networkでは特徴抽出器 $F$、分類器 $C$、領
 
 例えば照明だけが異なる画像の分類なら照明依存の特徴を弱めることが役立つ可能性がある。一方、対象領域でラベルと照明の関係そのものが変われば領域不変な特徴だけでは足りない。
 
+## 関連する原著研究
+
+分類器と特徴抽出器の更新順序や初期値の影響については、[KumarらのLP-FT](../finetuning-feature-distortion/index.md)（分布外汎化）、[Shafahiらの特徴蒸留](../adversarially-robust-transfer-learning/index.md)（通常追加学習による敵対的頑健性の転移）、[HuaらのRoLI](../robust-linear-initialization/index.md)（敵対的追加学習）を参照。評価対象と最適化目的は区別する必要がある。
+
 ## 限界
 
 対象ラベルの有無、ラベル集合、クラス比率、条件付き分布の変化を区別する。負の転移が起こり得るため対象領域の独立データで評価する。[自己教師あり学習](../self-supervised-contrastive-learning/index.md)、[Sim2Real](../sim-to-real-domain-randomization/index.md)を参照。

@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Test preview automation
         run: python3 -m unittest discover -s scripts -p 'test_preview_*.py'

@@ -360,3 +360,9 @@ body:not(.kg-immersive) .aa-Form {
 }
 body:not(.kg-immersive) .aa-Panel .aa-Item a { color: $nepo-link; }
 body:not(.kg-immersive) .aa-Panel .search-result-text { color: $nepo-muted; }
+
+/* Compact and bounded on the immersive landing; all history lives on its own page. */
+.nepobok-recent-history { margin: .5rem auto; max-width: min(36rem, 100%); font-size: .8rem; text-align: left; }
+.nepobok-recent-history summary { cursor: pointer; text-align: center; }
+.nepobok-recent-history ul { max-height: min(18vh, 10rem); overflow-y: auto; overscroll-behavior: contain; padding-left: 1.4rem; }
+.nepobok-recent-history li { margin: .25rem 0; overflow-wrap: anywhere; }

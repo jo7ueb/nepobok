@@ -33,7 +33,7 @@ done
 key=$({ printf 'nepobok-image-v1\n%s\n%s\n' "$kind" "$platform"; hash $inputs; } | hash | cut -d ' ' -f1)
 case "$key" in ''|*[!0-9a-f]*) echo 'Invalid image key' >&2; exit 2 ;; esac
 [ "${#key}" -eq 64 ]
-registry="ghcr.io/nepo-lab/nepobok-$kind:$arch-$key"
+registry="ghcr.io/jo7ueb/nepobok-$kind:$arch-$key"
 label=info.nepobok.image-input
 start=$(date +%s)
 result() {
@@ -73,7 +73,7 @@ if [ "$mode" != local ]; then
     fi
 fi
 "$docker" build --pull --platform "$platform" -f "$file" --label "$label=$key" \
-    --label org.opencontainers.image.source=https://github.com/nepo-lab/nepobok \
+    --label org.opencontainers.image.source=https://github.com/jo7ueb/nepobok \
     --tag "$local_tag" .
 if ! matches "$local_tag"; then
     echo 'Built image metadata mismatch' >&2

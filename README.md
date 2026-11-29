@@ -30,7 +30,7 @@ NEPOBOKは **[遠藤靖典](https://yendo.info/)** が創設・運営する個�
 
 対象とする知識領域に制限は設けない。人工知能、数学、情報科学、計算機工学、ソフトウェア工学、組込みシステム、情報セキュリティ、研究方法論、教育、マネジメントなどは例であり、分類や網羅性を固定するものではない。
 
-最初の体系的なコンテンツとして、第三次AIブーム以降（2006年頃から調査時点までを主対象とし、必要な前史も含む）のAI研究を、原著論文に基づいて俯瞰する。研究領域の全体マップと技術年表を起点に、各技術の背景、原理、系譜、学術的意義、限界、未解決課題を整理する。詳細は [全体マップの作成（#8）](https://github.com/nepo-lab/nepobok/issues/8) と [領域別レビュー（#9）](https://github.com/nepo-lab/nepobok/issues/9) で管理する。
+最初の体系的なコンテンツとして、第三次AIブーム以降（2006年頃から調査時点までを主対象とし、必要な前史も含む）のAI研究を、原著論文に基づいて俯瞰する。研究領域の全体マップと技術年表を起点に、各技術の背景、原理、系譜、学術的意義、限界、未解決課題を整理する。詳細は [全体マップの作成（#8）](https://github.com/jo7ueb/nepobok/issues/8) と [領域別レビュー（#9）](https://github.com/jo7ueb/nepobok/issues/9) で管理する。
 
 ## 知識の蓄積と活用
 
@@ -67,7 +67,7 @@ AIによる調査・執筆・編集を活用するが、実際のツール名と
 
 ### 貢献方法
 
-誤りの指摘や改善提案は [Issues](https://github.com/nepo-lab/nepobok/issues)、変更の提案は Pull Request を通じて受け付ける。変更はレビューを経て取り込む。学生の参加は任意とし、貢献者のクレジット、著作権、公開同意、未発表成果に配慮する。具体的な参加手順と権利保護は [貢献ガイドライン](CONTRIBUTING.md) を参照する。
+誤りの指摘や改善提案は [Issues](https://github.com/jo7ueb/nepobok/issues)、変更の提案は Pull Request を通じて受け付ける。変更はレビューを経て取り込む。学生の参加は任意とし、貢献者のクレジット、著作権、公開同意、未発表成果に配慮する。具体的な参加手順と権利保護は [貢献ガイドライン](CONTRIBUTING.md) を参照する。
 
 ### ローカル閲覧・検証
 
@@ -81,8 +81,8 @@ DockerとGNU Makeを用意し、リポジトリのルートで `make preview` �
 | --- | --- |
 | AIエージェント運用規約 | [AGENTS.md](AGENTS.md)・[GitHub運用規約](docs/governance/github-workflow.md)・[AI利用・安全規約](docs/governance/ai-use.md) |
 | ライセンスの詳細 | [ライセンス規約](docs/governance/licensing.md) |
-| 情報アーキテクチャ | [#4](https://github.com/nepo-lab/nepobok/issues/4) |
+| 情報アーキテクチャ | [#4](https://github.com/jo7ueb/nepobok/issues/4) |
 | 執筆規約・品質基準 | [執筆規約・コンテンツ品質基準](docs/governance/writing-standards.md) |
-| 静的サイトジェネレータの選定 | [#6](https://github.com/nepo-lab/nepobok/issues/6) |
-| 閲覧基盤の構築 | [Quarto MVP・ビルド手順](docs/design/site-mvp.md)・[#7](https://github.com/nepo-lab/nepobok/issues/7) |
+| 静的サイトジェネレータの選定 | [#6](https://github.com/jo7ueb/nepobok/issues/6) |
+| 閲覧基盤の構築 | [Quarto MVP・ビルド手順](docs/design/site-mvp.md)・[#7](https://github.com/jo7ueb/nepobok/issues/7) |
 | 貢献ガイドライン | [CONTRIBUTING.md](CONTRIBUTING.md) |

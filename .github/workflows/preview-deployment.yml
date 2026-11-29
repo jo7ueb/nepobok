@@ -17,7 +17,7 @@ permissions: {}
 
 jobs:
   resolve:
-    if: github.repository == 'nepo-lab/nepobok' && github.ref == 'refs/heads/trunk'
+    if: github.repository == 'jo7ueb/nepobok' && github.ref == 'refs/heads/trunk'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read

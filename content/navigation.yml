@@ -56,6 +56,7 @@ collections:
           - self-distillation-byol
           - masked-modeling
           - transfer-learning-domain-adaptation
+          - finetuning-feature-distortion
           - continual-learning
       - title: 生成原理
         description: 尤度・潜在変数・敵対的学習・score・確率経路。
@@ -134,7 +135,9 @@ collections:
           - benchmark-contamination
           - adversarial-example-origins
           - adversarial-robustness
+          - adversarially-robust-transfer-learning
           - robust-critical-finetuning
+          - robust-linear-initialization
           - feature-learning-and-adversarial-robustness
           - neural-network-formal-verification
           - certified-robustness

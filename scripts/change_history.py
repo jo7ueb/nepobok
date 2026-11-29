@@ -51,6 +51,11 @@ def changes(root, sha, parent):
         action = {"A": "add", "D": "delete"}.get(status[0], "modify") if bp == "index.md" else "modify"
         if b not in result or (result[b][0] == "modify" and action != "modify"):
             result[b] = (action, None)
+    # Moving the article index also moves its figures; do not emit a second
+    # modification for the now-absent old article.
+    for action, previous in list(result.values()):
+        if action == "rename" and result.get(previous) == ("modify", None):
+            result.pop(previous)
     return result
 
 

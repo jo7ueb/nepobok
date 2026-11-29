@@ -161,6 +161,11 @@ def main():
     require("Understand the principles. Explore the unknown." in home.raw,
             "English slogan retained on home")
     require("原理を理解し、未知を探究する。" in home.raw, "domain-independent mission")
+    require(has_link("index.html", "/history/"), "history entry from landing")
+    require("nepobok-recent-history" in home.classes, "compact recent history disclosure")
+    require(has_link(g, "/history/"), "article links to site history")
+    require("更新履歴" in gp.raw and "初版公開日" in gp.raw, "article history visible without JS")
+    require("記録された更新はありません" in page("history/index.html").raw, "fixture does not borrow production history")
     require(has_link("index.html", "/collections/"), "curated knowledge entry")
     require(has_link("index.html", "/articles/"), "all articles entry")
     require(has_link("index.html", "/domains/"), "secondary domain navigation")

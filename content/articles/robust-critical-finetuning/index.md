@@ -190,6 +190,9 @@ $$
 - [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
 - [転移学習とDomain Adaptation](../transfer-learning-domain-adaptation/index.md)
+- [Shafahiらの敵対的頑健性転移](../adversarially-robust-transfer-learning/index.md)
+- [KumarらのLP-FT](../finetuning-feature-distortion/index.md)
+- [HuaらのRoLI](../robust-linear-initialization/index.md)
 - [認証付き頑健性・Randomized Smoothing](../certified-robustness/index.md)
 
 主要文献は [@zhu2023rift]。[ICCV公開版](https://openaccess.thecvf.com/content/ICCV2023/html/Zhu_Improving_Generalization_of_Adversarial_Training_via_Robust_Critical_Fine-Tuning_ICCV_2023_paper.html)、[arXiv v1本文](https://arxiv.org/abs/2308.02533v1)、[公式プロジェクト](https://microsoft.github.io/robustlearn/RiFT/) を参照した。調査基準日2026-11-29。arXiv v1の第1〜5節の研究背景、式(1)〜(3)、定理3.1、Algorithm 1、式(9)、図3、表1〜4をPDFで照合した。公式プロジェクトの手順も確認した。書誌はICCV公開ページに従う（arXiv版は第2・第3著者の順序が異なる）。数値例・差分表・説明は独自作成であり、原著図表の画像は転載していない。公式実装の詳細監査、補足資料の全面的な精読、独立再現、後続研究の網羅調査は未実施である。

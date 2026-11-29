@@ -21,6 +21,11 @@ jobs:
   deploy:
     if: github.repository == 'nepo-lab/nepobok' && github.ref == 'refs/heads/trunk' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_CACHE_MODE: read
     concurrency:
       group: nepobok-production
       cancel-in-progress: false
@@ -31,6 +36,15 @@ jobs:
         with:
           ref: trunk
           persist-credentials: false
+      - name: Authenticate trusted GHCR publisher
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          if printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
+            echo 'IMAGE_CACHE_MODE=publish' >> "$GITHUB_ENV"
+          else
+            echo '::warning::GHCR login failed; using read-only fallback'
+          fi
       - run: make check
       - run: make deploy-check
       - run: git diff --exit-code

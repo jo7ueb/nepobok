@@ -27,6 +27,9 @@ if [ -z "$platform" ]; then
 fi
 case "$platform" in linux/amd64|linux/arm64) ;; *) echo "Unsupported platform: $platform" >&2; exit 2 ;; esac
 arch=${platform#linux/}
+for input in $inputs; do
+    [ -f "$input" ] || { echo "Missing build input: $input" >&2; exit 1; }
+done
 key=$({ printf 'nepobok-image-v1\n%s\n%s\n' "$kind" "$platform"; hash $inputs; } | hash | cut -d ' ' -f1)
 case "$key" in ''|*[!0-9a-f]*) echo 'Invalid image key' >&2; exit 2 ;; esac
 [ "${#key}" -eq 64 ]

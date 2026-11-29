@@ -143,7 +143,7 @@ def main():
         stage_history(out, articles, repo, rows)
         home_source = (out / "index.qmd").read_text(encoding="utf-8")
         full_source = (out / "history/index.qmd").read_text(encoding="utf-8")
-        require("change-09" in home_source and "change-10" not in home_source
+        require(home_source.count('class="history-kind"') == 10 and "change-09" not in home_source
                 and "change-11" in full_source, "recent list capped at ten; all changes retained")
         require(f"{repo}/pull/12" in full_source and "knowledge/derivative/index.qmd" in full_source,
                 "history links to available PR and article")

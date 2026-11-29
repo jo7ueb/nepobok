@@ -361,8 +361,43 @@ body:not(.kg-immersive) .aa-Form {
 body:not(.kg-immersive) .aa-Panel .aa-Item a { color: $nepo-link; }
 body:not(.kg-immersive) .aa-Panel .search-result-text { color: $nepo-muted; }
 
-/* Compact and bounded on the immersive landing; all history lives on its own page. */
-.nepobok-recent-history { margin: .5rem auto; max-width: min(36rem, 100%); font-size: .8rem; text-align: left; }
-.nepobok-recent-history summary { cursor: pointer; text-align: center; }
-.nepobok-recent-history ul { max-height: min(18vh, 10rem); overflow-y: auto; overscroll-behavior: contain; padding-left: 1.4rem; }
-.nepobok-recent-history li { margin: .25rem 0; overflow-wrap: anywhere; }
+
+/* Recent updates are independent of the hero, with one scrollable surface only. */
+.nepobok-recent-history {
+  color: #e2e8f0; font-size: .85rem; text-align: left;
+  width: min(22rem, 100%); margin: 1rem 0;
+}
+.nepobok-recent-history summary {
+  display: block; cursor: pointer; padding: .65rem .9rem;
+  border: 1px solid #52617a; border-radius: 8px; background: #151e34;
+  color: #e0e7ff; font-weight: 600; list-style: none;
+}
+.nepobok-recent-history summary::-webkit-details-marker { display: none; }
+.nepobok-recent-history summary::after { content: "⌃"; float: right; margin-left: 1.5rem; }
+.nepobok-recent-history[open] summary::after { content: "⌄"; }
+.nepobok-recent-history summary:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
+.nepobok-recent-history .history-panel {
+  background: #101a30; border: 1px solid #52617a; border-radius: 8px;
+  padding: .8rem 1rem; line-height: 1.5;
+}
+.nepobok-recent-history .history-date { color: #b1c0d9; font-size: .75rem; margin: .55rem 0 .2rem; }
+.nepobok-recent-history ul { list-style: none; padding: 0; margin: 0; }
+.nepobok-recent-history li { display: grid; grid-template-columns: 2.3em minmax(0, 1fr); gap: .4rem; padding: .35rem 0; border-bottom: 1px solid #34445f; overflow-wrap: anywhere; }
+.nepobok-recent-history .history-kind { color: #b1c0d9; font-size: .78rem; }
+.nepobok-recent-history a { color: #c7d2fe; text-decoration: none; }
+.nepobok-recent-history a:hover { text-decoration: underline; }
+.nepobok-recent-history .history-all { display: block; margin-top: .75rem; text-align: right; }
+#knowledge-graph .nepobok-recent-history {
+  position: absolute; right: 1rem; bottom: 1rem; width: min(24rem, calc(100% - 2rem));
+  margin: 0; z-index: 5;
+}
+#knowledge-graph .nepobok-recent-history:not([open]) { width: auto; }
+#knowledge-graph .nepobok-recent-history .history-panel {
+  position: absolute; bottom: calc(100% + .5rem); right: 0; width: 100%;
+  max-height: calc(100dvh - 10rem); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-color: #52617a #101a30; scrollbar-width: thin;
+}
+@media (max-width: 640px) {
+  #knowledge-graph .kg-hero { bottom: 3.6rem; }
+  #knowledge-graph .nepobok-recent-history { right: .75rem; bottom: .75rem; }
+}

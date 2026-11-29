@@ -3,6 +3,7 @@
   "use strict";
   const root=document.getElementById("knowledge-graph");
   const hero=document.getElementById("nepobok-hero");
+  const history=document.getElementById("nepobok-recent-history");
   if(!root||!hero||typeof KG3D==="undefined")return;
   const data=JSON.parse(root.dataset.graph);
   const {items,edges,groups,byId}=KG3D.layout(data);
@@ -97,10 +98,12 @@
   function rotate(y,p){cam.yaw+=y;cam.pitch=Math.max(-Math.PI/2+.02,Math.min(Math.PI/2-.02,cam.pitch+p));invalidate();}
   function enter(){
     exploring=true;root.classList.add("kg-exploring");hero.hidden=true;hud.hidden=false;
+    if(history){history.open=false;history.hidden=true;}
     root.setAttribute("aria-label","NEPOBOK 3D知識空間");cam=initial();paintPanel();home.focus();invalidate();
   }
   function leave(){
     exploring=false;root.classList.remove("kg-exploring");hud.hidden=true;panel.hidden=true;hero.hidden=false;
+    if(history)history.hidden=false;
     reset();explore.focus();invalidate();
   }
   const h1=document.createElement("h1");h1.textContent="NEPOBOK";hero.prepend(h1);
@@ -109,7 +112,7 @@
   if(links)hero.insertBefore(explore,links);
   hero.classList.add("kg-hero");
   // Move the existing mission (not a duplicate) into an immersive, progressive enhancement.
-  document.body.append(root);root.append(hero);document.body.classList.add("kg-immersive");
+  document.body.append(root);root.append(hero);if(history)root.append(history);document.body.classList.add("kg-immersive");
   for(const region of document.querySelectorAll("#quarto-content, .nav-footer"))region.inert=true;
   root.hidden=false;root.setAttribute("aria-label","NEPOBOK");
   function resize(){

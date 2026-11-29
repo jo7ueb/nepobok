@@ -200,8 +200,12 @@ def history_line(row, articles, repo, prefix, *, include_article=True):
     commit = link(row["sha"][:8], f'{repo}/commit/{row["sha"]}')
     pr = (" · " + link("PR #" + row["pr"], f'{repo}/pull/{row["pr"]}')) if row["pr"] else ""
     rename = f'（旧ID：{md_text(row["previous"])}）' if row["previous"] else ""
-    article = f" {target}{rename} —" if include_article else rename
-    return f'- {row["date"]} · {label}{article} {md_text(row["summary"])}（{commit}{pr}）'
+    article = f" {target}{rename}" if include_article else rename
+    summary = row["summary"]
+    if re.match(r"^Merge pull request #\d+\b", summary):
+        summary = ""
+    description = f" — {md_text(summary)}" if summary else ""
+    return f'- {row["date"]} · {label}{article}{description}（{commit}{pr}）'
 
 
 def stage_history(out, articles, repo, events):
@@ -217,10 +221,26 @@ def stage_history(out, articles, repo, events):
     template = home.read_text(encoding="utf-8")
     if template.count(marker) != 1:
         raise ValueError("Expected one history marker on home")
-    recent = [history_line(row, articles, repo, "knowledge/") for row in events[:10]]
-    details = ('<details class="nepobok-recent-history">\n<summary>最近の更新</summary>\n\n'
-               + ("\n".join(recent) if recent else "記録された更新はありません。")
-               + "\n\n" + link("すべての更新履歴", "history/index.qmd") + "\n\n</details>")
+    # Native disclosure is initially closed; use raw HTML for predictable markup.
+    groups = defaultdict(list)
+    for row in events[:10]:
+        groups[row["date"]].append(row)
+    sections = []
+    for date, rows in groups.items():
+        entries = []
+        for row in rows:
+            aid = row["id"]
+            label = escape(HISTORY_LABELS[row["action"]])
+            title = escape(articles[aid][0]["title"] if aid in articles else aid)
+            target = f'<a href="knowledge/{quote(aid, safe="")}/index.html">{title}</a>' if aid in articles else title
+            entries.append(f'<li><span class="history-kind">{label}</span><span>{target}</span></li>')
+        sections.append(f'<p class="history-date"><time datetime="{escape(date)}">{escape(date)}</time></p><ul>'
+                        + "".join(entries) + "</ul>")
+    details = ('\n```{=html}\n<details class="nepobok-recent-history" id="nepobok-recent-history">'
+               '<summary>最近の更新を見る</summary><div class="history-panel">'
+               + ("".join(sections) if sections else "<p>記録された更新はありません。</p>")
+               + '<a class="history-all" href="history/index.html">すべての更新履歴 →</a>'
+               '</div></details>\n```\n')
     home.write_text(template.replace(marker, details), encoding="utf-8")
 
 

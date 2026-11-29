@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml
+from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history
 
 SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
@@ -133,6 +133,22 @@ def main():
             pass
         else:
             raise AssertionError("duplicate credit was accepted")
+    with TemporaryDirectory() as temp:
+        out = Path(temp)
+        (out / "index.qmd").write_text("<!-- NEPOBOK_PROJECT_HISTORY -->", encoding="utf-8")
+        rows = [{"id": "derivative", "action": "modify", "previous": None,
+                 "date": "2026-11-29", "sha": f"{i:040x}", "summary": f"change-{i:02d}",
+                 "pr": "12" if i == 0 else None} for i in range(12)]
+        articles = {"derivative": ({"title": "微分"},)}
+        stage_history(out, articles, repo, rows)
+        home_source = (out / "index.qmd").read_text(encoding="utf-8")
+        full_source = (out / "history/index.qmd").read_text(encoding="utf-8")
+        require("change-09" in home_source and "change-10" not in home_source
+                and "change-11" in full_source, "recent list capped at ten; all changes retained")
+        require(f"{repo}/pull/12" in full_source and "knowledge/derivative/index.qmd" in full_source,
+                "history links to available PR and article")
+        require("初版公開日：確認できるデプロイ記録なし" in article_history(rows, articles, repo),
+                "Git date is not misrepresented as deployment date")
     home = page("index.html")
     collections = page("collections/index.html")
     require("nepobok-project-credit" in home.classes, "project attribution in hero")

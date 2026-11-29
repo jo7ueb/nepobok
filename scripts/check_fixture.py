@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml
+from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history
 
 SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
@@ -133,6 +133,22 @@ def main():
             pass
         else:
             raise AssertionError("duplicate credit was accepted")
+    with TemporaryDirectory() as temp:
+        out = Path(temp)
+        (out / "index.qmd").write_text("<!-- NEPOBOK_PROJECT_HISTORY -->", encoding="utf-8")
+        rows = [{"id": "derivative", "action": "modify", "previous": None,
+                 "date": "2026-11-29", "sha": f"{i:040x}", "summary": f"change-{i:02d}",
+                 "pr": "12" if i == 0 else None} for i in range(12)]
+        articles = {"derivative": ({"title": "微分"},)}
+        stage_history(out, articles, repo, rows)
+        home_source = (out / "index.qmd").read_text(encoding="utf-8")
+        full_source = (out / "history/index.qmd").read_text(encoding="utf-8")
+        require(home_source.count('class="history-kind"') == 10 and "change-09" not in home_source
+                and "change-11" in full_source, "recent list capped at ten; all changes retained")
+        require(f"{repo}/pull/12" in full_source and "knowledge/derivative/index.qmd" in full_source,
+                "history links to available PR and article")
+        require("初版公開日：確認できるデプロイ記録なし" in article_history(rows, articles, repo),
+                "Git date is not misrepresented as deployment date")
     home = page("index.html")
     collections = page("collections/index.html")
     require("nepobok-project-credit" in home.classes, "project attribution in hero")
@@ -161,6 +177,11 @@ def main():
     require("Understand the principles. Explore the unknown." in home.raw,
             "English slogan retained on home")
     require("原理を理解し、未知を探究する。" in home.raw, "domain-independent mission")
+    require(has_link("index.html", "/history/"), "history entry from landing")
+    require("nepobok-recent-history" in home.classes, "compact recent history disclosure")
+    require(has_link(g, "/history/"), "article links to site history")
+    require("更新履歴" in gp.raw and "初版公開日" in gp.raw, "article history visible without JS")
+    require("記録された更新はありません" in page("history/index.html").raw, "fixture does not borrow production history")
     require(has_link("index.html", "/collections/"), "curated knowledge entry")
     require(has_link("index.html", "/articles/"), "all articles entry")
     require(has_link("index.html", "/domains/"), "secondary domain navigation")

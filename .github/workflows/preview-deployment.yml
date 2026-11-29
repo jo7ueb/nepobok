@@ -73,6 +73,7 @@ jobs:
     permissions:
       actions: read
       contents: read
+      packages: read
       pull-requests: write
     env:
       PR_NUMBER: ${{ needs.resolve.outputs.pr }}
@@ -120,9 +121,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Build trusted deployment image
+      - name: Prepare trusted deployment image
         if: steps.current.outputs.action == 'publish' || steps.current.outputs.action == 'cleanup'
-        run: docker build -f Dockerfile.deploy -t nepobok-preview-deploy .
+        run: |
+          if ! printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
+            echo '::warning::GHCR login failed; using anonymous pull or local build'
+          fi
+          make deploy-setup DEPLOY_IMAGE=nepobok-preview-deploy IMAGE_CACHE_MODE=read
       - uses: actions/download-artifact@v4
         if: steps.current.outputs.action == 'publish'
         with:

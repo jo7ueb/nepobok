@@ -38,6 +38,22 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 
 公式資料：[Worker Previews](https://developers.cloudflare.com/workers/previews/)、[設定](https://developers.cloudflare.com/workers/previews/configuration/)、[CI例](https://developers.cloudflare.com/workers/previews/examples/)、[静的アセットのヘッダー](https://developers.cloudflare.com/workers/static-assets/headers/)、[GitHub Actionsイベント](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)、[concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency)。
 
+## Dockerイメージの再利用（#81）
+
+開発用 `ghcr.io/nepo-lab/nepobok-dev` と公開用 `ghcr.io/nepo-lab/nepobok-deploy` を独立させる。タグは `<arch>-<SHA-256>` で、識別方式の版、種類、対象プラットフォーム、Dockerfile、.dockerignore、および開発用のみ scripts/requirements.txt の内容を含む。COPY等の入力を追加する場合は同時に scripts/prepare-image.sh の入力一覧を更新する。latestは使わない。ベースは現行のPython 3.12 / Node 22 Debian Bookworm系列のタグを維持する（可変タグであり完全な再現性は保証しない）。新規ビルド時は --pull で更新し、既存ハッシュのイメージは再利用する。ベース・OS依存のセキュリティ更新は対応するDockerfileのFROM更新または更新日コメントをコミットして明示的にキーを変更する。将来のdigest固定は実際のマルチアーキテクチャdigestを確認して行う。Quarto、PyYAML、Wranglerの既存バージョン固定は維持する。
+
+- ローカルはDockerのみで従来のmake操作を利用可能。対象のローカルタグにプラットフォームと入力ラベルが一致すれば再利用し、違えばビルドする。DOCKER_DEFAULT_PLATFORMはlinux/amd64またはlinux/arm64を指定可能。未指定ならDockerサーバーのアーキテクチャを使う。明示的に再作成する場合はローカルイメージを削除する（CIの登録済みタグは変更しない）。
+- Quality Checkは packages: read のGITHUB_TOKENで取得を試み、取得できなければ検証対象のソースからローカルビルドする。PR由来のビルドはGHCRに登録しない。forkのトークンも読み取り専用で、Cloudflare資格情報をこのworkflowに渡さない。既存のartifact名と検査内容は変更しない。
+- Deploymentはtrunk限定の既存ロックを取得した後、最新trunkをcheckoutし、packages: writeのGITHUB_TOKENで登録する。レジストリ書き込みはこのworkflowのみ。Preview Deploymentは信頼済みtrunkのデプロイ用イメージだけを読み取り再利用し、PR成果物からイメージを作成・登録しない。
+- 管理者はGHCRの2パッケージのActions accessをこのリポジトリに設定する。公開リポジトリだがパッケージの公開範囲は別設定である。privateのままでもアクセスが許可されたトークンで取得できる。初回登録が権限・未作成エラーで失敗する場合は管理者が信頼済みtrunkからパッケージを初期登録し、再実行する。既存の権限を無条件に拡大しない。
+- 同一リポジトリへのpush権限を持つ者は既存方針どおり信頼された開発者に限定する。PRのworkflowを編集できる同一リポジトリの非信頼ユーザーに対する強制的な権限境界はworkflowのpermissionsだけでは実現できない。そうした運用を行う前に、GHCRの登録専用資格情報をtrunk限定Environmentに移し、リポジトリのActions accessをreadに限定する必要がある。本番Repository secretsもtrunk限定production Environmentへの移行が必要である。これらの管理設定は本PRで自動変更しない。
+- pull失敗時はローカルビルドにフォールバック。認識できたmanifest/name不在の場合のみ信頼済みpublisherが登録を試みる。認証・ネットワーク障害では既存タグへの上書き防止のためpushしない。プラットフォーム・ラベル不一致は停止し、誤ったイメージで処理を続けない。push失敗は警告して正常に構築できたローカルイメージで処理を継続する。登録済みタグは上書きしない運用とし、既存Deployment concurrencyでpublisherを直列化する。
+- イメージの自動削除は行わない。管理者が必要に応じて現在のtrunk、利用中PR、再実行予定のキーを保護し、古い未使用タグを削除する。削除後の取得失敗は通常のローカルビルドにフォールバックする。
+
+### 効果測定と受入
+
+各準備処理のログに `image_prepare kind=... result=... seconds=... key=...`、Actionsのstep summaryに準備時間を出す。local-hit（同じランナー内の再利用）、registry-hit、local-build、built-published、built-fallback、built-push-failedを区別する。初回登録後、同じ環境入力で記事のみのPRとtrunkデプロイを各1回以上実行し、Docker buildがないこと、品質・artifact・公開・削除が維持されることを確認する。Dockerfileまたは依存定義を変更したPRで対象イメージのみmissになること、forkでpushしないこと、取得失敗時のfallbackも確認する。変更前のQuality Check/Deployment/Preview Deploymentの実行ログと、変更後の同等条件のログを比較し、準備時間とworkflow全体時間をIssue #81へ記録する。初回登録の実行とヒット時の実行を混ぜて短縮率を算出しない。マージ前のPRだけでは信頼済み登録・本番公開を実証できないため、実測完了までIssueは閉じない。
+
 ## 通常の操作
 
 - `make check`：正本の検査、fixture受入検査、正式サイトビルド、生成HTMLの内部リンク検査。

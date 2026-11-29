@@ -12,6 +12,8 @@ from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 import yaml
 
+from change_history import collect
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 FIXTURE = ROOT / "docs/examples/architecture-fixture"
@@ -187,6 +189,53 @@ def resolve_link(url, article, source, repository_url, repository_branch, *, ima
     return urlunsplit((*urlsplit(link)[:3], parts.query, parts.fragment)), None
 
 
+HISTORY_LABELS = {"add": "新規", "modify": "改訂", "delete": "削除", "rename": "改名"}
+
+
+def history_line(row, articles, repo, prefix, *, include_article=True):
+    aid = row["id"]
+    label = HISTORY_LABELS[row["action"]]
+    title = articles[aid][0]["title"] if aid in articles else aid
+    target = link(title, f"{prefix}{aid}/index.qmd") if aid in articles else md_text(title)
+    commit = link(row["sha"][:8], f'{repo}/commit/{row["sha"]}')
+    pr = (" · " + link("PR #" + row["pr"], f'{repo}/pull/{row["pr"]}')) if row["pr"] else ""
+    rename = f'（旧ID：{md_text(row["previous"])}）' if row["previous"] else ""
+    article = f" {target}{rename} —" if include_article else rename
+    return f'- {row["date"]} · {label}{article} {md_text(row["summary"])}（{commit}{pr}）'
+
+
+def stage_history(out, articles, repo, events):
+    repo = repo.rstrip("/")
+    heading = "以下は承認済みtrunkのGit履歴に基づく知識記事の変更です（日本時間）。実際のサイト公開日時とは異なる場合があります。"
+    lines = [history_line(row, articles, repo, "../knowledge/") for row in events]
+    write_page(out / "history/index.qmd", {"title": "更新履歴", "toc": False, "search": False},
+               heading + "\n\n" + ("\n".join(lines) if lines else "記録された更新はありません。"))
+    # Keep the immersive landing compact: the list is visible on demand.
+    # Link to the generated history page even without JavaScript.
+    home = out / "index.qmd"
+    marker = "<!-- NEPOBOK_PROJECT_HISTORY -->"
+    template = home.read_text(encoding="utf-8")
+    if template.count(marker) != 1:
+        raise ValueError("Expected one history marker on home")
+    recent = [history_line(row, articles, repo, "knowledge/") for row in events[:10]]
+    details = ('<details class="nepobok-recent-history">\n<summary>最近の更新</summary>\n\n'
+               + ("\n".join(recent) if recent else "記録された更新はありません。")
+               + "\n\n" + link("すべての更新履歴", "history/index.qmd") + "\n\n</details>")
+    home.write_text(template.replace(marker, details), encoding="utf-8")
+
+
+def article_history(rows, articles, repo):
+    lines = ["## 更新履歴", "", "初版公開日：確認できるデプロイ記録なし"]
+    if rows:
+        lines += ["", f'Git初回記録：{rows[-1]["date"]} · 最終更新（Git）：{rows[0]["date"]}',
+                  "", *[history_line(row, articles, repo.rstrip("/"), "../", include_article=False)
+                        for row in rows]]
+    else:
+        lines += ["", "承認済みGit履歴にはまだ記録がありません。"]
+    lines += ["", link("サイト全体の更新履歴", "../../history/index.qmd")]
+    return "\n".join(lines)
+
+
 def stage(source, out, fixture=False):
     # Only stage a fixed, disposable project directory; never write into sources.
     if out.exists():
@@ -199,6 +248,7 @@ def stage(source, out, fixture=False):
     website["navbar"]["right"][0]["href"] = repository_url
     website["page-footer"]["right"][0]["href"] = repository_url.rstrip("/") + "/issues"
     stage_credits(out, website, read_credits(ROOT / "credits.yml"))
+    website["navbar"]["left"].append({"href": "history/index.qmd", "text": "更新履歴"})
     (out / "_quarto.yml").write_text(dump_yaml(config), encoding="utf-8")
     taxonomy = read_yaml(source / "content/taxonomy.yml") or {}
     redirects = read_yaml(source / "content/redirects.yml") or {}
@@ -226,6 +276,8 @@ def stage(source, out, fixture=False):
             incoming[dest].add(meta["id"])
             relationships.add((meta["id"], dest, "prerequisite"))
         articles[meta["id"]] = (meta, path, ast, math, citations)
+    events, histories = ([], {}) if fixture else collect(ROOT, repository_branch)
+    stage_history(out, articles, repository_url, events)
     if set(incoming) - set(articles):
         raise ValueError(f"Missing referenced articles: {set(incoming) - set(articles)}")
     navigation = read_yaml(source / "content/navigation.yml") or {}
@@ -345,7 +397,7 @@ def stage(source, out, fixture=False):
         if incoming[aid] - {aid}:
             sections.extend(["", "## この知識を参照する記事", ""] +
                             ["- " + article_link(a) for a in sorted(incoming[aid] - {aid})])
-        sections.extend(["", provenance(meta), "", ":::"])
+        sections.extend(["", provenance(meta), "", article_history(histories.get(aid, []), articles, repository_url), "", ":::"])
         # Quarto 1.8 indexes hidden elements with this class in the page-level
         # search record. Raw HTML prevents Pandoc from interpreting TeX or keys
         # as visible markup. Escape all source-derived values.

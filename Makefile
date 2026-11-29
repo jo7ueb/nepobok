@@ -5,6 +5,7 @@ DOCKER ?= docker
 IMAGE ?= nepobok-dev:local
 PORT ?= 4200
 DEPLOY_IMAGE ?= nepobok-deploy:local
+IMAGE_CACHE_MODE ?= local
 DEPLOY_TAG ?= local-$$(date +%s)-$$$$
 
 # The source is read-only. Only generated files may be written to build/.
@@ -37,7 +38,7 @@ help:
 	  'make clean            生成物(build/)の削除'
 
 setup:
-	$(DOCKER) build --tag "$(IMAGE)" .
+	sh scripts/prepare-image.sh "$(DOCKER)" dev "$(IMAGE)" "$(IMAGE_CACHE_MODE)"
 	mkdir -p build
 
 build: setup
@@ -62,7 +63,7 @@ clean:
 	rm -rf build/
 
 deploy-setup:
-	$(DOCKER) build -f Dockerfile.deploy --tag "$(DEPLOY_IMAGE)" .
+	sh scripts/prepare-image.sh "$(DOCKER)" deploy "$(DEPLOY_IMAGE)" "$(IMAGE_CACHE_MODE)"
 
 deploy-check: deploy-setup
 	test -f build/site/_site/index.html

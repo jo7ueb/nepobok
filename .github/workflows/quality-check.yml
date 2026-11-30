@@ -44,7 +44,7 @@ jobs:
             full=false
             while IFS= read -r -d '' path; do
               case "$path" in
-                content/articles/*|references/*) ;;
+                content/*|references/*) ;;
                 *) full=true; break ;;
               esac
             done < "$RUNNER_TEMP/changed"

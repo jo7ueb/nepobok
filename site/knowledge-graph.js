@@ -109,7 +109,9 @@
   const h1=document.createElement("h1");h1.textContent="NEPOBOK";hero.prepend(h1);
   const explore=button("Explore  →",enter,hero);explore.className="kg-explore";
   const links=[...hero.querySelectorAll("p")].find(p=>p.querySelector("a.btn"));
-  if(links)hero.insertBefore(explore,links);
+  const exploreActions=hero.querySelector("#nepobok-explore-actions");
+  if(exploreActions)exploreActions.prepend(explore);
+  else if(links)hero.insertBefore(explore,links);
   hero.classList.add("kg-hero");
   // Move the existing mission (not a duplicate) into an immersive, progressive enhancement.
   document.body.append(root);root.append(hero);if(history)root.append(history);document.body.classList.add("kg-immersive");

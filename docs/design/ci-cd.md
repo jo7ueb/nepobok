@@ -25,7 +25,7 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 
 ### 実行と安全性
 
-- Quality CheckはDraftを含むすべてのPRで実施する。同一リポジトリからtrunkへのPRのみ、品質検査成功後の正式サイトの静的成果物を7日間保存する。PR番号、head SHA、検査対象のマージ候補SHA、実行attemptを成果物名に含める。
+- Quality Checkはサイト関連変更のある非Draft PRの作成・Ready化・更新・再オープン時に実施する。Draftへの移行で旧実行を取り消し、Draft中は原則実行しない。手動実行は全検査とする。コンテンツ（記事・ナビゲーション・分類データ）・書誌だけの変更では `make check SITE_ONLY=1` で正本の検査、正式サイトの生成と内部リンク検査を行い、基盤の単体試験・fixture・ブラウザ・デプロイ設定検査を省略する。UI・共通基盤等の変更では全検査を実行する。Draft中に残る既存プレビューは最新SHAの検証済みサイトとはみなさない。同一リポジトリからtrunkへのPRのみ、品質検査成功後の正式サイトの静的成果物を7日間保存する。PR番号、head SHA、検査対象のマージ候補SHA、実行attemptを成果物名に含める。
 - Preview Deploymentは `workflow_run` で起動し、GitHub APIの実行情報と現在のPRを照合する。実行が成功した最新headの最新attemptのみ、現在のマージ候補に対応する成果物を取得する。古い実行や閉じたPRの公開は行わない。マージ候補が変わり成果物が一致しないときは品質検査をやり直す。
 - 認証を持つジョブは既定ブランチの固定設定・Dockerfileだけを使用する。PR成果物は静的ファイルとして別ディレクトリに展開し、PR由来のスクリプト・Wrangler設定・パッケージを実行しない。外部forkは公開・削除対象外。プレビュー用トークンはCloudflare操作ステップにのみ渡し、本番のトークンは利用しない。
 - 同じPRの公開・削除は共通のconcurrency groupにキューイングし、ロック取得後および公開直前にPRの状態とSHAを確認する。処理中に更新された場合は新しい検査済み成果物で更新する。失敗時はPRの専用状態コメントに失敗を記録し、古いサイトが残る場合があることを明示する。人間のレビューコメントは編集しない。PR本文では冒頭の専用マーカー間だけを置き換え、元の本文・Closes等の記述を保持する。マーカー異常・検出可能な同時編集時は更新を停止する。GitHub APIの読み取りと更新は原子的ではないため、完全な同時編集防止はできない。
@@ -43,7 +43,7 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 開発用 `ghcr.io/nepo-lab/nepobok-dev` と公開用 `ghcr.io/nepo-lab/nepobok-deploy` を独立させる。タグは `<arch>-<SHA-256>` で、識別方式の版、種類、対象プラットフォーム、Dockerfile、.dockerignore、および開発用のみ scripts/requirements.txt の内容を含む。COPY等の入力を追加する場合は同時に scripts/prepare-image.sh の入力一覧を更新する。latestは使わない。ベースは現行のPython 3.12 / Node 22 Debian Bookworm系列のタグを維持する（可変タグであり完全な再現性は保証しない）。新規ビルド時は --pull で更新し、既存ハッシュのイメージは再利用する。ベース・OS依存のセキュリティ更新は対応するDockerfileのFROM更新または更新日コメントをコミットして明示的にキーを変更する。将来のdigest固定は実際のマルチアーキテクチャdigestを確認して行う。Quarto、PyYAML、Wranglerの既存バージョン固定は維持する。
 
 - ローカルはDockerのみで従来のmake操作を利用可能。対象のローカルタグにプラットフォームと入力ラベルが一致すれば再利用し、違えばビルドする。DOCKER_DEFAULT_PLATFORMはlinux/amd64またはlinux/arm64を指定可能。未指定ならDockerサーバーのアーキテクチャを使う。明示的に再作成する場合はローカルイメージを削除する（CIの登録済みタグは変更しない）。
-- Quality Checkは packages: read のGITHUB_TOKENで取得を試み、取得できなければ検証対象のソースからローカルビルドする。PR由来のビルドはGHCRに登録しない。forkのトークンも読み取り専用で、Cloudflare資格情報をこのworkflowに渡さない。既存のartifact名と検査内容は変更しない。
+- Quality Checkは packages: read のGITHUB_TOKENで取得を試み、取得できなければ検証対象のソースからローカルビルドする。PR由来のビルドはGHCRに登録しない。forkのトークンも読み取り専用で、Cloudflare資格情報をこのworkflowに渡さない。既存のartifact名と資格情報の境界は維持し、検査範囲は変更内容に応じて選択する。
 - Deploymentはtrunk限定の既存ロックを取得した後、最新trunkをcheckoutし、packages: writeのGITHUB_TOKENで登録する。レジストリ書き込みはこのworkflowのみ。Preview Deploymentは信頼済みtrunkのデプロイ用イメージだけを読み取り再利用し、PR成果物からイメージを作成・登録しない。
 - 管理者はGHCRの2パッケージのActions accessをこのリポジトリに設定する。公開リポジトリだがパッケージの公開範囲は別設定である。privateのままでもアクセスが許可されたトークンで取得できる。初回登録が権限・未作成エラーで失敗する場合は管理者が信頼済みtrunkからパッケージを初期登録し、再実行する。既存の権限を無条件に拡大しない。
 - 同一リポジトリへのpush権限を持つ者は既存方針どおり信頼された開発者に限定する。PRのworkflowを編集できる同一リポジトリの非信頼ユーザーに対する強制的な権限境界はworkflowのpermissionsだけでは実現できない。そうした運用を行う前に、GHCRの登録専用資格情報をtrunk限定Environmentに移し、リポジトリのActions accessをreadに限定する必要がある。本番Repository secretsもtrunk限定production Environmentへの移行が必要である。これらの管理設定は本PRで自動変更しない。
@@ -68,3 +68,7 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 情報アーキテクチャに沿った必須項目、分類、来歴整合性、引用キー、PandocによるBibTeX解析、DOI/arXiv識別子、前提循環、リダイレクト、生成HTMLのリンク・アンカー、fixtureの数式・図表・検索索引を検査する。外部リンクの到達性、引用内容の妥当性、ブラウザの描画・検索精度、公開の権利・機密性は機械検査のみでは保証できない。実サイトの確認は #7 と #10 に記録する。
 
 公式資料：[静的アセット](https://developers.cloudflare.com/workers/static-assets/)、[Workers権限](https://developers.cloudflare.com/workers/authorization/workers/)、[Wranglerコマンド](https://developers.cloudflare.com/workers/wrangler/commands/workers/)、[カスタムドメイン](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)。
+
+## 増分レンダリング（#99）
+
+`make check INCREMENTAL_RENDER=1` は生成QMDの内容と共有入力を照合し、ページ集合・Front Matter・共有設定・書誌・資産・ツールチェーンが同じで、変更が8ページ以内の場合だけ増分レンダリングする。初回、ページ追加・削除、共有入力変更、増分失敗は全生成。全記事のソース検査および生成HTMLのリンク検査は省略しない。キャッシュは `build/render-cache/` の生成物のみで、`make clean` で消去する。品質検査の同一リポジトリ・同一PR内でのみActions cacheを利用し、本番Deploymentでは使わず全生成する。新pushで同じPRの旧品質検査を取り消す。実測に基づき8ページ閾値は見直す。

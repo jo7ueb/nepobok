@@ -99,3 +99,4 @@ CohenらのICML 2019原著の第3–4節、定理1・2、図5・6の対応箇所
 - [形式検証](../neural-network-formal-verification/index.md)
 - [敵対的頑健性](../adversarial-robustness/index.md)
 - [敵対的サンプルの発生原理](../adversarial-example-origins/index.md)
+- [感度と不変性のトレードオフ（Tramèrら）](../tramer2020-invariance-sensitivity/index.md)：元ラベルの維持の認証と摂動後の意味的な正しさの違い。

@@ -117,6 +117,22 @@ async function main(){
         if(centered){const box=await canvas.boundingBox();assert.ok(frame.some(p=>Math.hypot(p.x-box.width/2,p.y-box.height/2)<1&&p.r>=16));}
       }
       await checkArticleScene();
+      const articlesPath=await breadcrumb.textContent();
+      const visibleArticles=page.getByRole("combobox",{name:"表示中の記事から探索"});
+      assert.ok(await visibleArticles.isVisible());
+      assert.ok(await visibleArticles.locator("option").count()>1);
+      const visitBack=page.getByRole("button",{name:"直前の探索地点に戻る"});
+      await visibleArticles.selectOption({index:1});
+      await checkArticleScene(true);
+      await visitBack.click();
+      assert.equal(await breadcrumb.textContent(),articlesPath);
+      await checkArticleScene();
+      // A deliberate zoom out returns to the parent; history recovers the prior view.
+      await canvas.dispatchEvent("wheel",{deltaY:800,clientX:viewport.width/2,clientY:viewport.height/2});
+      assert.ok(await hierarchySelect.isVisible());
+      await visitBack.click();
+      assert.equal(await breadcrumb.textContent(),articlesPath);
+      await checkArticleScene();
       await page.screenshot({path:"build/graph-review/"+key+"-articles.png"});
       await page.getByRole("button",{name:"← 上の階層"}).click();
       assert.ok(await hierarchySelect.isVisible());
@@ -124,6 +140,18 @@ async function main(){
       assert.ok(await page.getByRole("button",{name:"← 上の階層"}).isDisabled());
       const data=await stage.evaluate(e=>JSON.parse(e.dataset.graph));
       assert.ok(data.nodes.length>=2);
+      const relationSelect=page.getByRole("combobox",{name:"集約関係を選択"});
+      if(await relationSelect.isVisible()){
+        await relationSelect.selectOption({index:1});
+        const evidence=stage.getByRole("complementary",{name:"集約関係の根拠"});
+        assert.ok(await evidence.isVisible());
+        assert.match(await evidence.locator(".kg-relation-total").textContent(),/件の実在する関係/);
+        await evidence.locator("p button").first().click();
+        assert.ok(await stage.getByRole("complementary",{name:"選択した知識",exact:true}).isVisible());
+        await visitBack.click();
+        assert.ok(await evidence.isVisible());
+        await evidence.getByRole("button",{name:"× 閉じる"}).click();
+      }
       const node=data.nodes.find(n=>data.edges.some(e=>e.source===n.id||e.target===n.id));
       await page.getByRole("searchbox",{name:"記事名を探す"}).fill(node.title);
       await page.getByRole("combobox",{name:"記事を選択"}).selectOption(node.id);
@@ -135,6 +163,11 @@ async function main(){
       assert.equal(await panel.locator("a.kg-primary").getAttribute("href"),node.url);
       assert.ok(await panel.locator("li").count()>0);
       await page.screenshot({path:"build/graph-review/"+key+"-selected.png"});
+      await breadcrumb.getByRole("button",{name:"全分野 に戻る"}).click();
+      assert.equal(await breadcrumb.textContent(),"全分野");
+      await visitBack.click();
+      assert.equal(await panel.locator("h2").textContent(),node.title);
+      await checkArticleScene(true);
       if(key==="site"){
         await page.emulateMedia({reducedMotion:"no-preference"});
         await page.getByRole("button",{name:"↺ Reset"}).click();

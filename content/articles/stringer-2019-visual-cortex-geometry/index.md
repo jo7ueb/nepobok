@@ -150,7 +150,7 @@ $d$ 次元へ拡張する直感は、周波数の大きさ $K$ 以下にある�
 
 ## 2025年の再解析：単一のべき則か
 
-PospisilとPillowの[再検討論文（2025、PNAS）](https://pmc.ncbi.nlm.nih.gov/articles/PMC12625980/)は、信号共分散の固有値モーメントを推定して分布モデルを当てはめるMEMEを用いる。Fig. 2のシミュレーションではcvPCAの推定指数に下方バイアスが起こり得ることを示し、Fig. 3では同じV1データに対し折れ曲がったべき則の方が固有値モーメントをよく説明したと報告する。後半の指数の平均は1.20（同研究でのcvPCAは1.01）である。後続論文は真のスペクトルが厳密な折れ曲がったべき則であるとも断定していない。[訂正記事](https://pmc.ncbi.nlm.nih.gov/articles/PMC12718384/)もあり、その影響範囲を含む詳細レビューは [#150](https://github.com/jo7ueb/nepobok/issues/150) に委ねる。
+PospisilとPillowの[再検討論文（2025、PNAS）](https://pmc.ncbi.nlm.nih.gov/articles/PMC12625980/)は、信号共分散の固有値モーメントを推定して分布モデルを当てはめるMEMEを用いる。Fig. 2のシミュレーションではcvPCAの推定指数に下方バイアスが起こり得ることを示し、Fig. 3では同じV1データに対し折れ曲がったべき則の方が固有値モーメントをよく説明したと報告する。後半の指数の平均は1.20（同研究でのcvPCAは1.01）である。後続論文は真のスペクトルが厳密な折れ曲がったべき則であるとも断定していない。[訂正記事](https://pmc.ncbi.nlm.nih.gov/articles/PMC12718384/)はコードの所在と既存データの入手先の説明を訂正するもので、結果の数値の変更は記載していない。詳細レビューは [#150](https://github.com/jo7ueb/nepobok/issues/150) に委ねる。
 
 区別すべきは、微分可能性を仮定した数学的な条件と、実際のV1データがその境界に近いという経験的・解釈的な主張である。単一べき則の適合性を疑うことは、それだけでは定理の反証にならない。一方で「脳はちょうど1/nのスペクトルを最適化している」という説明の根拠には再評価が必要である。
 
@@ -169,4 +169,4 @@ PospisilとPillowの[再検討論文（2025、PNAS）](https://pmc.ncbi.nlm.nih.
 
 どの刺激分布・視覚領域・状態でどのスペクトル形状が成り立つか、共分散が等しくても異なる局所幾何をどう識別するか、有限標本でどの推定量・モデル比較が妥当かは検討に値する。人工分類器に応用する場合は、スペクトル・局所Jacobian・分類マージン・攻撃耐性を別々の指標として測定し、スペクトルだけを介入した対照実験と区別する必要がある。これは本レビューの考察である。
 
-確認した資料は[原著公開本文](https://pmc.ncbi.nlm.nih.gov/articles/PMC6642054/)のIntroduction、Fig. 1–4の説明、MethodsのcvPCAおよびSimulations、Extended Dataの説明と、後続再解析の本文Fig. 2–3の記載である。補遺PDFは取得できず、厳密な定理の証明監査は未完了。原著の[公開データ](https://doi.org/10.25378/janelia.6845348.v3)・[公開コード](https://github.com/MouseLand/stringer-pachitariu-et-al-2018b)はMaterialsに記載されているが、独立実行・統計再解析は行っていない。図表の転載はしていない。
+確認した資料は[原著公開本文](https://pmc.ncbi.nlm.nih.gov/articles/PMC6642054/)のIntroduction、Fig. 1–4の説明、MethodsのcvPCAおよびSimulations、Extended Dataの説明と、後続再解析の本文Fig. 2–3の記載および2025年12月の訂正記事である。補遺PDFは取得できず、厳密な定理の証明監査は未完了。原著の[公開データ](https://doi.org/10.25378/janelia.6845348.v3)・[公開コード](https://github.com/MouseLand/stringer-pachitariu-et-al-2018b)はMaterialsに記載されているが、独立実行・統計再解析は行っていない。図表の転載はしていない。

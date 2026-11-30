@@ -21,7 +21,7 @@
     const b=el("button",text,parent);b.type="button";b.addEventListener("click",fn);return b;
   };
   const option=(s,v,t)=>{const o=el("option",t,s);o.value=v;};
-  const canvas=el("canvas");canvas.className="kg-canvas";canvas.setAttribute("aria-hidden","true");
+  const canvas=el("canvas");canvas.className="kg-canvas";canvas.setAttribute("aria-hidden","true");canvas.tabIndex=-1;
   const ctx=canvas.getContext("2d");
   if(!ctx){canvas.remove();return;}
   const veil=el("div");veil.className="kg-veil";veil.setAttribute("aria-hidden","true");
@@ -297,11 +297,12 @@
   function rotate(y,p){cancelFlight();cam.yaw+=y;cam.pitch=Math.max(-Math.PI/2+.02,Math.min(Math.PI/2-.02,cam.pitch+p));invalidate();}
   function enter(){
     exploring=true;root.classList.add("kg-exploring");hero.hidden=true;hud.hidden=false;
+    canvas.removeAttribute("aria-hidden");canvas.setAttribute("aria-label","3D知識グラフ。矢印キーで回転、＋／−で拡大縮小。ノードと関係は選択欄からも探索できます。");canvas.tabIndex=0;
     if(history){history.open=false;history.hidden=true;}
     root.setAttribute("aria-label","NEPOBOK 3D知識空間");cam=initial();refreshView();paintPanel();home.focus();invalidate();
   }
   function leave(){
-    exploring=false;cancelFlight();root.classList.remove("kg-exploring");hud.hidden=true;panel.hidden=true;relationBox.hidden=true;hero.hidden=false;
+    exploring=false;cancelFlight();canvas.tabIndex=-1;canvas.setAttribute("aria-hidden","true");root.classList.remove("kg-exploring");hud.hidden=true;panel.hidden=true;relationBox.hidden=true;hero.hidden=false;
     if(history)history.hidden=false;
     reset();explore.focus();invalidate();
   }

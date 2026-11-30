@@ -207,6 +207,7 @@ Athalyeらは、勾配が有用な探索方向を示さないことによる見�
 - [AI研究全体マップ](../ai-research-map/index.md)
 - [敵対的サンプルの発見と発生原理](../adversarial-example-origins/index.md)
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
+- [Schott et al.：生成モデルによる頑健性と潜在空間探索](../schott2019-analysis-by-synthesis/index.md)
 - [認証付き頑健性・Randomized Smoothing](../certified-robustness/index.md)
 - [感度と不変性のトレードオフ（Tramèrら）](../tramer2020-invariance-sensitivity/index.md)：ノルム制約と意味保存が一致しない場合の評価の限界。
 - [形式検証・Reluplex](../neural-network-formal-verification/index.md)

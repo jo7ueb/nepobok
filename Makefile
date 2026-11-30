@@ -56,8 +56,8 @@ preview-fixture: setup
 validate: setup
 	$(RUN) "$(IMAGE)" python scripts/validate.py source
 
-check: validate test build
-	$(RUN) "$(IMAGE)" python scripts/validate.py rendered
+check: setup
+	$(RUN) "$(IMAGE)" python scripts/check.py
 
 clean:
 	rm -rf build/

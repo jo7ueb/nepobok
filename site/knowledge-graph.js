@@ -75,7 +75,8 @@
     if(level==="neighborhood"){level="articles";focus=false;}
     else if(level==="articles"){level="theme";selected=null;focus=false;}
     else if(level==="theme"){level="domain";domain="";theme="";selected=null;focus=false;}
-    page=0;cam=initial();refreshView();paintPanel();
+    page=level==="articles"&&selected?Math.max(0,Math.floor(hierarchy.articleIds(domain,theme).indexOf(selected.id)/PAGE)):0;
+    cam=initial();if(level==="articles"&&selected)centerOn(selected);refreshView();paintPanel();
   }
   function drill(n){
     if(level==="domain"){domain=n.key;level="theme";}
@@ -147,11 +148,15 @@
   const focusButton=button("近傍にフォーカス",()=>{if(level==="neighborhood"){up();}else if(selected){openArticle(selected);}},actions);
   const relatedTitle=el("h3","",panel);
   const related=el("ul","",panel);
+  let relatedPage=0;
   const accessible=el("p","",hud);accessible.className="visually-hidden";accessible.setAttribute("aria-live","polite");
   function refreshOptions(){
     const q=search.value.trim().toLocaleLowerCase();
     chooser.replaceChildren();option(chooser,"","記事を選択して探索");
-    for(const n of items.filter(n=>(!q||n.title.toLocaleLowerCase().includes(q)||n.id.includes(q))).slice(0,100))option(chooser,n.id,n.title);
+    const matches=items.filter(n=>(!q||n.title.toLocaleLowerCase().includes(q)||n.id.includes(q)));
+    for(const n of matches.slice(0,100))option(chooser,n.id,n.title);
+    chooser.title=matches.length>100?"先頭100件を表示。記事名で絞り込んでください。":matches.length+"件";
+    chooser.options[0].textContent=matches.length>100?"先頭100件 / "+matches.length+"件":"記事を選択して探索";
     if(selected&&![...chooser.options].some(o=>o.value===selected.id))option(chooser,selected.id,selected.title);
     chooser.value=selected?.id||"";
   }
@@ -161,6 +166,7 @@
   filter.addEventListener("change",()=>{domain=filter.value;level=domain?"theme":"domain";theme="";page=0;cam=initial();select(null);refreshView();});
   function centerOn(n){if(n){cam.center=[...n.p];cam.panX=0;cam.panY=0;cam.zoom=1.65;}else cam=initial();}
   function select(n,center=false){
+    if(selected!==n)relatedPage=0;
     selected=n||null;hover=null;focus=center&&!!n;
     if(n&&center)centerOn(n);
     if(!n)focus=false;
@@ -176,12 +182,14 @@
     related.replaceChildren();
     const list=incident.get(selected.id);
     relatedTitle.textContent="直接の関係 "+list.length+" 件";
-    for(const e of list){
+    for(const e of list.slice(relatedPage*30,(relatedPage+1)*30)){
       const outgoing=e.source===selected.id,n=outgoing?e.b:e.a;
       const li=el("li","",related);
       const tag=el("span",(outgoing?"→ ":"← ")+(e.type==="prerequisite"?"前提知識":"参照"),li);tag.className="kg-relation";
       const b=button(n.title,()=>openArticle(n),li);b.className="kg-related-link";
     }
+    if(relatedPage>0)button("前の直接関係",()=>{relatedPage--;paintPanel();},el("li","",related));
+    if((relatedPage+1)*30<list.length)button("次の直接関係",()=>{relatedPage++;paintPanel();},el("li","",related));
     accessible.textContent=selected.title+"、直接の関係 "+list.length+" 件";
   }
   function reset(){cam=initial();domain="";theme="";level="domain";page=0;filter.value="";search.value="";select(null);refreshView();}

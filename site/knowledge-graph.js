@@ -49,6 +49,8 @@
   const previousVisit=button("↶ 探索履歴",returnVisit,navigation);previousVisit.setAttribute("aria-label","直前の探索地点に戻る");previousVisit.disabled=true;
   const path=el("span","",navigation);path.className="kg-path";path.setAttribute("aria-live","polite");
   const clusterChooser=el("select","",navigation);clusterChooser.setAttribute("aria-label","階層を選択");
+  const visibleChooser=el("select","",navigation);visibleChooser.setAttribute("aria-label","表示中の記事から探索");visibleChooser.hidden=true;
+  visibleChooser.addEventListener("change",()=>{const n=viewItems.find(n=>n.id===visibleChooser.value);if(n)openArticle(n);});
   const previous=button("前のページ",()=>{page--;refreshView();},navigation);
   const next=button("次のページ",()=>{page++;refreshView();},navigation);
   const relations=el("select","",navigation);relations.setAttribute("aria-label","集約関係を選択");
@@ -86,7 +88,10 @@
     cancelFlight();const proposed=cam.zoom*f;
     if(semantic&&f>1&&proposed>=1.65&&target&&viewItems.includes(target)&&(target.cluster||target!==selected)){drill(target);return true;}
     if(semantic&&f<1&&proposed<=.58&&level!=="domain"){up();return true;}
-    cam.zoom=Math.max(.32,Math.min(4.5,proposed));invalidate();return false;
+    const before=target&&viewItems.includes(target)?originFor(target):null;
+    cam.zoom=Math.max(.32,Math.min(4.5,proposed));
+    if(before){const after=originFor(target);cam.panX+=before.x-after.x;cam.panY+=before.y-after.y;}
+    invalidate();return false;
   }
   function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage};}
   function remember(){
@@ -156,6 +161,21 @@
     if(!choices.some(c=>c.id===theme&&c.members.has(n.id)))theme=choices.find(c=>c.members.has(n.id))?.id||"";
     level="neighborhood";page=0;cam=initial();select(n,true);refreshView();transitionView(origin);
   }
+  function jumpTo(targetLevel){
+    if(targetLevel===level)return;
+    remember();level=targetLevel;page=0;selected=null;focus=false;
+    if(level==="domain"){domain="";theme="";}else if(level==="theme"){theme="";}
+    cam=initial();refreshView();paintPanel();transitionView(null,true);
+  }
+  function paintPath(parts,suffix){
+    path.replaceChildren();
+    parts.forEach(([key,label],i)=>{
+      if(i)path.append(document.createTextNode(" / "));
+      if(i===parts.length-1){const current=el("span",label,path);current.setAttribute("aria-current","location");current.tabIndex=-1;}
+      else{const b=button(label,()=>{jumpTo(key);path.querySelector("button, [aria-current]")?.focus();},path);b.className="kg-crumb";b.setAttribute("aria-label",label+" に戻る");}
+    });
+    if(suffix)path.append(document.createTextNode(suffix));path.title=path.textContent;
+  }
   function refreshView(){
     cancelFlight();drawn=[];edgeTargets=[];hover=null;hoverEdge=null;canvas.style.cursor="grab";filter.value=domain;
     clusterChooser.replaceChildren();option(clusterChooser,"","階層を選択して探索");
@@ -189,11 +209,18 @@
       }
     }
     const currentTheme=hierarchy.clusters("theme",domain).find(c=>c.id===theme);
-    path.textContent=["全分野",level!=="domain"&&(data.domains[domain]||domain),["articles","neighborhood"].includes(level)&&currentTheme?.title,level==="neighborhood"&&selected?.title].filter(Boolean).join(" / ");
+    const parts=[["domain","全分野"]];
+    if(level!=="domain")parts.push(["theme",data.domains[domain]||domain||"分野未分類"]);
+    if(["articles","neighborhood"].includes(level))parts.push(["articles",currentTheme?.title||"記事"]);
+    if(level==="neighborhood"&&selected)parts.push(["neighborhood",selected.title]);
+    paintPath(parts,total>PAGE?" ("+(page+1)+"/"+Math.ceil(total/PAGE)+")":"");
     back.disabled=level==="domain";clusterChooser.hidden=!isCluster;relations.hidden=!clusterLinks.length;
     previous.hidden=next.hidden=total<=PAGE;previous.disabled=page===0;next.disabled=(page+1)*PAGE>=total;
-    if(total>PAGE)path.textContent+=" ("+(page+1)+"/"+Math.ceil(total/PAGE)+")";
-    path.title=path.textContent;
+    visibleChooser.hidden=isCluster;visibleChooser.replaceChildren();option(visibleChooser,"","表示中の記事から探索");
+    if(!isCluster){const localDegree=new Map();for(const e of viewEdges){localDegree.set(e.source,(localDegree.get(e.source)||0)+1);localDegree.set(e.target,(localDegree.get(e.target)||0)+1);}
+      for(const n of [...viewItems].sort((a,b)=>(localDegree.get(b.id)||0)-(localDegree.get(a.id)||0)||a.title.localeCompare(b.title)))if(n!==selected)option(visibleChooser,n.id,n.title+" · "+(localDegree.get(n.id)||0)+" 関係");
+      visibleChooser.disabled=visibleChooser.options.length<2;
+    }
     legend.textContent=isCluster?"円：記事数　線幅：関係数　破線：前提（複数所属は重複）":"実線：参照　破線：前提知識　矢印：参照元 → 参照先";
     updateHint();refreshOptions();invalidate();
   }
@@ -385,10 +412,10 @@
       const limit=Math.min(260,w*.58),lines=[];let line="";
       for(const char of text){if(line&&ctx.measureText(line+char).width>limit){lines.push(line);line="";}line+=char;}if(line)lines.push(line);
       const tw=Math.max(...lines.map(l=>ctx.measureText(l).width))+12,th=lines.length*(font+3)+8;
-      const x=Math.max(4,Math.min(w-tw-4,p.x+p.r+7)),y=Math.max(4,Math.min(h-th-4,p.y-th/2));
-      const rect={x,y,w:tw,h:th};
-      if(!hot&&occupied.some(o=>x<o.x+o.w+4&&x+tw+4>o.x&&y<o.y+o.h+3&&y+th+3>o.y))continue;
-      occupied.push(rect);p.label=rect;
+      const options=[[p.x+p.r+7,p.y-th/2],[p.x-p.r-tw-7,p.y-th/2],[p.x-tw/2,p.y+p.r+7],[p.x-tw/2,p.y-p.r-th-7]].map(([x,y])=>({x:Math.max(4,Math.min(w-tw-4,x)),y:Math.max(4,Math.min(h-th-4,y)),w:tw,h:th}));
+      const overlaps=r=>occupied.some(o=>r.x<o.x+o.w+4&&r.x+r.w+4>o.x&&r.y<o.y+o.h+3&&r.y+r.h+3>o.y);
+      const rect=options.find(r=>!overlaps(r))||(hot?options[0]:null);if(!rect)continue;
+      const {x,y}=rect;occupied.push(rect);p.label=rect;
       ctx.globalAlpha=hot?1:(highlighted||chosenEdge)&&!connected.has(p.n.id)?.30:.94;
       ctx.fillStyle=hot?"#252746":"#101929";ctx.fillRect(x,y,tw,th);
       if(exploring||hot){ctx.fillStyle=color(p.n);ctx.fillRect(x,y,2,th);}

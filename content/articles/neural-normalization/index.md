@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neural-normalization
 title: "Batch Normalization・Layer Normalization"
 summary: "正規化の統計を取る軸と学習・推論の違いを理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    学習中の信号の尺度や分布を調整する。
+  principle: |-
+    平均と分散等を用い、BNはバッチ統計、LNは例内統計で正規化する。
+  applicability: |-
+    統計を取る軸、学習と推論の挙動、構造内の適用位置を選ぶ。
+  limitations: |-
+    尺度情報の喪失、分布変化、数値誤差があり、勾配安定性の保証ではない。
 provenance:
   initial_creation: ai
   human_contribution: false

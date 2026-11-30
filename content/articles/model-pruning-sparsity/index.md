@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: model-pruning-sparsity
 title: "枝刈りと疎性"
 summary: "不要な重み・チャネルを除去する方法と実装上の効率を区別する。"
 kind: method
 domains: [artificial-intelligence, computer-engineering]
+method:
+  problem: |-
+    不要な重み・チャネルを減らして計算や記憶を縮小する。
+  principle: |-
+    マスクや構造の削除で疎性を導入し、必要なら再学習する。
+  applicability: |-
+    疎なカーネルや構造化枝刈り、同一実機・精度での評価。
+  limitations: |-
+    索引格納、カーネル対応、再学習費用に依存し、疎性比率だけでは速度・頑健性を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

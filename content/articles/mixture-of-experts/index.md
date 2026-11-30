@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: mixture-of-experts
 title: "Mixture of Experts（MoE）"
 summary: "入力依存ルーティングによる疎な計算とパラメータ・通信の関係を理解する。"
 kind: method
 domains: [artificial-intelligence, computer-engineering]
+method:
+  problem: |-
+    総パラメータ容量を拡大しながら入力ごとの計算を疎にする。
+  principle: |-
+    ルータで専門家の部分集合を選択して出力を統合する。
+  applicability: |-
+    入力依存の疎な計算、専門家配置・負荷分散・通信の設計。
+  limitations: |-
+    全専門家の記憶、all-to-all通信、負荷偏りがあり、解釈可能な専門性は保証されない。
 provenance:
   initial_creation: ai
   human_contribution: false

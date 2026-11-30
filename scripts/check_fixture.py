@@ -237,6 +237,13 @@ def main():
                 "2004", "Convex Optimization", "Cambridge University Press",
                 "https://web.stanford.edu/~boyd/cvxbook/")) and "data-cites=" not in reviewed,
             "full reviewed work bibliographic details displayed before summary")
+    require(all(cls in wp.classes for cls in ("nepobok-reviewed-work", "nepobok-work-label",
+                "nepobok-work-title", "nepobok-work-authors", "nepobok-work-venue", "nepobok-work-link")),
+            "paper masthead semantic presentation classes")
+    require("<ul" not in reviewed and "<ol" not in reviewed and
+            reviewed.index("Convex Optimization") < reviewed.index("Stephen Boyd") <
+            reviewed.index("Cambridge University Press"),
+            "paper masthead title before authors and venue, without list markers")
     labels = ("モチベーション", "着想", "提案手法", "実証", "発見", "限界")
     positions = [wp.raw.index(label) for label in labels]
     require(positions == sorted(positions) and "table" in wp.tags and "math" in wp.classes

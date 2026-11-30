@@ -154,6 +154,10 @@ CIFAR-10とTiny-ImageNetを対象に、教師あり学習、対照学習（SimCL
 
 構造化パッチ分布では、通常損失を小さくする頑健・非頑健の解が共存していても、指定の通常勾配降下が非頑健な解を選ぶことが示された。敵対的学習の結果と成立条件、実画像実験の限界は [個別文献レビュー](../adversarial-training-feature-learning-li-2025/index.md) を参照 [@li2025adversarial-feature-learning, secs. 3–6]。
 
+### 活性化と解選択：Min & Vidal（ICML 2024）
+
+小集団が直交する分布では、平均方向だけを使う分類器と個別の中心方向を使う多項式ReLU分類器で頑健性が異なる。活性化と重み正規化によって通常の勾配学習の初期整列を変える研究である。構成した解の頑健性は定理で示されたが、通常学習の全収束は予想であり、MNISTでの改善は経験的な結果である。[個別文献レビュー](../implicit-bias-adversarial-robustness-min-2024/index.md) [@min2024implicit-robustness, secs. 3–5] を参照。
+
 ### 特徴平均化：Li et al.（ICLR 2025）
 
 別々のクラスタが同じラベルを持つとき、通常勾配降下が個別方向ではなくその平均方向を獲得する機構が、固定出力層の2層ReLUモデルで示された。弱い特徴の選択とは異なる説明であり、細粒度の教師ラベルによって特徴分離を促す条件も解析されている。定理の仮定、実験結果、特徴競合との違いは [特徴平均化の個別レビュー](../feature-averaging-li-2025/index.md) を参照 [@li2025feature-averaging, secs. 3–5]。
@@ -185,6 +189,7 @@ CIFAR-10とTiny-ImageNetを対象に、教師あり学習、対照学習（SimCL
 - [AI研究全体マップ](../ai-research-map/index.md)
 - [敵対的サンプルの発見と発生原理](../adversarial-example-origins/index.md)
 - [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
+- [感度と不変性のトレードオフ（Tramèrら）](../tramer2020-invariance-sensitivity/index.md)：意味に対応しない過剰に安定した予測特徴の存在例。
 - [BPと代替学習則](../neural-learning-rules/index.md)
 - [ニューラルネットワークの表現能力](../neural-network-expressivity/index.md)
 - [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 390" role="img" aria-labelledby="title desc">
+<title id="title">放物線の接方向と直交方向</title>
+<desc id="desc">点(1,1)における放物線の接線と法線。接方向の移動は局所的に曲線に沿う。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333399"/></marker><marker id="normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45309"/></marker></defs>
+<rect width="620" height="390" fill="#fff" rx="12"/>
+<g stroke="#cbd5e1" stroke-width="1" fill="none"><path d="M55 325H500M145 350V25"/><path d="M145 245H465M145 165H465M145 85H465" stroke-dasharray="3 5"/></g>
+<g fill="#475569" font-family="sans-serif" font-size="13"><text x="505" y="330">x₁</text><text x="135" y="20">x₂</text><text x="131" y="342">0</text><text x="221" y="342">1</text><text x="128" y="249">1</text></g>
+<!-- Equal scale: 80 px per unit, origin (145,325). Quadratic Bezier from t=-1 to t=1.9. -->
+<path d="M65 245 Q181 477 297 36.2" stroke="#15803d" stroke-width="4" fill="none"/>
+<path d="M189 317L285 125" stroke="#333399" stroke-width="2.5" stroke-dasharray="5 4"/>
+<path d="M225 245L273 149" stroke="#333399" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M225 245L129 197" stroke="#b45309" stroke-width="4" marker-end="url(#normal)"/>
+<circle cx="225" cy="245" r="5.5" fill="#111827"/>
+<g font-family="sans-serif" font-size="15"><text x="305" y="48" fill="#15803d">x₂ = x₁²</text><text x="287" y="144" fill="#333399">接方向 (1, 2)</text><text x="39" y="180" fill="#b45309">直交方向 (−2, 1)</text><text x="236" y="267" fill="#111827">x = (1, 1)</text><text x="310" y="315" fill="#475569" font-size="13">模式図（実測データではない）</text></g>
+</svg>

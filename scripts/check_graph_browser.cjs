@@ -104,10 +104,13 @@ async function main(){
       assert.ok(!(await hierarchySelect.isVisible()));
       assert.match(await hint.textContent(),/記事を選んで/);
       async function checkArticleScene(centered=false){
-        await page.waitForFunction(()=>{
+        await page.waitForFunction(centered=>{
           const count=document.querySelector(".kg-counter").textContent.match(/^(\d+) articles/);
-          return count&&Number(count[1])>0&&window.__kgFrame?.length===Number(count[1]);
-        });
+          const frame=window.__kgFrame;
+          if(!count||Number(count[1])===0||frame?.length!==Number(count[1]))return false;
+          const box=document.querySelector("#knowledge-graph canvas").getBoundingClientRect();
+          return !centered||frame.some(p=>Math.hypot(p.x-box.width/2,p.y-box.height/2)<1&&p.r>=16);
+        },centered);
         const frame=await page.evaluate(()=>window.__kgFrame);
         assert.ok(frame.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.r>=5));
         if(frame.length>1)assert.ok(frame.some(p=>Math.hypot(p.x-frame[0].x,p.y-frame[0].y)>10));

@@ -225,3 +225,5 @@ $$
 ## 主要文献
 
 - [@wang2024co-correlation] — Zheng Wang, Geyong Min, Wenjie Ruan, NeurIPS 2024, DOI [10.52202/079017-2381](https://doi.org/10.52202/079017-2381)。[原著PDF](https://proceedings.neurips.cc/paper_files/paper/2024/file/88c2fb9ae705e143c99156ba37926837-Paper-Conference.pdf) の§3–6、図1–4、付録D図5–6を参照。確認基準日：2026年12月1日。
+
+- [Wang & Cullina (2026)：層別の敵対的堅牢性評価](../wang-2026-layerwise-robustness/index.md)：局所ヤコビ行列の感度とは別に、異クラスの特徴衝突から最適敵対的損失を測定する。

@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: object-detection
 title: 物体検出の原理・YOLO・DETR
 summary: 画像全体の分類と異なる集合予測問題として物体検出を捉え、位置とクラスの学習・評価を理解する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Object Detection, YOLO, DETR, IoU]
+survey:
+  question: |-
+    画像中の複数物体の位置・クラスをどう予測するか。
+  scope: |-
+    集合予測としての物体検出、YOLOとDETR、IoU・APの評価。
+  organizing_principle: |-
+    出力集合の対応付け、位置・クラスの推定、見逃しと誤検出を比較する。
+  synthesis: |-
+    単一ネットワークでの予測とTransformerによる集合予測は異なる構成である。
+  limitations: |-
+    IoU閾値、クラス平均、信頼度等の評価条件に依存する。
+  open_questions: |-
+    見逃し・誤検出と実時間制約を考慮した同条件比較。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 画像分類は画像にラベルを付与する。物体検出は複数の物体の位置とクラスを推定する。出力の個数が変わり、物体の順序は一般に意味を持たない。YOLOは一度のネットワーク評価で位置とクラスを予測する方法を提案し、DETRはTransformerを利用する集合予測として定式化した。
 

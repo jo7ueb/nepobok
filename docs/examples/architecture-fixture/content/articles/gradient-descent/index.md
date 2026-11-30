@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: gradient-descent
 title: 勾配降下法
 summary: 局所的な傾きから目的関数の値を小さくする反復法。
@@ -8,6 +8,15 @@ domains: [mathematics/optimization, artificial-intelligence/learning]
 aliases: [gradient descent, GD]
 tags: [数値最適化]
 prerequisites: [derivative]
+method:
+  problem: |-
+    目的関数の値を小さくする点を求める。
+  principle: |-
+    現在の点での導関数を使い、傾きと反対の向きへ反復更新する。
+  applicability: |-
+    導関数を計算でき、適切なステップ幅を選べる場合。
+  limitations: |-
+    常に目的関数が減少するとは限らない。
 provenance:
   initial_creation: ai
   human_contribution: false

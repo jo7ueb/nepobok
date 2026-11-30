@@ -1,10 +1,17 @@
 ---
-schema_version: 1
+schema_version: 2
 id: activation-functions
 title: "活性化関数と勾配伝播"
 summary: "非線形性・飽和・分散の観点からSigmoid、Tanh、ReLUを比較する。"
 kind: concept
 domains: [artificial-intelligence, mathematics]
+concept:
+  definition: |-
+    各層で線形写像の出力を変換する関数。Sigmoid、Tanh、ReLUなどがある。
+  significance: |-
+    非線形な変換により、アフィン写像の合成だけでは得られない表現が可能になる。
+  scope: |-
+    表現能力と勾配による学習容易性は別問題であり、勾配伝播は活性化だけでなく重みや構造にも依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

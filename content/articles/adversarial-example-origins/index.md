@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: adversarial-example-origins
 title: 敵対的サンプルの発見と発生原理
 summary: 小さな入力摂動が分類を変える現象を、発見の経緯、高次元線形性、分類境界の幾何、非頑健特徴の観点から整理する。
 kind: survey
 domains: [artificial-intelligence, information-security, mathematics]
 aliases: [敵対的事例, adversarial examples, 高次元線形性仮説]
+survey:
+  question: |-
+    敵対的サンプルの発生を何が説明するか。
+  scope: |-
+    発見、高次元線形性、境界幾何、非頑健特徴の代表研究。
+  organizing_principle: |-
+    摂動ノルム、マージン、分類境界、学習特徴を区別する。
+  synthesis: |-
+    高次元での線形応答は一因だが、境界距離や特徴にも依存する。
+  limitations: |-
+    原著の該当節を確認した範囲であり、独立再現・後続研究の網羅は未実施。
+  open_questions: |-
+    各要因の寄与と、データが許す頑健性・学習に由来する脆弱性の切り分け。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 敵対的サンプル（adversarial example）とは、本来の正解が変わらないような入力変更によって、機械学習モデルに意図的に誤った予測をさせる入力である。通常のテストデータに対する高い正解率と、入力の近傍における予測の安定性は別の性質である。
 

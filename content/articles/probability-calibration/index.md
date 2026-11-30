@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: probability-calibration
 title: "予測確率の校正と信頼度"
 summary: "信頼度と経験的な正答頻度を比較し、温度調整の性質を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    分類器の信頼度を実際の正答頻度と整合させる。
+  principle: |-
+    信頼度別の正答頻度を比較し、温度調整でlogitの尺度を調整する。
+  applicability: |-
+    独立した校正データと評価データ、用途に対応した閾値・群ごとの評価。
+  limitations: |-
+    分布変化・少数群・ラベル誤りに影響され、平均校正が個別入力の真の確率を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: diffusion-policy
 title: "Diffusion Policyと連続行動列の生成"
 summary: "条件付き拡散を用いて多峰的なロボット行動をモデル化する方法を理解する。"
 kind: method
 domains: [artificial-intelligence, embedded-systems]
+method:
+  problem: |-
+    同じ観測に複数の有効なロボット行動がある場合に平均化を避ける。
+  principle: |-
+    観測で条件付けた拡散過程で行動分布を学び標本化する。
+  applicability: |-
+    実演からの行動生成、制御周期と推論遅延を考慮した実機適用。
+  limitations: |-
+    安全な行動のみを生成する保証はなく、反復遅延・接触・未知環境への適応が課題。
 provenance:
   initial_creation: ai
   human_contribution: false

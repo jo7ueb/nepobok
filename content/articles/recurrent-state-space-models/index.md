@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: recurrent-state-space-models
 title: RNN・LSTM・状態空間モデル
 summary: 系列を内部状態に蓄積する再帰モデルの原理と、入力依存の選択的状態空間を理解する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [RNN, LSTM, SSM, Mamba]
+survey:
+  question: |-
+    系列を内部状態に蓄積する設計はAttentionとどう異なるか。
+  scope: |-
+    RNN、LSTM、SSM、選択的SSMの代表原理。
+  organizing_principle: |-
+    系列方向の状態更新、入力依存選択、位置間比較、深さ方向の反復を区別する。
+  synthesis: |-
+    再帰モデルは有限状態に過去を要約し、Mambaは入力依存で更新を変える。
+  limitations: |-
+    状態容量、長距離検索、長さ外挿、実測性能の比較条件に依存する。
+  open_questions: |-
+    長文脈検索、学習と推論の効率、SSM・Attentionの同条件比較。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 系列処理には全ての位置を直接比較するAttentionと、過去を内部状態に要約しながら処理する再帰型の設計がある。RNN、LSTM、State Space Model（SSM）は後者の考え方に属する。Mambaは入力に応じて状態の更新を変える選択的SSMを提案した [@gu2023mamba]。
 

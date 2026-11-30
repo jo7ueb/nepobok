@@ -1,12 +1,26 @@
 ---
-schema_version: 1
+schema_version: 2
 id: robust-critical-finetuning
 title: "RiFT：敵対的頑健性を維持する部分追加学習とMRC"
 summary: "重みの最悪方向への摂動に対する頑健損失の感度を定義し、追加学習と重みの補間による精度改善の意味と限界を検討する。"
-kind: method
+kind: work
 domains: [artificial-intelligence, information-security, mathematics]
 aliases: [RiFT, Robust Critical Fine-Tuning, Module Robust Criticality, MRC]
 tags: [敵対的頑健性, fine-tuning, 頑健最適化]
+review:
+  motivation: |-
+    敵対的学習で生じる通常精度・分布外性能の低下を、学習後の操作で緩和できないか
+  insight: |-
+    重みの変更に対する頑健性の感度が層によって異なるなら、感度の低い層の追加学習で性能を改善できるのではないか
+  proposed_method: |-
+    Module Robust Criticality（MRC）による層の選択、部分追加学習、学習前後の重みの補間
+  validation: |-
+    層ごとの重み摂動への感度を比較。ResNet18・CIFAR-10の追加学習では通常精度+1.98、分布外精度+2.13、頑健精度+0.02ポイント（原著図3・表1・3）
+  findings: |-
+    層によって感度が大きく異なる。低感度層の選択と補間によって頑健精度をほぼ維持したまま通常精度・分布外精度を改善できる場合がある
+  limitations: |-
+    近似MRCは理論的保証ではない。低感度層の複数同時更新で頑健性が保たれるとは限らず、喪失の機構は未解明
+reviewed_works: [zhu2023rift]
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,18 +29,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
-
 RiFT（Robust Critical Fine-Tuning）は、敵対的学習済みのモデルが持つ余剰能力を活用し、敵対的頑健性を損なわずに通常精度と分布外データに対する性能を改善しようとする手法である [@zhu2023rift, secs. 1, 4–5]。
-
-| 観点 | 要点 |
-| --- | --- |
-| モチベーション | 敵対的学習で生じる通常精度・分布外性能の低下を、学習後の操作で緩和できないか |
-| 着想 | 重みの変更に対する頑健性の感度が層によって異なるなら、感度の低い層の追加学習で性能を改善できるのではないか |
-| 提案手法 | Module Robust Criticality（MRC）による層の選択、部分追加学習、学習前後の重みの補間 |
-| 実証 | 層ごとの重み摂動への感度を比較。ResNet18・CIFAR-10の追加学習では通常精度+1.98、分布外精度+2.13、頑健精度+0.02ポイント（原著図3・表1・3） |
-| 発見 | 層によって感度が大きく異なる。低感度層の選択と補間によって頑健精度をほぼ維持したまま通常精度・分布外精度を改善できる場合がある |
-| 限界 | 近似MRCは理論的保証ではない。低感度層の複数同時更新で頑健性が保たれるとは限らず、喪失の機構は未解明 |
 
 重要なのは、頑健性の獲得と維持を別の問題として扱い、ネットワーク全体の一様な性質と考えず、部分ごとの重み変更への感度を調べたことである。性能を改善する手法と、頑健性が失われる原因を説明する研究も区別する必要がある。
 

@@ -8,11 +8,11 @@
 
 一つの記事は、一つの明確な問い・概念・原理・技術・研究成果、またはそれらを結び付ける体系的なレビューを扱う。長さではなく独立して理解・参照・更新できるかで分割する。共通の数学的定義・用語は一つの正本に置き、応用記事には文脈固有の説明のみを書く。原著の主張と概念そのものは必要に応じて別記事にするが、短い説明のためだけに細分化しない。
 
-記事種別（kind）は concept（定義・原理）、method（手法）、work（個別の研究・成果）、survey（領域レビュー・年表・比較）、guide（実践・教育等の手順）とする。分類は記事種別と独立させる。
+記事種別（kind）は concept（定義・原理）、method（手法）、work（個別の研究・成果）、survey（領域レビュー・比較）、guide（実践・教育等の手順）、timeline（年表）、map（知識マップ）とする。分類は記事種別と独立させる。
 
 分野は階層を持つ拡張可能な分類語彙とし、記事には複数の分野を付与できる。初期語彙は mathematics、computer-science、artificial-intelligence、computer-engineering、software-engineering、embedded-systems、information-security、research-methodology、education、management を起点とする（網羅的ではない）。下位分類は必要になった時点で追加する。例えば artificial-intelligence/learning と mathematics/optimization は同一記事に付与できる。親分野の一覧は子分野も含める。タグは分類を補う任意の索引であり、無制限な同義語の増殖を避ける。
 
-階層は入口であり、知識の依存関係を表すものではない。前提知識、関連概念、発展先は記事IDを用いたリンクで表現する。前提関係は循環させない。領域マップは survey として著者が構成し、分類一覧の自動生成とは区別する。
+階層は入口であり、知識の依存関係を表すものではない。前提知識、関連概念、発展先は記事IDを用いたリンクで表現する。前提関係は循環させない。領域マップは map として著者が構成し、分類一覧の自動生成とは区別する。
 
 ## 保存構造と識別
 
@@ -26,6 +26,8 @@ content/
   redirects.yml
 references/
   <citekey>.bib
+templates/
+  articles/<kind>/index.md
 docs/
   governance/
   examples/
@@ -59,7 +61,7 @@ Front Matter は次の必須フィールドを持つ。YAMLの日時暗黙型変
 
 | フィールド | 型・制約 |
 | --- | --- |
-| schema_version | 整数、初版は 1 |
+| schema_version | 整数、現行契約は 2（旧版不可） |
 | id | 不変の一意ID、ディレクトリ名と一致 |
 | title | 空でない表示名 |
 | summary | 空でない記事の要約 |
@@ -68,6 +70,28 @@ Front Matter は次の必須フィールドを持つ。YAMLの日時暗黙型変
 | provenance | 下記オブジェクト |
 
 任意項目：aliases（文字列配列）、tags（文字列配列）、prerequisites（既存記事IDの重複なし配列）。本文はFront Matterの直後に置き、記事タイトルのH1は生成側で補う。記事の公開可否は公開リポジトリに置く前に判断し、非公開記事をメタデータだけで隠さない。記事の更新日時・変更履歴・承認はGitとPRを正本とし、必須メタデータに重複記録しない。
+
+### 種別別メタデータ契約
+
+記事種別は題材でなく主目的で選ぶ。共通項目は維持し、下記の種別固有オブジェクトを必須とする。実行時のキー・表示順・ラベルの正本は [article_contracts.py](../../scripts/article_contracts.py) とする。
+
+具体的な必須キーと執筆開始時のファイル構成は [記事テンプレート一覧](../../templates/articles/README.md) を参照する。テンプレートをコピーして利用し、設計文書内に同じYAMLの例やキー一覧を複製しない。テンプレートは実行時の契約と自動検査で照合する。
+
+各値は非空のMarkdown文字列。長文は `|-` を推奨する。詳細な原理、数式の導出、具体例、図表、考察はMarkdown本文に残す。該当しない項目は根拠を明記し、未知の情報は捏造しない。種別別サマリーを冒頭に生成し、本文に同じ表・見出しを手書きしない。work の reviewed_works は実在するBibTeXキーの非空・重複なし配列で、対象文献を自動表示する。
+
+timeline は events（配列）または events_file: events.yml のいずれか一方を持つ。各イベントは date（引用符付き YYYY / YYYY-MM / YYYY-MM-DD、実際に判明した精度）、title、sources（非空のMarkdown参照配列）、significance を必須とし、area、publication は任意。年表は日付順に生成する。map の領域・所属記事は navigation.yml を正本とする。collection の overview に map の記事IDを指定し、記事本文の「領域別の知識体系」節に各 topic のタイトル・説明・記事リンクを自動生成する。topic の code は任意の領域識別子（A1等）、include_in_map: false は索引用のトピックをマップから除外する。未公開記事は一覧・マップから除外する。
+
+通常は index.md の1ファイルで完結させ、独立して編集・再利用する意味のある大規模反復データのみ記事内の別YAMLを許す。機械可読性と人間の編集容易性を両立し、既存の書誌・履歴・関係情報を重複管理しない。
+
+全記事に現行の契約を適用し、旧スキーマの互換処理は持たない。
+
+### 文献レビューのサマリー
+
+`kind: work` では `review` オブジェクトを必須とする。他種別でも文献レビューを目的とする場合は利用できる。値はすべて非空のMarkdown文字列（YAMLの `|-` 等で複数行も記述可）とし、テンプレートに示す6キーを過不足なく持つ。該当しない事項は理由を明記する。通常の `summary` は一覧・検索用の短い概要として別の責務を持つ。
+
+具体的な記述形式は [文献解説テンプレート](../../templates/articles/work/index.md) を参照する。
+
+閲覧側はモチベーション→着想→提案手法→実証→発見→限界の順に冒頭の表を生成する。本文で同じ表や「サマリー」見出しを手書きしない。Markdownの引用、数式、相対リンクは本文と同じ解決・検査を通す。詳細な根拠・説明は本文で扱う。執筆品質は [執筆規約](../governance/writing-standards.md) を正本とする。
 
 ### 来歴
 

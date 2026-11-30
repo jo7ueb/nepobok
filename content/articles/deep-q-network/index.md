@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: deep-q-network
 title: "Deep Q-Network（DQN）"
 summary: "Bellman方程式をニューラルネットで近似し、経験再利用とtarget networkの役割を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    高次元観測から最適な行動価値を近似する。
+  principle: |-
+    Bellman目標に向けQネットワークを更新し、経験再利用とtarget networkを使う。
+  applicability: |-
+    MDPの離散行動、経験の蓄積と価値関数近似。
+  limitations: |-
+    最大化による過大評価、探索不足、連続行動への拡張、分布外価値。収束保証ではない。
 provenance:
   initial_creation: ai
   human_contribution: false

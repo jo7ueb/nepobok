@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: generative-model-density
 title: 自己回帰・Normalizing Flow・Energy-Based Model
 summary: 確率密度をモデル化する三つの方法を、条件付き確率、変数変換、エネルギーから比較する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [自己回帰, Normalizing Flow, EBM]
+survey:
+  question: |-
+    分布をどう表現し、学習し、標本化するか。
+  scope: |-
+    自己回帰、Normalizing Flow、Energy-Based Modelの密度表現。
+  organizing_principle: |-
+    条件付き確率、可逆変換、エネルギーと正規化を比較する。
+  synthesis: |-
+    異なる分布表現の原理は他の生成方式と組み合わせられる場合がある。
+  limitations: |-
+    尤度は知覚品質や条件整合性を保証せず、定量比較は未精査。
+  open_questions: |-
+    分布適合・標本品質・生成費用の条件を揃えた比較。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 生成モデルはデータの分布をどう表現し、どう学び、どう標本化するかで異なる。自己回帰モデルは確率の連鎖律、Normalizing Flowは可逆変換、Energy-Based Model（EBM）はエネルギーから分布を定義する。VAE・GAN・拡散モデルと組み合わせられる場合もある。
 

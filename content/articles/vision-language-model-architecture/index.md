@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: vision-language-model-architecture
 title: "視覚言語モデルの接続構造と知覚・推論"
 summary: "画像エンコーダと生成言語モデルの接続および視覚的根拠の検証を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    画像の知覚情報を言語モデルの生成・推論に接続する。
+  principle: |-
+    画像特徴を射影やcross-attention・Querying Transformer等で言語入力へ変換する。
+  applicability: |-
+    画像特徴の圧縮、視覚領域探索、知覚と推論の計算予算配分。
+  limitations: |-
+    圧縮による位置・小物体情報の喪失や言語の事前知識に依存した回答。知覚と推論を分離評価する。
 provenance:
   initial_creation: ai
   human_contribution: false

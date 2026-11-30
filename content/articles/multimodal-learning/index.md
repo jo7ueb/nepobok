@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: multimodal-learning
 title: マルチモーダル学習と視覚言語モデル
 summary: 画像・言語など異なる観測を共有表現や生成モデルで接続する方法を整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [CLIP, VLM, BLIP-2, マルチモーダル]
+survey:
+  question: |-
+    異なる観測形式の対応をどう学び推論へ利用するか。
+  scope: |-
+    画像・言語・音声の対応、CLIP、視覚言語生成の代表原理。
+  organizing_principle: |-
+    共有埋め込み、生成器への条件付け、根拠に基づく理解を区別する。
+  synthesis: |-
+    表現の整合と内容理解・推論は別能力である。
+  limitations: |-
+    言語の事前知識による推測と視覚的根拠に基づく回答を区別する必要がある。
+  open_questions: |-
+    空間・時間関係、数量、音声同期、分布外観測、計算効率。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 マルチモーダル学習は画像、言語、音声など異なる形式のデータ間の対応を学ぶ。CLIPは画像と文章の対応を共有埋め込み空間で表す。視覚言語モデル（VLM）は画像表現を言語生成の条件に利用できる。埋め込みの対応、内容の理解、根拠に基づく推論は別の能力である。
 

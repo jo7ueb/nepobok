@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: speech-representation-learning
 title: "音声認識と自己教師あり音声表現"
 summary: "波形から系列表現を学び、音声認識へ転移する原理を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    波形から音声認識に有用な系列表現を得る。
+  principle: |-
+    短時間のスペクトル表現や波形の自己教師あり学習を用い、下流認識へ転移する。
+  applicability: |-
+    波形、時間フレームと出力文字列の対応、言語に応じたWER等の評価。
+  limitations: |-
+    雑音・話者・方言・未知言語・ストリーミング遅延の条件に依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

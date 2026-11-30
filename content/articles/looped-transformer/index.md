@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: looped-transformer
 title: "Looped Transformerと計算深度の適応"
 summary: "重み共有による深さ方向の反復、停止機構、反復数の変更を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    重み数を増やさず実効的な計算深度を増やす。
+  principle: |-
+    Transformerブロックを重み共有で反復し、固定回数や停止機構で計算量を制御する。
+  applicability: |-
+    反復計算を要する課題、学習時と推論時の深度設定、計算予算比較。
+  limitations: |-
+    演算量は増え、層ごとの自由度が制約される。無制限反復の性能保証はない。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +23,7 @@ provenance:
 ---
 
 
-## サマリー
+## 概説
 
 Looped Transformerは、Transformerの変換ブロックを深さ方向に繰り返し適用して、同じ重みからより多くの計算を引き出す構造である。独立した層を積む場合と比べて重みの保存量を抑えられるが、演算量は反復回数とともに増える。反復数を推論時に選択できることと、任意の反復数で良好な予測が得られることも別である。
 

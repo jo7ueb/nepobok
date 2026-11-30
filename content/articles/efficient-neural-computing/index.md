@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: efficient-neural-computing
 title: ニューラルネットワークの計算効率と実装
 summary: 量子化、枝刈り、蒸留、疎な専門家モデル、メモリ転送最適化を異なる効率化の原理として理解する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [量子化, Pruning, Knowledge Distillation, MoE, FlashAttention]
+survey:
+  question: |-
+    モデルの計算効率をどう改善・評価するか。
+  scope: |-
+    量子化、枝刈り、蒸留、MoE、FlashAttention等。
+  organizing_principle: |-
+    容量、演算、転送、通信、遅延、スループット、電力を区別する。
+  synthesis: |-
+    効率化手法は異なるボトルネックを対象とし、パラメータ数だけでは決まらない。
+  limitations: |-
+    実機条件によって効果が変わり、定量的な実機比較は未実施。
+  open_questions: |-
+    精度と遅延・電力の関係、動的計算の最悪時間、量子化と頑健性。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 AIモデルの効率はパラメータ数だけでは決まらない。記憶容量、演算量、メモリ転送、通信、実測遅延、スループット、消費電力を区別する必要がある。量子化と枝刈りは表現や演算の縮小、蒸留は小さなモデルへの知識移転、MoEは入力依存の計算選択、FlashAttentionはメモリ階層を意識した計算方法である。
 

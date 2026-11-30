@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: score-based-generative-models
 title: "Score-based Generative Model"
 summary: "密度の対数勾配を学び、ノイズを伴う反復標本化へ接続する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    密度の値そのものを求めずに分布から標本を生成する。
+  principle: |-
+    対数密度の入力勾配であるscoreを学習し、ノイズを含む反復標本化に利用する。
+  applicability: |-
+    連続密度、ノイズ尺度、score推定・サンプリング条件。
+  limitations: |-
+    低次元多様体、推定誤差、離散化、混合に依存し、有限反復での正確さは保証されない。
 provenance:
   initial_creation: ai
   human_contribution: false

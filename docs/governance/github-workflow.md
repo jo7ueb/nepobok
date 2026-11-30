@@ -38,13 +38,35 @@
 
 1. 既定ブランチの最新状態と競合する作業がないか確認し、対象Issue用の作業ブランチを作る。既定ブランチに直接変更を加えない。
 2. 論理的に区切りのよい小さな変更をコミットする。無関係な変更を混ぜず、コミットメッセージには変更の意図を記す。
-3. 最初の変更をコミットした時点で速やかにpushし、Draft PRを作成する。対象Issueをリンクし、目的、現状、残作業を記載する。
-4. 以降は作業が進むたびにコミット・pushし、途中経過、検証結果、未確認事項、依頼にない設計判断を新規PRコメントに記録する。PR本文は作業終了時に成果・結果・残課題を要約する。
-5. 完了条件に対応し、人間がレビューできる成果に達したらReady for reviewに変更し、`jo7ueb`をレビュアーに指定する。CIが未完了でもレビュー可能ならDraftのままにしない。CIの状態は別途報告する。
-6. レビュー指摘と対応をPRコメントに記録し、必要に応じて再レビューを依頼する。
-7. 人間による明示的な承認を得た後に限りマージする。ブランチ保護や必須チェックを迂回しない。承認の対象から実質的な変更があれば再承認を得る。
+3. PRには対象Issueをリンクし、目的、現状、残作業を記載する。
+4. 作業が進むたびにコミット・pushし、途中経過、検証結果、未確認事項、依頼にない設計判断を新規PRコメントに記録する。PR本文は作業終了時に成果・結果・残課題を要約する。
 
-PRの作成者とレビュアーが同一である等の理由でGitHub上のレビュー依頼が拒否された場合は、理由をPRコメントに記録し、`@jo7ueb` にメンションする。人間にPRのURLを提示する。自己承認やAIの判断で代替しない。
+### PR state machine
+
+| State | GitHub representation | Next actor |
+| --- | --- | --- |
+| `NO_PR` | PR not created | agent |
+| `DRAFT` | open, draft=true | agent |
+| `READY` | open, draft=false, no current human approval | human |
+| `APPROVED` | open, draft=false, explicit human approval for current changes | agent |
+| `MERGED` | merged=true | none |
+
+| From | Event | Guard | Actions (ordered) | To |
+| --- | --- | --- | --- | --- |
+| `NO_PR` | `first_meaningful_commit` | authorized task | push; create draft PR | `DRAFT` |
+| `DRAFT` | `work_progress` | not reviewable | commit; push; record progress as applicable | `DRAFT` |
+| `DRAFT` | `reviewable` | substantive deliverable ready; CI status irrelevant | record changes and verification status; mark ready; request review from `jo7ueb` | `READY` |
+| `READY`, `APPROVED` | `revision_start` | changes required by review or instruction | convert to draft; verify draft=true; invalidate previous approval; then start changes | `DRAFT` |
+| `READY`, `APPROVED` | `question_only` | no deliverable changes | answer; record relevant discussion | unchanged |
+| `READY` | `human_approval` | explicit approval of current changes by `jo7ueb` | record approval | `APPROVED` |
+| `DRAFT`, `READY`, `APPROVED` | `ci_status_changed` | no independent state-transition event | report CI status as applicable | unchanged |
+| `APPROVED` | `merge` | approval current; merge authorized; GitHub required checks and protections satisfied | merge; verify merged=true | `MERGED` |
+
+- `revision_start`: formal review, PR comment or chat instruction requiring changes. If draft conversion fails, do not start editing.
+- `reviewable`: no substantive incompleteness preventing human review; disclose known defects and unverified items.
+- `APPROVED`: logical state derived from explicit human approval, not an additional GitHub PR status or label. Substantive changes require renewed approval.
+- Review request failure: record the reason in a PR comment, mention `@jo7ueb`, and provide the PR URL.
+- No duplicate state labels; no self-approval or bypass of branch protection. CI success is not human approval.
 
 ## レビューと完了
 

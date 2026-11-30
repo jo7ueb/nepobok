@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: out-of-distribution-detection
 title: "Out-of-Distribution（OOD）検出"
 summary: "未知の入力を保留する問題と分類信頼度の限界を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    既知分布に属さない入力を検出して予測を保留する。
+  principle: |-
+    分類器の信頼度等のスコアを閾値で判定する。
+  applicability: |-
+    既知・未知分布を定義し、閾値選択と独立テストを分ける。
+  limitations: |-
+    softmax値は分布所属確率ではなく、未知分布は多様であり敵対的頑健性とも別である。
 provenance:
   initial_creation: ai
   human_contribution: false

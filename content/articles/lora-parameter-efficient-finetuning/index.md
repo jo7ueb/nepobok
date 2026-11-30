@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: lora-parameter-efficient-finetuning
 title: "LoRAとパラメータ効率の高いfine-tuning"
 summary: "低ランク更新による学習可能パラメータ数の削減と制約を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    事前学習モデルの更新に必要な学習可能パラメータを減らす。
+  principle: |-
+    元の重みを固定し、低ランク行列の積で更新を表す。
+  applicability: |-
+    ランク・適用層・下流タスクを選択する追加学習。
+  limitations: |-
+    更新空間が制約され、総学習費用はパラメータ比に比例して減るとは限らない。
 provenance:
   initial_creation: ai
   human_contribution: false

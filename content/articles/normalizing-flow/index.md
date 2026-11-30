@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: normalizing-flow
 title: "Normalizing Flowと可逆変換"
 summary: "変数変換公式、affine coupling、厳密な密度評価の条件を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    標本生成と密度評価を同じモデルで扱う。
+  principle: |-
+    可逆写像とJacobianの行列式を用いて基底密度を変数変換する。
+  applicability: |-
+    可逆性と行列式計算を満たす構造（affine coupling等）。
+  limitations: |-
+    次元・構造の制約、離散データへの仮定、密度評価と標本化の費用差。
 provenance:
   initial_creation: ai
   human_contribution: false

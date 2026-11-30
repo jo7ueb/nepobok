@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: lstm-recurrent-networks
 title: "RNN・LSTMと時間方向の信用割当"
 summary: "再帰構造の勾配消失とゲートによる記憶状態の制御を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    系列の長期依存を学ぶ際の勾配消失・増大を抑える。
+  principle: |-
+    ゲートで記憶状態の更新・保持・出力を制御し、BPTTで学習する。
+  applicability: |-
+    時間順序を持つ観測、有限状態、ゲートの設計。
+  limitations: |-
+    逐次依存、有限容量、長さ外挿、ゲート飽和が制約になる。
 provenance:
   initial_creation: ai
   human_contribution: false

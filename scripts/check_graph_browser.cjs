@@ -100,7 +100,8 @@ async function main(){
       const main=page.locator("main.content");
       await main.waitFor();
       assert.ok(await page.locator("h1.title").isVisible());
-      assert.ok(await main.locator("table").isVisible());
+      for (const table of await main.locator("table").all()) assert.ok(await table.isVisible());
+      assert.ok(await main.locator("table").count() > 0);
       assert.ok(await main.locator(".math.display").first().isVisible());
       assert.ok(await main.locator("pre").first().isVisible());
       assert.ok(await main.locator(".nepobok-article-meta").isVisible());

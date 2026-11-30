@@ -321,6 +321,31 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
   box-shadow: 0 0 36px #a5b4fc45;
 }
 #knowledge-graph button.kg-explore:hover { background: white; color: #151d3e; }
+.nepobok-explore-actions {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem;
+  max-width: 100%;
+}
+.nepobok-explore-actions [hidden], .nepobok-random-nav[hidden] { display: none !important; }
+#knowledge-graph .nepobok-explore-actions button.kg-explore {
+  margin: .5rem 0 1.4rem;
+  min-width: 0; padding: .85rem clamp(.85rem, 4vw, 2.4rem);
+  flex: 1 1 auto; white-space: nowrap; letter-spacing: .02em;
+}
+#quarto-header .nepobok-random-nav {
+  flex: 0 0 auto; margin-inline: .35rem; padding: .3rem .65rem;
+  font-size: .8rem; white-space: nowrap; border-radius: 999px;
+  color: $nepo-link; border-color: #53627f;
+}
+#quarto-header .nepobok-random-nav:hover {
+  background: #25334d; color: white;
+}
+@media (max-width: 640px) {
+  #knowledge-graph .nepobok-explore-actions { gap: .5rem; }
+  #knowledge-graph .nepobok-explore-actions button.kg-explore {
+    font-size: .88rem; padding: .65rem .9rem;
+  }
+  #quarto-header .nepobok-random-nav { margin-inline: .15rem; padding: .25rem .4rem; font-size: .75rem; }
+}
 #knowledge-graph .kg-hud { position: absolute; inset: 72px 16px 16px; pointer-events: none; }
 #knowledge-graph .kg-top, #knowledge-graph .kg-controls, #knowledge-graph .kg-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; pointer-events: auto; width: fit-content; max-width: 100%; }
 #knowledge-graph .kg-top { margin-bottom: 10px; }

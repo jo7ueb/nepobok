@@ -443,3 +443,54 @@ body:not(.kg-immersive) .aa-Panel .search-result-text { color: $nepo-muted; }
   #knowledge-graph .kg-hero { bottom: 3.6rem; }
   #knowledge-graph .nepobok-recent-history { right: .75rem; bottom: .75rem; }
 }
+
+
+/* Reviewed paper masthead: scholarly typography, no list markers or cards. */
+body:not(.kg-immersive) main.content .nepobok-reviewed-work {
+  margin: 1.75rem 0 2.5rem;
+  padding: 1.15rem 0 1.4rem;
+  border-top: 2px solid $nepo-accent;
+  border-bottom: 1px solid $nepo-border;
+  overflow-wrap: break-word;
+}
+body:not(.kg-immersive) main.content .nepobok-reviewed-work p {
+  margin: 0 0 .65rem;
+  line-height: 1.55;
+}
+body:not(.kg-immersive) main.content .nepobok-reviewed-work p:last-child {
+  margin-bottom: 0;
+}
+.nepobok-work-label {
+  color: $nepo-muted;
+  font-size: .78rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+}
+.nepobok-work-title {
+  display: block;
+  color: #f5f3ff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+  line-height: 1.23;
+  text-wrap: pretty;
+}
+.nepobok-work-title strong { font-weight: 700; }
+.nepobok-work-authors {
+  color: $nepo-link;
+  font-size: 1rem;
+  font-weight: 550;
+}
+.nepobok-work-venue {
+  color: $nepo-muted;
+  font-size: .92rem;
+}
+.nepobok-work-link {
+  display: inline-block;
+  font-size: .9rem;
+  font-weight: 600;
+  text-underline-offset: .2em;
+}
+.nepobok-work-link:focus-visible {
+  outline: 2px solid $nepo-accent;
+  outline-offset: 3px;
+}

@@ -61,6 +61,13 @@ async function main(){
       const context=await browser.newContext({viewport,reducedMotion:"reduce"});
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(String(e)));
+      // Observe actual Canvas drawing calls, not just DOM navigation state.
+      await page.addInitScript(()=>{
+        const proto=CanvasRenderingContext2D.prototype;
+        const clear=proto.clearRect,gradient=proto.createRadialGradient;
+        proto.clearRect=function(...args){if(this.canvas.classList.contains("kg-canvas"))window.__kgFrame=[];return clear.apply(this,args);};
+        proto.createRadialGradient=function(...args){if(this.canvas.classList.contains("kg-canvas"))window.__kgFrame?.push({x:args[3],y:args[4],r:args[5]});return gradient.apply(this,args);};
+      });
       await page.goto(url+"/"+key+"/index.html",{waitUntil:"load"});
       const stage=page.locator("#knowledge-graph"),canvas=stage.locator("canvas");
       await stage.waitFor({state:"visible"});
@@ -96,6 +103,18 @@ async function main(){
       await hierarchySelect.selectOption({index:1});
       assert.ok(!(await hierarchySelect.isVisible()));
       assert.match(await hint.textContent(),/記事を選んで/);
+      async function checkArticleScene(centered=false){
+        await page.waitForFunction(()=>{
+          const count=document.querySelector(".kg-counter").textContent.match(/^(\\d+) articles/);
+          return count&&Number(count[1])>0&&window.__kgFrame?.length===Number(count[1]);
+        });
+        const frame=await page.evaluate(()=>window.__kgFrame);
+        assert.ok(frame.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.r>=5));
+        if(frame.length>1)assert.ok(frame.some(p=>Math.hypot(p.x-frame[0].x,p.y-frame[0].y)>10));
+        if(centered){const box=await canvas.boundingBox();assert.ok(frame.some(p=>Math.hypot(p.x-box.width/2,p.y-box.height/2)<1&&p.r>=16));}
+      }
+      await checkArticleScene();
+      await page.screenshot({path:"build/graph-review/"+key+"-articles.png"});
       await page.getByRole("button",{name:"← 上の階層"}).click();
       assert.ok(await hierarchySelect.isVisible());
       await page.getByRole("button",{name:"← 上の階層"}).click();
@@ -109,6 +128,7 @@ async function main(){
       await panel.waitFor({state:"visible"});
       assert.equal(await panel.locator("h2").textContent(),node.title);
       assert.match(await hint.textContent(),/関係する記事を選んで/);
+      await checkArticleScene(true);
       assert.equal(await panel.locator("a.kg-primary").getAttribute("href"),node.url);
       assert.ok(await panel.locator("li").count()>0);
       await page.screenshot({path:"build/graph-review/"+key+"-selected.png"});

@@ -68,7 +68,10 @@ if [ "$mode" != local ]; then
         exit 0
     fi
     cat "$pull_log" >&2
-    if [ "$mode" = publish ] && grep -Eiq 'manifest unknown|name unknown|manifest .* not found' "$pull_log"; then
+    if [ "$mode" = publish ] && {
+        grep -Eiq 'manifest unknown|name unknown|manifest .* not found' "$pull_log" ||
+        grep -Fq "$registry: not found" "$pull_log"
+    }; then
         publish=true
     fi
 fi

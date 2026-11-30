@@ -661,7 +661,7 @@ def stage(source, out, fixture=False, *, prepared=None):
         random_button = (
             "```{=html}\n"
             f'<button type="button" id="nepobok-random-article" class="btn btn-outline-primary" '
-            f'data-current-article="{escape(aid, quote=True)}" hidden disabled>次のおまかせ記事</button>\\n'
+            f'data-current-article="{escape(aid, quote=True)}" hidden disabled>次のおまかせ記事</button>\n'
             "<script src='../../random-article.js' defer></script>\n```")
         sections = [article_classification(meta, taxonomy), "", random_button, "", body.rstrip(), "",
                     "::: {.nepobok-article-meta}", ""]

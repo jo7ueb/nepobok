@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -108,7 +109,7 @@ def article_ast(meta, body, *, events=None, map_topics=None):
         for topic, members in map_topics:
             title = (topic.get("code", "") + " " + topic["title"]).strip()
             content.append("### " + md_text(title) + "\n\n" + md_text(topic["description"]) + "\n\n"
-                           + "\n".join("- " + link(name, f"../{aid}/{aid}.md") for aid, name in members))
+                           + "\n".join("- " + link(name, target) for aid, name, target in members))
         if content:
             map_fragment = add("\n\n".join(content))
 
@@ -142,27 +143,64 @@ def article_events(meta, path):
 
 
 def article_files(article_root):
-    """Discover canonical sources and reject legacy or ambiguous filenames."""
-    paths = []
-    for directory in sorted(article_root.iterdir()):
-        if not directory.is_dir():
-            continue
+    """Discover ID-named sources under semantic folders and validate asset bundles."""
+    paths, seen = [], set()
+
+    def add(path):
+        aid = path.stem
+        if (not ID.fullmatch(aid) or aid == "index" or aid in seen
+                or path.is_symlink() or not path.is_file()):
+            raise ValueError(f"Invalid or duplicate article source filename: {path}")
+        seen.add(aid)
+        paths.append(path)
+
+    def walk(directory):
+        entries = sorted(directory.iterdir())
+        depth = len(directory.relative_to(article_root).parts)
+        if directory != article_root and not ID.fullmatch(directory.name):
+            raise ValueError(f"Invalid article classification folder: {directory}")
+        if any(item.is_symlink() for item in entries):
+            raise ValueError(f"Unsafe article source: {directory}")
         expected = directory / f"{directory.name}.md"
-        markdown = set(directory.glob("*.md"))
-        if (not ID.fullmatch(directory.name) or directory.is_symlink()
-                or markdown != {expected} or not expected.is_file() or expected.is_symlink()):
-            raise ValueError(f"Invalid article source filename: {directory}; expected only {expected.name}")
-        paths.append(expected)
-    return paths
+        assets = {item.name for item in entries if item.name in ("figures", "events.yml")}
+        if assets:
+            if (depth < 2 or expected not in entries
+                    or any(item.name not in {expected.name, "figures", "events.yml"} for item in entries)):
+                raise ValueError(f"Invalid article asset bundle: {directory}")
+            figures = directory / "figures"
+            events = directory / "events.yml"
+            if ("figures" in assets and (not figures.is_dir()
+                    or not any(p.is_file() for p in figures.rglob("*"))
+                    or any(p.is_symlink() for p in figures.rglob("*")))):
+                raise ValueError(f"Invalid article figures: {directory}")
+            if "events.yml" in assets and not events.is_file():
+                raise ValueError(f"Invalid article events: {directory}")
+            add(expected)
+            return
+        if depth and entries == [expected]:
+            raise ValueError(f"Unnecessary article-only folder: {directory}")
+        for item in entries:
+            if item.is_dir():
+                walk(item)
+            elif item.suffix == ".md" and depth:
+                add(item)
+            else:
+                raise ValueError(f"Unexpected article source: {item}")
+
+    if article_root.is_symlink() or not article_root.is_dir():
+        raise ValueError(f"Invalid article root: {article_root}")
+    walk(article_root)
+    return sorted(paths)
 
 
 def navigation_maps(root):
     """Use navigation membership as the sole source of map topic lists."""
     navigation = read_yaml(root / "content/navigation.yml") or {}
-    titles, map_ids = {}, set()
+    titles, paths, map_ids = {}, {}, set()
     for path in article_files(root / "content/articles"):
         meta, _ = read_article(path)
         titles[meta["id"]] = meta["title"]
+        paths[meta["id"]] = path
         if meta["kind"] == "map":
             map_ids.add(meta["id"])
     maps = {}
@@ -187,7 +225,8 @@ def navigation_maps(root):
             include = topic.get("include_in_map", True)
             if type(include) is not bool:
                 raise ValueError("include_in_map must be boolean")
-            published = [(a, titles[a]) for a in members if a in titles]
+            published = [(a, titles[a], Path(os.path.relpath(paths[a], paths[aid].parent)).as_posix())
+                         for a in members if a in titles]
             if include and published:
                 topics.append((topic, published))
         if not topics:
@@ -373,7 +412,7 @@ def read_article(path):
         raise ValueError(f"Missing front matter: {path}")
     end = next(i for i in range(1, len(parts)) if parts[i].strip() == "---")
     meta = yaml.safe_load("".join(parts[1:end]))
-    if (meta["id"] != path.parent.name or path.stem != meta["id"]
+    if (path.stem != meta["id"] or meta["id"] == "index"
             or not ID.fullmatch(meta["id"])):
         raise ValueError(f"Invalid article ID: {path}")
     return meta, "".join(parts[end + 1:])
@@ -404,13 +443,19 @@ def resolve_link(url, article, source, repository_url, repository_branch, *, ima
     target_id = None
     if dest.is_relative_to(article_root):
         relative = dest.relative_to(article_root)
-        if len(relative.parts) == 2 and relative.name == f"{relative.parts[0]}.md":
+        if "figures" in relative.parts:
+            i = relative.parts.index("figures")
+            owner = article_root.joinpath(*relative.parts[:i])
+            if (i >= 2 and (owner / f"{owner.name}.md").is_file()
+                    and dest.is_file() and i < len(relative.parts) - 1):
+                path = "../" + quote("/".join((owner.name, *relative.parts[i:])), safe="/")
+            else:
+                path = None
+        elif dest.is_file() and dest.suffix == ".md" and ID.fullmatch(dest.stem):
             if image:
                 raise ValueError(f"Article is not an image: {article}: {url}")
-            target_id = relative.parts[0]
+            target_id = dest.stem
             path = f"../{target_id}/index.qmd"
-        elif len(relative.parts) >= 3 and relative.parts[1] == "figures" and dest.is_file():
-            path = "../" + quote(relative.as_posix(), safe="/")
         else:
             path = None
     else:

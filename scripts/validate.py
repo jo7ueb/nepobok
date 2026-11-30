@@ -144,7 +144,7 @@ def source(root):
     prepared = {}
     article_root = root / "content/articles"
     for path in article_files(article_root):
-        aid = path.parent.name
+        aid = path.stem
         m, body = metadata(path)
         check_meta(m, aid, taxonomy)
         graph[aid] = m.get("prerequisites", [])

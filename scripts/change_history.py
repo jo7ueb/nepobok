@@ -4,7 +4,7 @@ import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 
-ARTICLE = re.compile(r"content/articles/(?P<id>[a-z0-9]+(?:-[a-z0-9]+)*)/(index\.md|(?P=id)\.md|events\.yml|figures/.+)$")
+ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 JST = timezone(timedelta(hours=9))
 
 
@@ -27,8 +27,25 @@ def approved_ref(root, branch):
 
 
 def article_path(path):
-    match = ARTICLE.fullmatch(path)
-    return match.groups() if match else (None, None)
+    prefix = "content/articles/"
+    if not path.startswith(prefix):
+        return None, None
+    parts = path[len(prefix):].split("/")
+    if len(parts) < 2:
+        return None, None
+    if "figures" in parts:
+        i = parts.index("figures")
+        if i < 1 or i == len(parts) - 1:
+            return None, None
+        aid, relative = parts[i - 1], "/".join(parts[i:])
+    elif parts[-1] == "events.yml":
+        aid, relative = parts[-2], parts[-1]
+    elif parts[-1].endswith(".md"):
+        relative = parts[-1]
+        aid = parts[-2] if relative == "index.md" else relative[:-3]
+    else:
+        return None, None
+    return (aid, relative) if ID.fullmatch(aid) else (None, None)
 
 
 def is_article_document(aid, relative):
@@ -51,9 +68,9 @@ def changes(root, sha, parent):
         aid, relative = article_path(new)
         if is_article_document(aid, relative):
             if status == "A":
-                added[aid] = relative
+                added[aid] = new
             elif status == "D":
-                deleted[aid] = relative
+                deleted[aid] = old
     migrated = {aid for aid in added.keys() & deleted.keys() if added[aid] != deleted[aid]}
     result = {aid: ("modify", None) for aid in migrated}
     for status, old, new in records:

@@ -58,6 +58,25 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual([r["sha"] for r in active["example"]], [revised, migrated, initial])
         self.assertEqual([r["action"] for r in active["example"]], ["modify", "modify", "add"])
 
+    def test_reclassification_preserves_same_id_history(self):
+        old = "content/articles/example/example.md"
+        new = "content/articles/mathematics/optimization/example.md"
+        self.write(old, "original article\n" * 30)
+        initial = self.commit("Initial article")
+        (self.root / new).parent.mkdir(parents=True)
+        self.git("mv", old, new)
+        moved = self.commit("Move article")
+        events, active = collect(self.root, "trunk")
+        self.assertEqual([r["sha"] for r in active["example"]], [moved, initial])
+        self.assertEqual([r["action"] for r in active["example"]], ["modify", "add"])
+        another = "content/articles/computer-science/algorithms/example.md"
+        self.git("rm", new)
+        self.write(another, "completely different text\n" * 30)
+        rewritten = self.commit("Move and rewrite article")
+        events, active = collect(self.root, "trunk")
+        self.assertEqual([r["sha"] for r in active["example"]], [rewritten, moved, initial])
+        self.assertEqual([r["action"] for r in active["example"]], ["modify", "modify", "add"])
+
     def test_mainline_rename_delete_and_unapproved_changes(self):
         old = "content/articles/old/index.md"
         new = "content/articles/new/new.md"

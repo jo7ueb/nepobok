@@ -14,7 +14,7 @@
 
 階層は入口であり、知識の依存関係を表すものではない。前提知識、関連概念、発展先は記事IDを用いたリンクで表現する。前提関係は循環させない。領域マップは map として著者が構成し、分類一覧の自動生成とは区別する。
 
-## 保存構造の改訂方針（#98 / PR #145）
+## 保存構造の原則
 
 ファイル名の識別性と階層の拡張性は独立した設計要件とする。全記事を一つのディレクトリに置く構成と、各記事に機械的に専用ディレクトリを作る構成の双方を避ける。
 
@@ -25,28 +25,34 @@
 - 記事探索・ID一意性・相対リンク解決は任意の分類深度に対応する。Git履歴は旧保存形式と分類変更を同一IDの履歴として扱う。移行後の検査は旧形式・重複・無意味な個別ディレクトリの再発を拒否する。
 - 初期の保存分類は既存の知識マップの意味的まとまりを活用し、敵対的堅牢性など記事が集中する領域は必要に応じ下位分類へ分ける。閲覧用のナビゲーションと保存パスを機械的に同期させない。
 
-この節は現行実装からの移行方針である。以下の保存構造・規約は実装・移行・検証と一体で更新する。公開URL、記事の内容、書誌・添付資産、既存の複数分野分類を維持する。
+公開URL、記事の内容、書誌・添付資産、既存の複数分野分類は配置の変更から独立させる。初期の配置例は実際の `content/articles/` を参照する。
 
 ## 保存構造と識別
 
 ```text
 content/
   articles/
-    <id>/
-      <id>.md
-      figures/...
+    <domain>/
+      <topic>/...
+        <id>.md
+        <asset-bearing-id>/
+          <asset-bearing-id>.md
+          figures/...
+          events.yml（必要な場合）
   taxonomy.yml
   redirects.yml
 references/
   <citekey>.bib
 templates/
-  articles/<kind>/<kind>.md
+  articles/<kind>.md
+  articles/timeline/timeline.md
+  articles/timeline/events.yml
 docs/
   governance/
   examples/
 ```
 
-記事IDは小文字ASCIIの英数字とハイフンのみからなる全体で一意な意味的識別子（正規表現 ^[a-z0-9]+(-[a-z0-9]+)*$）。例: gradient-descent。初回付与後は不変とし、見出し・分野・表示名の変更と独立させる。フォルダ名およびMarkdownファイル名（拡張子を除く）はIDと一致させる。テンプレートは種別名とファイル名を一致させる。ソースファイル名と公開URL・生成ファイル名は独立させる。正規URLは /knowledge/<id>/ とし、ドメイン・SSG・分類をIDに埋め込まない。公開先のベースパスは実装で解決する。
+記事IDは小文字ASCIIの英数字とハイフンのみからなる全体で一意な意味的識別子（正規表現 ^[a-z0-9]+(-[a-z0-9]+)*$）。例: gradient-descent。初回付与後は不変とし、見出し・分野・表示名の変更と独立させる。Markdownファイル名（拡張子を除く）はIDと一致させ、全階層で一意とする。資産を持つ記事の専用フォルダ名もIDと一致させる。分類フォルダは小文字ASCIIの英数字とハイフンで表現し、記事IDとは独立させる。テンプレートは種別名とファイル名を一致させる。ソースファイル名と公開URL・生成ファイル名は独立させる。正規URLは /knowledge/<id>/ とし、ドメイン・SSG・分類をIDに埋め込まない。公開先のベースパスは実装で解決する。
 
 taxonomy.yml は分類キーから title（空でない表示名）へのオブジェクトの写像とし、下位キーの親キーも登録する。redirects.yml は旧IDから現存する記事IDへの写像とする。文献の正本は references/ 内の個別 BibTeX ファイルとする。これらの例は [検証用fixture](../examples/architecture-fixture/README.md) に置く。
 
@@ -56,7 +62,7 @@ taxonomy.yml は分類キーから title（空でない表示名）へのオブ�
 
 UTF-8のMarkdown、YAML Front Matter、LaTeX数式（インライン $...$、独立式 $$...$$）、標準的なMarkdown表・画像を採用する。SSG固有のショートコードを正本に入れない。図は記事内の figures/ にSVG/PNG等の可搬形式と必要に応じ生成元を置き、相対パス・代替テキスト・説明・出典を付ける。動的図は静的代替も用意する。
 
-記事間リンクは通常のMarkdown相対リンク [説明](../gradient-descent/gradient-descent.md#definition) を用いる。Git上でも辿れ、SSGは正規URLへ解決する。メタデータの prerequisites は記事ID、aliases は検索対象となる別名であり、URLの別名ではない。関連リンクは本文の必要箇所に置き、別メタデータに二重管理しない。逆リンクは生成時に導出する。
+記事間リンクは通常のMarkdown相対リンク [説明](../optimization/gradient-descent/gradient-descent.md#definition) を用いる。Git上でも辿れ、SSGは正規URLへ解決する。メタデータの prerequisites は記事ID、aliases は検索対象となる別名であり、URLの別名ではない。関連リンクは本文の必要箇所に置き、別メタデータに二重管理しない。逆リンクは生成時に導出する。
 
 ### 文献管理
 
@@ -75,7 +81,7 @@ Front Matter は次の必須フィールドを持つ。YAMLの日時暗黙型変
 | フィールド | 型・制約 |
 | --- | --- |
 | schema_version | 整数、現行契約は 2（旧版不可） |
-| id | 不変の一意ID、ディレクトリ名と一致 |
+| id | 不変の一意ID、Markdownファイル名と一致 |
 | title | 空でない表示名 |
 | summary | 空でない記事の要約 |
 | kind | 上記の種別の一つ |
@@ -102,7 +108,7 @@ timeline は events（配列）または events_file: events.yml のいずれか
 
 `kind: work` では `review` オブジェクトを必須とする。他種別でも文献レビューを目的とする場合は利用できる。値はすべて非空のMarkdown文字列（YAMLの `|-` 等で複数行も記述可）とし、テンプレートに示す6キーを過不足なく持つ。該当しない事項は理由を明記する。通常の `summary` は一覧・検索用の短い概要として別の責務を持つ。
 
-具体的な記述形式は [文献解説テンプレート](../../templates/articles/work/work.md) を参照する。
+具体的な記述形式は [文献解説テンプレート](../../templates/articles/work.md) を参照する。
 
 閲覧側はモチベーション→着想→提案手法→実証→発見→限界の順に冒頭の表を生成する。本文で同じ表や「サマリー」見出しを手書きしない。Markdownの引用、数式、相対リンクは本文と同じ解決・検査を通す。詳細な根拠・説明は本文で扱う。執筆品質は [執筆規約](../governance/writing-standards.md) を正本とする。
 

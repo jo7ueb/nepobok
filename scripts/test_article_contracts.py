@@ -24,8 +24,8 @@ class ContractTest(unittest.TestCase):
     def test_article_source_filename(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            folder = root / "example"
-            folder.mkdir()
+            folder = root / "mathematics" / "optimization"
+            folder.mkdir(parents=True)
             named = folder / "example.md"
             legacy = folder / "index.md"
             legacy.touch()
@@ -33,21 +33,36 @@ class ContractTest(unittest.TestCase):
                 article_files(root)
             legacy.rename(named)
             self.assertEqual(article_files(root), [named])
-            legacy.touch()
-            with self.assertRaises(ValueError):
+            other = root / "computer-science"
+            other.mkdir()
+            duplicate = other / named.name
+            duplicate.touch()
+            with self.assertRaisesRegex(ValueError, "duplicate"):
                 article_files(root)
-            legacy.unlink()
-            named.rename(folder / "wrong.md")
+            duplicate.unlink()
+            bundle = folder / "illustrated"
+            bundle.mkdir()
+            article = bundle / "illustrated.md"
+            article.touch()
+            with self.assertRaisesRegex(ValueError, "Unnecessary"):
+                article_files(root)
+            figures = bundle / "figures"
+            figures.mkdir()
+            (figures / "diagram.svg").touch()
+            self.assertEqual(article_files(root), sorted([named, article]))
+            (root / "stray.md").touch()
             with self.assertRaises(ValueError):
                 article_files(root)
 
     def test_templates_match_contract(self):
         root = ROOT / "templates/articles"
-        self.assertEqual({p.parent.name for p in article_files(root)}, set(CONTRACTS))
+        paths = {kind: root / ("timeline/timeline.md" if kind == "timeline" else f"{kind}.md")
+                 for kind in CONTRACTS}
+        self.assertEqual(set(root.rglob("*.md")) - {root / "README.md"}, set(paths.values()))
         common = {"schema_version", "id", "title", "summary", "kind", "domains", "provenance"}
         for kind, (_, section, fields) in CONTRACTS.items():
             with self.subTest(kind=kind):
-                meta, body = metadata(root / kind / f"{kind}.md")
+                meta, body = metadata(paths[kind])
                 extra = {"reviewed_works"} if kind == "work" else {"events_file"} if kind == "timeline" else set()
                 self.assertEqual(set(meta), common | {section} | extra)
                 self.assertEqual(meta["schema_version"], 2)
@@ -110,10 +125,10 @@ class ContractTest(unittest.TestCase):
     def test_map_generated_topics(self):
         meta = sample("map")
         topics = [({"code": "A1", "title": "最適化", "description": "説明"},
-                   [("gradient-descent", "勾配降下法")])]
+                   [("gradient-descent", "勾配降下法", "../../mathematics/optimization/gradient-descent/gradient-descent.md")])]
         ast = article_ast(meta, "## 領域別の知識体系\n\n概要\n\n## 読み進め方\n\n説明",
                           map_topics=topics)
-        self.assertTrue(any(n.get("t") == "Link" and n["c"][2][0] == "../gradient-descent/gradient-descent.md"
+        self.assertTrue(any(n.get("t") == "Link" and n["c"][2][0] == "../../mathematics/optimization/gradient-descent/gradient-descent.md"
                             for n in nodes(ast)))
         with self.assertRaisesRegex(ValueError, "generated"):
             article_ast(meta, "## 領域別の知識体系\n\n### A1 最適化", map_topics=topics)

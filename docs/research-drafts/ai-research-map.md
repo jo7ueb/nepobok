@@ -11,7 +11,7 @@ provenance:
 
 # 第三次AIブーム以降のAI研究の全体マップ
 
-> この文書は初期の設計草稿である。継続更新する正式な知識記事は [こちら](../../content/articles/ai-research-map/ai-research-map.md) を参照する。
+> この文書は初期の設計草稿である。継続更新する正式な知識記事は [こちら](../../content/articles/artificial-intelligence/overview/ai-research-map.md) を参照する。
 
 ## サマリー
 

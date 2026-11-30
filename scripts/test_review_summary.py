@@ -2,7 +2,7 @@
 """Validate the structured review contract and shared Markdown AST."""
 import unittest
 
-from prepare_site import REVIEW_FIELDS, article_ast, check_review, nodes
+from prepare_site import REVIEW_FIELDS, article_ast, check_review, nodes, reviewed_work_markdown
 
 
 class ReviewTest(unittest.TestCase):
@@ -42,3 +42,22 @@ class ReviewTest(unittest.TestCase):
     def test_duplicate_heading(self):
         with self.assertRaisesRegex(ValueError, "generated"):
             article_ast(self.meta, "## サマリー\n\n重複")
+
+    def test_full_reviewed_work(self):
+        record = {"id": "example", "author": [{"given": "Binghui", "family": "Li"},
+                  {"given": "Yuanzhi", "family": "Li"}],
+                  "issued": {"date-parts": [[2025]]}, "title": "Feature Learning",
+                  "container-title": "ICLR", "URL": "https://example.org/paper"}
+        display = reviewed_work_markdown(record)
+        for expected in ("Binghui Li, Yuanzhi Li", "(2025)", "**Feature Learning**",
+                         "ICLR", "[原著](<https://example.org/paper>)"):
+            self.assertIn(expected, display)
+        self.assertNotIn("[@example]", display)
+
+    def test_reviewed_work_missing_optional_fields(self):
+        self.assertEqual(reviewed_work_markdown({"title": "A Book", "publisher": "Press"}),
+                         "**A Book** Press")
+        self.assertNotIn("原著", reviewed_work_markdown({"title": "Unsafe",
+                         "URL": "javascript:alert(1)"}))
+        self.assertIn("https://doi.org/10.1234/example",
+                      reviewed_work_markdown({"title": "Article", "DOI": "10.1234/example"}))

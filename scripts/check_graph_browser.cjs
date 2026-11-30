@@ -18,6 +18,24 @@ const q=KG3D.project([100,30,120],{...camera,yaw:1.1,pitch:.4},1200,800);
 assert.notEqual(p.depth,q.depth);
 assert.notEqual(p.x,q.x);
 assert.ok(KG3D.project([100,30,120],{...camera,zoom:2},1200,800).scale>p.scale);
+// Overlapping domains and curated themes are not a partition.
+const overlap={nodes:[
+  {id:"a",domains:["x","y"]},{id:"b",domains:["x"]},{id:"c",domains:["y"]},{id:"d",domains:["x"]}
+],domains:{x:"X",y:"Y"},groups:[{title:"T1",members:["a","b"]},{title:"T2",members:["a","c"]}],
+edges:[{source:"b",target:"a",type:"reference"},{source:"a",target:"c",type:"prerequisite"}]};
+const h=KG3D.hierarchy(overlap),domains=h.clusters("domain");
+assert.deepEqual(domains.map(c=>c.count),[3,2]);
+assert.equal(h.clusters("theme","x").length,3);
+assert.deepEqual(h.articleIds("x","other"),["d"]);
+assert.ok(h.articleIds("x","0").includes("a")&&h.articleIds("x","1").includes("a"));
+assert.deepEqual(h.neighborhood("a"),["a","b","c"]);
+const links=h.aggregate(domains);
+assert.ok(links.every(l=>l.relations.every(e=>overlap.edges.includes(e))));
+assert.equal(links.find(l=>l.type==="reference"&&l.source==="x"&&l.target==="y").count,1);
+function synthetic(n){
+  const domains={x:"X",y:"Y"},nodes=Array.from({length:n},(_,i)=>({id:"n"+i,title:"Article "+i,summary:"Synthetic",kind:"concept",domains:i%3===0?["x","y"]:["x"],url:"knowledge/n"+i+"/index.html"}));
+  return {nodes,domains,groups:[{title:"Even",members:nodes.filter((_,i)=>i%2===0).map(n=>n.id)},{title:"Fifths",members:nodes.filter((_,i)=>i%5===0).map(n=>n.id)}],overviews:[],edges:nodes.slice(1).map((n,i)=>({source:nodes[i].id,target:n.id,type:"reference"}))};
+}
 const roots={fixture:path.resolve("build/fixture/_site"),site:path.resolve("build/site/_site")};
 const mimes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".svg":"image/svg+xml",".woff2":"font/woff2",".png":"image/png"};
 const server=http.createServer((req,res)=>{
@@ -65,9 +83,19 @@ async function main(){
       await page.getByRole("button",{name:"→方向へ回転"}).click();
       await page.waitForFunction(before=>document.querySelector("#knowledge-graph canvas").toDataURL()!==before,screenshotBefore);
       await page.screenshot({path:"build/graph-review/"+key+"-explore.png"});
+      const hierarchySelect=page.getByRole("combobox",{name:"階層を選択"});
+      await hierarchySelect.selectOption({index:1});
+      assert.ok(await page.getByRole("button",{name:"← 上の階層"}).isEnabled());
+      await hierarchySelect.selectOption({index:1});
+      assert.ok(!(await hierarchySelect.isVisible()));
+      await page.getByRole("button",{name:"← 上の階層"}).click();
+      assert.ok(await hierarchySelect.isVisible());
+      await page.getByRole("button",{name:"← 上の階層"}).click();
+      assert.ok(await page.getByRole("button",{name:"← 上の階層"}).isDisabled());
       const data=await stage.evaluate(e=>JSON.parse(e.dataset.graph));
       assert.ok(data.nodes.length>=2);
       const node=data.nodes.find(n=>data.edges.some(e=>e.source===n.id||e.target===n.id));
+      await page.getByRole("searchbox",{name:"記事名を探す"}).fill(node.title);
       await page.getByRole("combobox",{name:"記事を選択"}).selectOption(node.id);
       const panel=stage.locator(".kg-panel");
       await panel.waitFor({state:"visible"});
@@ -81,6 +109,41 @@ async function main(){
       await context.close();
       console.log("PASS rendered "+key+" viewport: landing, explore, 3D rotation, selection, home");
     }
+
+    // Measure the rendered Canvas with synthetic source payloads. No pass/fail
+    // latency threshold is imposed before a baseline is reviewed.
+    const measurements=[];
+    for(const n of [1000,10000]){
+      const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+      const page=await context.newPage(),errors=[];
+      page.on("pageerror",e=>errors.push(String(e)));
+      const payload=JSON.stringify(synthetic(n)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const html=fs.readFileSync(path.join(roots.site,"index.html"),"utf8").replace(/data-graph="[^"]*"/,()=> 'data-graph="'+payload+'"');
+      await page.route(url+"/site/index.html",route=>route.fulfill({contentType:"text/html",body:html}));
+      const start=performance.now();
+      await page.goto(url+"/site/index.html",{waitUntil:"load"});
+      await page.getByRole("button",{name:/Explore/}).click();
+      await page.waitForFunction(()=>document.querySelector(".kg-counter").textContent.includes("2 clusters"));
+      const initial=performance.now()-start;
+      const select=page.getByRole("combobox",{name:"階層を選択"});
+      const t=performance.now();
+      await select.selectOption("x");
+      await select.selectOption("0");
+      await page.waitForFunction(()=>document.querySelector(".kg-counter").textContent.includes("150 articles"));
+      const drill=performance.now()-t;
+      const search=page.getByRole("searchbox",{name:"記事名を探す"});
+      const ts=performance.now();
+      await search.fill("Article "+(n-1));
+      await page.getByRole("combobox",{name:"記事を選択"}).selectOption("n"+(n-1));
+      await page.locator(".kg-panel h2").first().waitFor({state:"visible"});
+      const lookup=performance.now()-ts;
+      assert.deepEqual(errors,[]);
+      measurements.push({nodes:n,edges:n-1,initialMs:initial,drillMs:drill,searchMs:lookup});
+      await context.close();
+    }
+    const benchmark={node:process.version,platform:process.platform,arch:process.arch,chrome:browser.version(),viewport:"1440x900",measurements};
+    fs.writeFileSync("build/graph-review/semantic-zoom-benchmark.json",JSON.stringify(benchmark,null,2));
+    console.log("Semantic zoom benchmark",benchmark);
 
     // Exercise the shared reader design on the actual rendered fixture and site.
     function luminance(rgb){

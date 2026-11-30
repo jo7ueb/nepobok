@@ -211,3 +211,4 @@ Dinhらはこの種の再スケーリング対称性を用い、1隠れ層のReL
 - [Xavier・He初期化](../weight-initialization/index.md)
 - [Neural Tangent Kernel](../neural-tangent-kernel/index.md)
 - [汎化・補間・Double Descent](../generalization-double-descent/index.md)
+- [Frei et al. (NeurIPS 2023)：ReLUネットワークの暗黙的バイアスと敵対的脆弱性](../frei-2023-implicit-bias-robustness/index.md)

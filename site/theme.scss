@@ -378,6 +378,19 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
   color: #dce3ff; font-weight: 650; padding: .22rem .55rem;
   border-left: 2px solid #a5b4fc; background: #111b31e8;
 }
+#knowledge-graph .kg-path { overflow-x: auto; scrollbar-width: thin; }
+#knowledge-graph button.kg-crumb {
+  background: none; border: none; border-radius: 3px; padding: .12rem .2rem;
+  color: #a5b4fc; font-weight: 550; font-size: inherit;
+}
+#knowledge-graph button.kg-crumb:hover { color: #fff; text-decoration: underline; }
+#knowledge-graph .kg-path [aria-current] { color: #f5f3ff; }
+#knowledge-graph .kg-relation-total { color: #c4b5fd; font-weight: 650; }
+#knowledge-graph .kg-panel button { max-width: 100%; overflow-wrap: anywhere; }
+#knowledge-graph .kg-panel { overscroll-behavior: contain; }
+#knowledge-graph .kg-controls select[aria-label="表示中の記事から探索"] {
+  border-color: #a5b4fc; background: #252d50;
+}
 #knowledge-graph .kg-controls button:disabled { opacity: .5; cursor: default; }
 #knowledge-graph .kg-controls select[aria-label="階層を選択"] {
   border-color: #a5b4fc; background: #252d50;

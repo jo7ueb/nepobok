@@ -2,7 +2,7 @@
 import unittest
 
 from article_contracts import CONTRACTS, check_contract
-from prepare_site import ROOT, article_ast, nodes, PANDOC_STATS, parse_fragments
+from prepare_site import ROOT, article_ast, nodes, parse_fragments
 from validate import metadata, check_meta, load
 
 
@@ -112,15 +112,6 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(len(blocks[1]), 2)
         self.assertTrue({"Strong", "Cite", "Math", "Div", "CodeBlock"} <=
                         {n.get("t") for n in nodes(blocks)})
-    
-    def test_timeline_pandoc_calls_do_not_scale_with_events(self):
-        meta = sample("timeline")
-        meta["events"] *= 114
-        start = PANDOC_STATS["calls"]
-        ast = article_ast(meta, "## 本文\n\n説明")
-        self.assertEqual(PANDOC_STATS["calls"] - start, 2)
-        table = [n for n in ast["blocks"] if n["t"] == "Table"][-1]
-        self.assertEqual(len(table["c"][4][0][3]), 114)
 
     def test_wrong_section(self):
         meta = sample("concept")

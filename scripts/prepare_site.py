@@ -6,7 +6,7 @@ import json
 import re
 import shutil
 import subprocess
-from time import perf_counter
+from pandoc_session import pandoc, PANDOC_STATS
 from collections import defaultdict
 from html import escape
 from pathlib import Path
@@ -267,19 +267,6 @@ def stage_credits(out, website, credits):
     ]
     write_page(out / "about/index.qmd", {"title": "NEPOBOKについて", "toc": False},
                "\n".join(lines))
-
-
-PANDOC_STATS = {"calls": 0, "seconds": 0.0}
-
-
-def pandoc(args, value):
-    start = perf_counter()
-    PANDOC_STATS["calls"] += 1
-    try:
-        return subprocess.run(["quarto", "pandoc", *args], input=value, text=True,
-                              encoding="utf-8", capture_output=True, check=True).stdout
-    finally:
-        PANDOC_STATS["seconds"] += perf_counter() - start
 
 
 def nodes(value):

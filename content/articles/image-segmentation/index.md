@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: image-segmentation
 title: "画像セグメンテーションとU-Net"
 summary: "画素単位の予測と空間解像度の復元、Dice・IoU評価を整理する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    画像内の各画素を分類し、必要に応じ個体を区別する。
+  principle: |-
+    縮小経路で文脈を集約し、拡大経路と対応する特徴により空間解像度を復元する。
+  applicability: |-
+    画素アノテーションを利用するsemantic/instance segmentation。Dice・IoU等で評価する。
+  limitations: |-
+    境界精度、クラス不均衡、アノテーション差、分布変化。臨床安全性とは別。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -96,6 +96,7 @@ collections:
         description: BP・Hebbian・Feedback Alignment・Predictive Coding・ESの原理と比較条件。
         articles:
           - neural-learning-rules
+          - multilayer-softhebb-journe-2023
           - evolution-strategies
       - code: C1
         title: 言語と基盤モデル

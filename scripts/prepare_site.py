@@ -617,7 +617,7 @@ def stage(source, out, fixture=False, *, prepared=None):
             payload = escape(json.dumps(graph, ensure_ascii=False), quote=True)
             f.write("\n```{=html}\n" + f'<div id="knowledge-graph" data-graph="{payload}" hidden></div>' + "\n<script src='knowledge-graph-layout.js' defer></script>\n<script src='knowledge-graph.js' defer></script>\n```\n\n")
         f.write(link("NEPOBOKについて", "about/index.qmd") + "\n")
-        f.write("\\n\\n```{=html}\\n<script src='random-article.js' defer></script>\\n```\\n")
+        f.write("\n\n```{=html}\n<script src='random-article.js' defer></script>\n```\n")
     write_page(out / "articles/index.qmd", {"title": "全記事一覧", "toc": False},
                f"全 {len(articles)} 件の知識記事。検索や分類も利用できます。\n\n"
                + listing(articles, "../knowledge/")
@@ -659,10 +659,10 @@ def stage(source, out, fixture=False, *, prepared=None):
                       json.dumps(ast, ensure_ascii=False))
         # Preserve normal body semantics; Quarto handles citations, figures and math.
         random_button = (
-            "```{=html}\\n"
+            "```{=html}\n"
             f'<button type="button" id="nepobok-random-article" class="btn btn-outline-primary" '
             f'data-current-article="{escape(aid, quote=True)}" hidden disabled>次のおまかせ記事</button>\\n'
-            "<script src='../../random-article.js' defer></script>\\n```")
+            "<script src='../../random-article.js' defer></script>\n```")
         sections = [article_classification(meta, taxonomy), "", random_button, "", body.rstrip(), "",
                     "::: {.nepobok-article-meta}", ""]
         if meta.get("prerequisites"):

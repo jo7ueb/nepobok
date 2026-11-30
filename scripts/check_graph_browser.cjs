@@ -135,6 +135,23 @@ async function main(){
       assert.equal(await panel.locator("a.kg-primary").getAttribute("href"),node.url);
       assert.ok(await panel.locator("li").count()>0);
       await page.screenshot({path:"build/graph-review/"+key+"-selected.png"});
+      if(key==="site"){
+        await page.emulateMedia({reducedMotion:"no-preference"});
+        await page.getByRole("button",{name:"↺ Reset"}).click();
+        const frames=await page.evaluate(async()=>{
+          const select=document.querySelector('select[aria-label="階層を選択"]');
+          select.selectedIndex=1;select.dispatchEvent(new Event("change",{bubbles:true}));
+          const samples=new Set(),start=performance.now();
+          do{
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+            const frame=window.__kgFrame;
+            if(frame?.length)samples.add(JSON.stringify(frame));
+          }while(performance.now()-start<450);
+          return samples.size;
+        });
+        assert.ok(frames>=2,"camera motion must change Canvas geometry, not just opacity");
+        await page.emulateMedia({reducedMotion:"reduce"});
+      }
       await page.getByRole("button",{name:"← Home"}).click();
       assert.ok(await stage.locator(".kg-hero").isVisible());
       assert.deepEqual(errors,[]);

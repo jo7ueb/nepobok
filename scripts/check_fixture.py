@@ -179,7 +179,7 @@ def main():
     require(any(s.endswith("knowledge-graph.js") for s in home.scripts) and
             (SITE / "knowledge-graph.js").is_file(), "local graph script published")
     graph_nodes = {n["id"]: n for n in home.graph["nodes"]}
-    require(set(graph_nodes) == {"gradient-descent", "derivative"}, "graph uses only canonical fixture articles")
+    require(set(graph_nodes) == {"gradient-descent", "derivative", "optimization-work"}, "graph uses only canonical fixture articles")
     require(all(n["url"] == f"knowledge/{aid}/index.html" and (SITE / n["url"]).is_file()
                 for aid, n in graph_nodes.items()), "all graph node URLs exist")
     require(all(n["title"] and n["summary"] and n["kind"] for n in graph_nodes.values()),
@@ -191,6 +191,7 @@ def main():
     require({(e["source"], e["target"], e["type"]) for e in home.graph["edges"]} == {
         ("gradient-descent", "derivative", "reference"),
         ("gradient-descent", "derivative", "prerequisite"),
+        ("optimization-work", "derivative", "reference"),
     }, "graph distinguishes actual directed reference and prerequisite relationships")
     require("NEPOBOK is Evidence-based, Principle-Oriented Body of Knowledge" in home.raw,
             "formal project name retained on home")
@@ -225,7 +226,16 @@ def main():
     require(has_link("articles/index.html", "/domains/") and
             has_link("articles/index.html", "/kinds/"), "secondary browse indexes")
     require(not has_link("domains/index.html", "/domains/education/"), "empty domain omitted")
-    require(not has_link("kinds/index.html", "/kinds/work/"), "empty kind omitted")
+    require(not has_link("kinds/index.html", "/kinds/guide/"), "empty kind omitted")
+    w = "knowledge/optimization-work/index.html"
+    wp = page(w)
+    require(has_link("kinds/work/index.html", "/knowledge/optimization-work/"), "work kind index")
+    require(has_link(w, "/knowledge/derivative/#definition") and "ref-boyd2004convex" in wp.ids,
+            "review Markdown link and citation resolved")
+    labels = ("モチベーション", "着想", "提案手法", "実証", "発見", "限界")
+    positions = [wp.raw.index(label) for label in labels]
+    require(positions == sorted(positions) and "table" in wp.tags and "math" in wp.classes
+            and "複数段落も許容する" in wp.raw, "generated review table order and Markdown")
     require((SITE / "domains/education/index.html").is_file() and
             (SITE / "kinds/work/index.html").is_file(), "existing index URLs retained")
     require("nepobok-article-meta" in gp.classes, "article metadata presentation wrapper")

@@ -4,7 +4,7 @@ import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 
-ARTICLE = re.compile(r"content/articles/([a-z0-9]+(?:-[a-z0-9]+)*)/(index\.md|events\.yml|figures/.+)$")
+ARTICLE = re.compile(r"content/articles/(?P<id>[a-z0-9]+(?:-[a-z0-9]+)*)/(index\.md|(?P=id)\.md|events\.yml|figures/.+)$")
 JST = timezone(timedelta(hours=9))
 
 
@@ -31,27 +31,47 @@ def article_path(path):
     return match.groups() if match else (None, None)
 
 
+def is_article_document(aid, relative):
+    return aid is not None and relative in ("index.md", f"{aid}.md")
+
+
 def changes(root, sha, parent):
     args = ["diff-tree", "--no-commit-id", "-r", "-M", "--name-status", "-z"]
     raw = git(root, *args, *([parent, sha] if parent else ["--root", sha])).stdout
     fields = iter(raw.rstrip("\0").split("\0") if raw else [])
-    result = {}
+    records = []
     for status in fields:
         old = next(fields)
         new = next(fields) if status.startswith(("R", "C")) else old
+        records.append((status, old, new))
+    # Git may report a heavily edited same-ID filename migration as D+A.
+    # Pair only distinct document paths of the same ID, not unrelated assets.
+    added, deleted = {}, {}
+    for status, old, new in records:
+        aid, relative = article_path(new)
+        if is_article_document(aid, relative):
+            if status == "A":
+                added[aid] = relative
+            elif status == "D":
+                deleted[aid] = relative
+    migrated = {aid for aid in added.keys() & deleted.keys() if added[aid] != deleted[aid]}
+    result = {aid: ("modify", None) for aid in migrated}
+    for status, old, new in records:
         a, ap = article_path(old)
         b, bp = article_path(new)
-        if status.startswith("R") and a and b and a != b and ap == bp == "index.md":
+        if status in ("A", "D") and b in migrated and is_article_document(b, bp):
+            continue
+        if status.startswith("R") and a and b and a != b and is_article_document(a, ap) and is_article_document(b, bp):
             result[b] = ("rename", a)
             continue
         if status.startswith("R") and a != b and a:
-            result.setdefault(a, ("delete" if ap == "index.md" else "modify", None))
+            result.setdefault(a, ("delete" if is_article_document(a, ap) else "modify", None))
         if not b:
             continue
-        action = {"A": "add", "D": "delete"}.get(status[0], "modify") if bp == "index.md" else "modify"
+        action = {"A": "add", "D": "delete"}.get(status[0], "modify") if is_article_document(b, bp) else "modify"
         if b not in result or (result[b][0] == "modify" and action != "modify"):
             result[b] = (action, None)
-    # Moving the article index also moves its figures; do not emit a second
+    # Moving the article document also moves its figures; do not emit a second
     # modification for the now-absent old article.
     for action, previous in list(result.values()):
         if action == "rename" and result.get(previous) == ("modify", None):

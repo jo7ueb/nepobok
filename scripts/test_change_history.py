@@ -40,9 +40,27 @@ class HistoryTest(unittest.TestCase):
         self.assertEqual(events[0]["sha"], updated)
         self.assertEqual([r["action"] for r in active["timeline"]], ["modify", "add"])
 
+    def test_same_id_filename_migration_preserves_history(self):
+        old = "content/articles/example/index.md"
+        new = "content/articles/example/example.md"
+        self.write(old, "old article\n" * 30)
+        initial = self.commit("Initial legacy article")
+        self.git("mv", old, new)
+        migrated = self.commit("Migrate source filename")
+        events, active = collect(self.root, "trunk")
+        self.assertEqual([r["sha"] for r in active["example"]], [migrated, initial])
+        self.assertEqual([r["action"] for r in active["example"]], ["modify", "add"])
+        self.assertEqual(set(active), {"example"})
+        self.git("rm", new)
+        self.write(old, "entirely different document\n" * 30)
+        revised = self.commit("Rename and replace text (D+A)")
+        events, active = collect(self.root, "trunk")
+        self.assertEqual([r["sha"] for r in active["example"]], [revised, migrated, initial])
+        self.assertEqual([r["action"] for r in active["example"]], ["modify", "modify", "add"])
+
     def test_mainline_rename_delete_and_unapproved_changes(self):
         old = "content/articles/old/index.md"
-        new = "content/articles/new/index.md"
+        new = "content/articles/new/new.md"
         self.write(old, "article\n" * 20)
         initial = self.commit("Initial article (#12)")
         self.write("content/articles/old/figures/chart.svg", "figure")

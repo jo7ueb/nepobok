@@ -58,6 +58,7 @@ collections:
         articles:
           - self-supervised-contrastive-learning
           - autoencoder
+          - manifold-tangent-classifier
           - contrastive-learning
           - self-distillation-byol
           - masked-modeling

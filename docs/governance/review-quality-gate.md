@@ -52,3 +52,44 @@ GitHub PRのコメントを証跡の伝達経路とする案。レポートは P
 現状調査: trunkはAPI上 protected=false、Rulesets一覧は空。ブランチ保護詳細は連携権限で403。既存 Quality Check は pull_request のパスフィルターとドラフト除外を持つため、そのまま全PRの必須チェックにすると未実行・スキップ問題がある。既存ビルド・プレビューとの調整が必要。チェック名だけで必須化しても、別ワークフローによる同名チェック偽装を防げるとは限らない。信頼主体の設定と管理設定の実証なしに有効化済みとしない。
 
 障害時は未確認のままマージせず、ログ・対象SHA・原因を記録し、修正後に再実行する。無条件のバイパスは設けない。保護定義の変更は管理者の明示承認と独立レビューを要する。
+
+## 試行版の証跡契約
+
+`.github/review-gate-policy.json` に信頼するレビュー・監査担当の GitHub ログイン名を別々に設定する。初期値は空（全件拒否）。同一アカウントの代理投稿、PR作成者と同じアカウント、アプリ代理投稿は認証済み証跡として扱わない。信頼主体を登録する前に、他の執筆者・コミット担当との実際の独立性も確認する。実行IDの相違は必要条件であり、それだけでは別セッションを証明しない。
+
+PRコメントは先頭に `<!-- nepobok:review:v1 -->` または `<!-- nepobok:audit:v1 -->` を置き、続けて生のJSONを記述する。末尾署名を付す場合はJSONの直後の改行に `<!-- /nepobok -->` を置く。コメントの表示上の整形ではなく、GitHub APIのbodyを検証対象とする。信頼できる担当者の最新コメントだけを用い、古い合格へのフォールバックを禁止する。
+
+共通必須フィールド:
+
+| キー | 意味 |
+| --- | --- |
+| version | 整数1（契約版） |
+| pr | PR番号（整数） |
+| head, base | 評価したPRのhead/base SHA |
+| standard | 基準版。初期値はv1 |
+| actor, run_id | 認証されたGitHubログイン、実際の独立実行ID |
+
+reviewの追加フィールド:
+
+- writer_run_id: 執筆の実行ID（レビューとは異なる）。
+- files: 全変更ファイルについて path、checks を保持。記事ディレクトリ配下には kind、target_depth、actual_depth（1〜4）、depth_reason も必須。記事ごとに関連ファイルをまとめて実際の内容を検証し、その範囲を各ファイルの記録に明示する。
+- checks: id、location、method、evidence、result、verdict を必須とする。非該当時は reason。sources が pass の場合は primary 配列に url、version、locator、access（full_text）、comparison を保持する。work の sources と work-summary は非該当にできない。他の種別でも原典が必要な主張を非該当にしない。
+- findings: 指摘なしでも配列を必須とする。各指摘は id、path、location、description、severity、state、response。解決済みは retest と retest_head（現head SHA）も必須とする。
+
+auditの追加フィールド:
+
+- review_comment_id、review_updated_at、review_sha256（UTF-8のコメントbody全体のSHA-256、小文字16進数）、review_run_id で、監査した証跡を特定する。
+- verdict、scope_result、omissions_result、findings_result、originals_result に独立監査の結論・根拠を記録する。
+- checks: レビューの各 path/id について verdict、verification、evidence を記録する。監査は原典や該当箇所を再確認し、判定の妥当性、対象範囲、指摘の再検証を評価する。内容を確認していない場合は pass としない。
+
+具体例（模擬データであって実際の文献レビュー証跡ではない）は `scripts/test_review_gate.cjs` の正常ケースを参照する。判定器は `node scripts/test_review_gate.cjs` で検証できる。試行用Actionsはtrunkへの導入後、Review Gate Trialをtrunkから手動実行しPR番号を指定する。PRコードは取得・実行せず、GitHub APIから差分ファイル一覧とコメントを読み取る。実行失敗・ページ取得上限・対象変化は失敗扱い。認証情報は読み取り専用の実行時トークンのみを使用する。
+
+**試行版はPRのheadに必須ステータスを発行しない。** Actionsの成功は、報告の書式・認証投稿者・監査との対応を確認したという意味であり、原典を機械自身が精読したという意味ではない。原典を読んだという虚偽申告や同一人物による別アカウント操作を検出するには、信頼主体と運用監査が別途必要。アカウント所有者の共有資格情報では本人の最終承認も証明できない。
+
+## 本番化の未解決条件
+
+- #139の証跡例を反映し、実際のPRで報告サイズ・原典取得・検査粒度・レビュー時間を測定する。
+- 投稿主体の登録、資格情報の分離、編集・削除・追加コミット・基準更新時の再評価と失敗ステータスへの遷移を実装・実証する。試行の成功は再利用しない。
+- 必須ステータスの発行元を信頼できる別のGitHub Appまたは保護された必須ワークフローに限定できるかを確認する。個人リポジトリで利用できない機能を前提にしない。既存Actionsによる同名偽装、権限を持つ作成者の迂回を負例として試験する。
+- #10のチェックについて対象外PRでも必須ステータスが返る設計、未信頼forkのトークン・秘密情報隔離を確認する。
+- 管理設定変更は明示承認の後に行う。Rulesetsの実効性が確認されるまで、#140を完了扱いにしない。

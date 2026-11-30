@@ -1,4 +1,5 @@
 'use strict';
+const { createHash } = require('node:crypto');
 const { validate } = require('./review_gate.cjs');
 const policy = require('../.github/review-gate-policy.json');
 const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token, PR_NUMBER: num } = process.env;
@@ -23,7 +24,7 @@ async function main() {
   const pr=await get('/pulls/'+num);
   const files=await all('/pulls/'+num+'/files');
   const comments=await all('/issues/'+num+'/comments');
-  const result=validate({pr,files,comments,policy});
+  const result=validate({pr,files,comments:comments.map(c=>({...c,body_sha256:createHash('sha256').update(c.body||'', 'utf8').digest('hex')})),policy});
   const latest=await get('/pulls/'+num);
   const latestComments=await all('/issues/'+num+'/comments');
   const snapshot=list=>JSON.stringify(list.map(c=>[c.id,c.updated_at,c.body,c.user?.login,c.performed_via_github_app?.id]));

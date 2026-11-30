@@ -64,7 +64,7 @@ function validate({pr,files,comments,policy}) {
  if(!aud)return {evidence,audit};
  const a=aud.data;
  if(aud.c.user.login===rev.c.user.login||a.run_id===d.run_id||a.run_id===d.writer_run_id)fail(audit,"Auditor not independent");
- if(a.review_comment_id!==rev.c.id||a.review_updated_at!==rev.c.updated_at||a.review_run_id!==d.run_id||aud.c.id<=rev.c.id)fail(audit,"Audit not bound to current report");
+ if(a.review_comment_id!==rev.c.id||a.review_updated_at!==rev.c.updated_at||!(/^[a-f0-9]{64}$/.test(rev.c.body_sha256||""))||a.review_sha256!==rev.c.body_sha256||a.review_run_id!==d.run_id||aud.c.id<=rev.c.id)fail(audit,"Audit not bound to current report");
  if(a.verdict!=="pass"||!str(a.scope_result)||!str(a.omissions_result)||!str(a.findings_result)||!str(a.originals_result))fail(audit,"Audit missing substantive conclusions");
  const covered=new Set();
  for(const c of arr(a.checks)){

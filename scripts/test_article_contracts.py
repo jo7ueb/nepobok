@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import unittest
 
-from article_contracts import CONTRACTS, check_contract, check_events
+from article_contracts import CONTRACTS, check_contract
 from prepare_site import article_ast, nodes
 
 

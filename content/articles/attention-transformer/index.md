@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: attention-transformer
 title: AttentionとTransformerの原理・反復計算
 summary: 系列内の情報交換と深さ方向の反復を区別し、Attentionの数式、計算量、Universal Transformerの意義と限界を整理する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [Attention, Transformer, Universal Transformer]
 tags: [系列モデル, 反復計算]
+survey:
+  question: |-
+    Attentionによる位置間の情報交換と深さ方向の反復計算をどのように区別できるか。
+  scope: |-
+    Transformer・Universal Transformerの原理解説と、2026-11-28時点の代表的な関連研究の公開書誌・抄録に基づく追加整理。
+  organizing_principle: |-
+    位置間の情報交換、自己回帰生成、重み共有による反復、計算資源を区別する。
+  synthesis: |-
+    同じ変換を反復すればパラメータ数を増やさず実効計算深度を増やせるが、演算量や推論能力は別の問題である。
+  limitations: |-
+    密な自己Attentionの計算量は系列長の二乗に増え、長い反復や長文脈での性能改善は保証されない。新規文献の定量結果・定理の精査と独立再現は未実施。
+  open_questions: |-
+    同一計算予算での独立層と重み共有の比較、反復回数の外挿、停止条件の信頼性、長文脈の効率。現代手法の定量結果の確認不足と研究上の未解決課題は区別する。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,8 +27,6 @@ provenance:
     - tool: ChatGPT
       model: GPT-6.2
 ---
-
-## サマリー
 
 Transformerは系列の各位置が他の位置から必要な情報を集めるAttentionと、位置ごとの非線形変換を組み合わせるネットワーク構造である。標準Transformerの層を順に適用すること、次トークンを逐次生成すること、同一の変換を深さ方向に反復することは別の計算である。Universal Transformer（UT）は最後の考え方を明示的に取り入れる。長い系列を扱えることや反復を増やせること自体は、任意の推論能力を保証しない。
 

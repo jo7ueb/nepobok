@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: optimization-work
 title: 最適化文献解説の検証用サンプル
 summary: 構造化レビューの検証用記事。
@@ -20,6 +20,7 @@ review:
     参考文献 [@boyd2004convex] を確認する。
 
     複数段落も許容する。
+reviewed_works: [boyd2004convex]
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -37,7 +37,7 @@ class ReviewTest(unittest.TestCase):
         rows = table["c"][4][0][3]
         self.assertEqual([row[1][0][4][0]["c"][0]["c"] for row in rows],
                          [label for _, label in REVIEW_FIELDS])
-        self.assertEqual(len(rows[1][1][4]), 2)
+        self.assertEqual(len(rows[1][1][1][4]), 2)
 
     def test_duplicate_heading(self):
         with self.assertRaisesRegex(ValueError, "generated"):

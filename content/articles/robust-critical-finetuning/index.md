@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: robust-critical-finetuning
 title: "RiFT：敵対的頑健性を維持する部分追加学習とMRC"
 summary: "重みの最悪方向への摂動に対する頑健損失の感度を定義し、追加学習と重みの補間による精度改善の意味と限界を検討する。"
@@ -20,6 +20,7 @@ review:
     層によって感度が大きく異なる。低感度層の選択と補間によって頑健精度をほぼ維持したまま通常精度・分布外精度を改善できる場合がある
   limitations: |-
     近似MRCは理論的保証ではない。低感度層の複数同時更新で頑健性が保たれるとは限らず、喪失の機構は未解明
+reviewed_works: [zhu2023rift]
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: autoencoder
 title: "Autoencoderと非線形次元削減"
 summary: "再構成による表現学習を潜在変数の確率モデルと区別する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    高次元の入力から低次元の表現を学習し、入力の構造を捉えたい。
+  principle: |-
+    エンコーダで入力を潜在表現に変換し、デコーダで復元する。再構成誤差を小さくするよう学習する。
+  applicability: |-
+    非線形次元削減や表現学習。ボトルネック、ノイズ、正則化などで自明な恒等写像を避ける。
+  limitations: |-
+    再構成誤差が小さくても分類に有用な特徴や因果変数を得られるとは限らず、通常のAutoencoderは潜在分布を直接規定しない。
 provenance:
   initial_creation: ai
   human_contribution: false

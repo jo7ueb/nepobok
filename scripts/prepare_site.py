@@ -287,6 +287,16 @@ def link(label, target):
     return f"[{md_text(label)}]({target})"
 
 
+def reviewed_work_record(raw, key):
+    """Require explicit BibTeX case protection for a reviewed work's full title."""
+    if not re.search(r"(?im)^\s*title\s*=\s*\{\{.*\}\}\s*,?\s*$", raw):
+        raise ValueError(f"{key}: reviewed work title must use double braces to preserve official capitalization")
+    records = json.loads(pandoc(["-f", "bibtex", "-t", "csljson"], raw))
+    if len(records) != 1 or records[0].get("id") != key or not records[0].get("title"):
+        raise ValueError(f"Invalid reviewed work: {key}")
+    return records[0]
+
+
 def reviewed_work_markdown(record):
     """Format a selected BibTeX record (Pandoc CSL JSON), not a short citation."""
     names = []
@@ -312,7 +322,7 @@ def reviewed_work_markdown(record):
     url = record.get("URL") or ("https://doi.org/" + doi if doi else "")
     if url and urlsplit(url).scheme in ("https", "http") and urlsplit(url).netloc:
         # Use a delimited Markdown destination; encode characters unsafe in it.
-        safe_url = quote(url, safe=":/?#[]@!def tag_id(tag):'()*+,;=%")
+        safe_url = quote(url, safe=":/?#[]@!$&'()*+,;=%")
         parts.append(link("原著", "<" + safe_url + ">"))
     return " ".join(parts)
 
@@ -614,11 +624,7 @@ def stage(source, out, fixture=False, *, prepared=None):
     for key in sorted({key for meta, *_ in articles.values()
                        for key in meta.get("reviewed_works", [])}):
         record_path = source / "references" / (key + ".bib")
-        records = json.loads(pandoc(["-f", "bibtex", "-t", "csljson"],
-                                    record_path.read_text(encoding="utf-8")))
-        if len(records) != 1 or records[0].get("id") != key:
-            raise ValueError(f"Invalid reviewed work: {key}")
-        work_records[key] = records[0]
+        work_records[key] = reviewed_work_record(record_path.read_text(encoding="utf-8"), key)
 
     for aid, (meta, path, ast, math, citations) in articles.items():
         dest = out / "knowledge" / aid

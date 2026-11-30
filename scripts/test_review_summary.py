@@ -2,7 +2,7 @@
 """Validate the structured review contract and shared Markdown AST."""
 import unittest
 
-from prepare_site import REVIEW_FIELDS, article_ast, check_review, nodes
+from prepare_site import REVIEW_FIELDS, article_ast, check_review, nodes, parse_fragments, reviewed_work_markdown, reviewed_work_record
 
 
 class ReviewTest(unittest.TestCase):
@@ -42,3 +42,43 @@ class ReviewTest(unittest.TestCase):
     def test_duplicate_heading(self):
         with self.assertRaisesRegex(ValueError, "generated"):
             article_ast(self.meta, "## サマリー\n\n重複")
+
+    def test_full_reviewed_work(self):
+        record = {"id": "example", "author": [{"given": "Binghui", "family": "Li"},
+                  {"given": "Yuanzhi", "family": "Li"}],
+                  "issued": {"date-parts": [[2025]]}, "title": "Feature Learning",
+                  "container-title": "ICLR", "URL": "https://example.org/paper"}
+        display = reviewed_work_markdown(record)
+        for expected in ("Binghui Li, Yuanzhi Li", "ICLR · 2025", "**Feature Learning**",
+                         "ICLR", "[原著を読む](<https://example.org/paper>)"):
+            self.assertIn(expected, display)
+        self.assertNotIn("[@example]", display)
+        blocks = parse_fragments([display])[0]
+        self.assertEqual(len(blocks), 1)
+        self.assertEqual(blocks[0]["t"], "Div")
+        self.assertIn("nepobok-reviewed-work", blocks[0]["c"][0][1])
+        types = {node.get("t") for node in nodes(blocks)}
+        self.assertTrue({"Strong", "Span", "Link"} <= types)
+        self.assertTrue({"BulletList", "OrderedList"}.isdisjoint(types))
+        for cls in ("nepobok-work-label", "nepobok-work-title", "nepobok-work-authors", "nepobok-work-venue", "nepobok-work-link"):
+            self.assertIn(cls, display)
+        self.assertLess(display.index("Feature Learning"), display.index("Binghui Li"))
+
+    def test_reviewed_work_missing_optional_fields(self):
+        display = reviewed_work_markdown({"title": "A Book", "publisher": "Press"})
+        self.assertIn("[**A Book**]{.nepobok-work-title}", display)
+        self.assertIn("[Press]{.nepobok-work-venue}", display)
+        self.assertNotIn("nepobok-work-authors", display)
+        self.assertNotIn("原著", reviewed_work_markdown({"title": "Unsafe",
+                         "URL": "javascript:alert(1)"}))
+        self.assertIn("https://doi.org/10.1234/example",
+                      reviewed_work_markdown({"title": "Article", "DOI": "10.1234/example"}))
+
+    def test_bibtex_official_title_case(self):
+        raw = "@book{example,\n  title = {{Convex Optimization and {DNA}}},\n  year = {2004}\n}\n"
+        record = reviewed_work_record(raw, "example")
+        self.assertEqual(record["title"], "Convex Optimization and DNA")
+        with self.assertRaisesRegex(ValueError, "double braces"):
+            reviewed_work_record(raw.replace("{{Convex", "{Convex").replace("{DNA}}}", "{DNA}}"), "example")
+        self.assertIn("https://example.org/p?a=1&b=2",
+                      reviewed_work_markdown({"title": "Example", "URL": "https://example.org/p?a=1&b=2"}))

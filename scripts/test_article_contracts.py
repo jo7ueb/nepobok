@@ -2,7 +2,7 @@
 import unittest
 
 from article_contracts import CONTRACTS, check_contract
-from prepare_site import ROOT, article_ast, nodes
+from prepare_site import ROOT, article_ast, nodes, parse_fragments
 from validate import metadata, check_meta, load
 
 
@@ -104,6 +104,14 @@ class ContractTest(unittest.TestCase):
         tables = [n for n in ast["blocks"] if n["t"] == "Table"]
         rows = tables[-1]["c"][4][0][3]
         self.assertEqual([row[1][0][4][0]["c"][0]["c"] for row in rows], ["2020-02", "2024"])
+
+    def test_fragment_batch_preserves_blocks(self):
+        blocks = parse_fragments(["**強調** [@example2026] $|x|$", "第一段落\n\n第二段落",
+                                 "::: {.example}\n\n内容\n\n:::", "```python\nx = 1\n```"])
+        self.assertEqual(len(blocks), 4)
+        self.assertEqual(len(blocks[1]), 2)
+        self.assertTrue({"Strong", "Cite", "Math", "Div", "CodeBlock"} <=
+                        {n.get("t") for n in nodes(blocks)})
 
     def test_wrong_section(self):
         meta = sample("concept")

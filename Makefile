@@ -6,6 +6,8 @@ IMAGE ?= nepobok-dev:local
 PORT ?= 4200
 DEPLOY_IMAGE ?= nepobok-deploy:local
 IMAGE_CACHE_MODE ?= local
+INCREMENTAL_RENDER ?= 0
+SITE_ONLY ?= 0
 DEPLOY_TAG ?= local-$$(date +%s)-$$$$
 
 # The source is read-only. Only generated files may be written to build/.
@@ -56,8 +58,8 @@ preview-fixture: setup
 validate: setup
 	$(RUN) "$(IMAGE)" python scripts/validate.py source
 
-check: validate test build
-	$(RUN) "$(IMAGE)" python scripts/validate.py rendered
+check: setup
+	$(RUN) "$(IMAGE)" python scripts/check.py $(if $(filter 1,$(INCREMENTAL_RENDER)),--incremental,) $(if $(filter 1,$(SITE_ONLY)),--site-only,)
 
 clean:
 	rm -rf build/

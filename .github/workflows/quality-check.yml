@@ -1,13 +1,28 @@
 name: Quality Check
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    paths:
+      - 'content/**'
+      - 'references/**'
+      - 'site/**'
+      - 'scripts/**'
+      - 'docs/examples/architecture-fixture/**'
+      - 'Makefile'
+      - 'Dockerfile*'
+      - '.dockerignore'
+      - 'wrangler*.jsonc'
+      - '.github/workflows/**'
   workflow_dispatch:
+concurrency:
+  group: nepobok-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   packages: read
 jobs:
   check:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     env:
       IMAGE_CACHE_MODE: read
@@ -16,9 +31,30 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Select content or full validation
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          full=true
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            git diff --no-renames --name-only -z "$BASE...$GITHUB_SHA" > "$RUNNER_TEMP/changed"
+            full=false
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                content/*|references/*) ;;
+                *) full=true; break ;;
+              esac
+            done < "$RUNNER_TEMP/changed"
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
       - name: Test image preparation
+        if: steps.scope.outputs.full == 'true'
         run: python3 -m unittest discover -s scripts -p 'test_prepare_image.py'
       - name: Test preview automation
+        if: steps.scope.outputs.full == 'true'
         run: python3 -m unittest discover -s scripts -p 'test_preview_*.py'
       - name: Authenticate read-only GHCR client
         env:
@@ -27,29 +63,42 @@ jobs:
           if ! printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
             echo '::warning::GHCR login failed; using anonymous pull or local build'
           fi
+      - name: Restore same-PR render cache
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/cache@v4
+        with:
+          path: build/render-cache
+          key: nepobok-render-v1-${{ runner.os }}-${{ runner.arch }}-pr-${{ github.event.pull_request.number }}-${{ github.sha }}
+          restore-keys: |
+            nepobok-render-v1-${{ runner.os }}-${{ runner.arch }}-pr-${{ github.event.pull_request.number }}-
       - run: make check
+        env:
+          SITE_ONLY: ${{ steps.scope.outputs.full == 'false' && '1' || '0' }}
+          INCREMENTAL_RENDER: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && '1' || '0' }}
       - name: Test knowledge graph and reader in Chrome
+        if: steps.scope.outputs.full == 'true'
         run: |
           npm install --prefix "$RUNNER_TEMP/nepobok-browser" --no-save --no-package-lock playwright@1.56.1
           NODE_PATH="$RUNNER_TEMP/nepobok-browser/node_modules" node scripts/check_graph_browser.cjs
       - name: Upload graph review screenshots
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: graph-review
           path: build/graph-review/
           if-no-files-found: ignore
       - name: Upload reader review screenshots
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: reader-review
           path: build/reader-review/
           if-no-files-found: ignore
       - run: make deploy-check
+        if: steps.scope.outputs.full == 'true'
       - run: git diff --exit-code
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: fixture-preview
           path: build/fixture/_site/

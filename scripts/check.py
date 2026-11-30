@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run all quality gates, sharing validated source ASTs with site generation."""
+import argparse
 import subprocess
+from render_site import render
 import sys
 import unittest
 from contextlib import contextmanager
@@ -25,27 +27,36 @@ def timed(label):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--incremental", action="store_true",
+                        help="reuse validated output for local/PR builds only")
+    parser.add_argument("--site-only", action="store_true",
+                        help="validate and render the actual site without tooling regression tests")
+    args = parser.parse_args()
     with timed("total"):
         # Use the same interpreter for tests and site preparation.
-        with timed("unit tests"):
-            suite = unittest.TestSuite()
-            for pattern in ("test_change_history.py", "test_review_summary.py", "test_article_contracts.py"):
-                suite.addTests(unittest.TestLoader().discover(str(ROOT / "scripts"), pattern=pattern))
-            if not unittest.TextTestRunner().run(suite).wasSuccessful():
-                raise SystemExit(1)
-        for root, name in ((FIXTURE, "fixture"), (ROOT, "site")):
+        if not args.site_only:
+            with timed("unit tests"):
+                suite = unittest.TestSuite()
+                for pattern in ("test_change_history.py", "test_review_summary.py", "test_article_contracts.py"):
+                    suite.addTests(unittest.TestLoader().discover(str(ROOT / "scripts"), pattern=pattern))
+                if not unittest.TextTestRunner().run(suite).wasSuccessful():
+                    raise SystemExit(1)
+        targets = ((ROOT, "site"),) if args.site_only else ((FIXTURE, "fixture"), (ROOT, "site"))
+        for root, name in targets:
             out = BUILD / name
             with timed(f"{name}: source validation and AST preparation"):
                 prepared = source(root)
             with timed(f"{name}: stage validated ASTs"):
                 stage(root, out, fixture=(name == "fixture"), prepared=prepared)
             with timed(f"{name}: Quarto render"):
-                subprocess.run(["quarto", "render"], cwd=out, check=True)
+                checked = render(out, incremental=args.incremental and name == "site")
             if name == "fixture":
                 with timed("fixture: acceptance tests"):
                     subprocess.run([sys.executable, "scripts/check_fixture.py"], cwd=ROOT, check=True)
-            with timed(f"{name}: rendered link validation"):
-                rendered((out / "_site").resolve())
+            if not checked:
+                with timed(f"{name}: rendered link validation"):
+                    rendered((out / "_site").resolve())
 
 
 if __name__ == "__main__":

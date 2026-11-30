@@ -181,6 +181,7 @@ CIFAR-10とTiny-ImageNetを対象に、教師あり学習、対照学習（SimCL
 - [AI研究全体マップ](../ai-research-map/index.md)
 - [敵対的サンプルの発見と発生原理](../adversarial-example-origins/index.md)
 - [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
+- [感度と不変性のトレードオフ（Tramèrら）](../tramer2020-invariance-sensitivity/index.md)：意味に対応しない過剰に安定した予測特徴の存在例。
 - [BPと代替学習則](../neural-learning-rules/index.md)
 - [ニューラルネットワークの表現能力](../neural-network-expressivity/index.md)
 - [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)

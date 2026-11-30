@@ -36,12 +36,29 @@ async function main() {
     const article = id => base + "knowledge/" + id + "/";
     await page.goto(base + "index.html");
     await button.waitFor({state:"visible"});
-    assert.equal(await button.textContent(), "おまかせ表示");
+    assert.equal(await button.textContent(), "Surprise me!");
     assert.equal(await button.isEnabled(), true);
+    const explore = page.getByRole("button", {name:/Explore/});
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({width,height:900});
+      const a = await explore.boundingBox(), b = await button.boundingBox();
+      assert.ok(a && b && Math.abs(a.y-b.y)<3 && a.x+a.width<=b.x+2,
+        "Explore and Surprise me! are visible side by side at "+width);
+      assert.ok(Math.abs(a.height-b.height)<3, "equal visual prominence");
+    }
+    await page.setViewportSize({width:390,height:844});
     await button.click();
     await page.waitForURL(article("derivative"));
     await button.waitFor({state:"visible"});
-    assert.equal(await button.textContent(), "次のおまかせ記事");
+    assert.equal(await button.textContent(), "Surprise me!");
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({width,height:900});
+      assert.equal(await page.locator("#quarto-header #nepobok-random-article").isVisible(),true);
+      assert.equal(await page.locator("main #nepobok-random-article").count(),0);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),
+        "article navigation fits viewport at "+width);
+    }
+    await page.setViewportSize({width:390,height:844});
     await button.click();
     await page.waitForURL(article("gradient-descent"));
     await button.waitFor({state:"visible"});

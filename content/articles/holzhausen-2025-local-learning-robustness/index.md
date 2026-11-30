@@ -36,7 +36,7 @@ provenance:
 
 例えば画像のある画素がわずかに変わったとき、内部の特徴量が激変する分類器では分類結果も不安定になりやすい。しかし、すべての入力を同一の特徴ベクトルに写すモデルなら内部表現は完全に一定であっても分類できない。したがって必要なのは、同一クラス内での変化を抑えつつ、異なるクラスの識別に必要な方向を保存することである。
 
-原著は、マウス視覚野の活動を調べたStringerら（2019、[DOI](https://doi.org/10.1038/s41586-019-1346-5)）、局所競合学習を提案したKrotovとHopfield（2019、[DOI](https://doi.org/10.1073/pnas.1820458116)）、スペクトルを正則化したNassarら（2020、[論文](https://proceedings.neurips.cc/paper_files/paper/2020/file/44bf89b63173d40fb39f9842e308b3f9-Paper.pdf)）を接続する。これらは原著§1における研究の系譜であり、各先行論文の独立した精読結果ではない。通常の敵対的学習との違いは[敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)を参照。
+原著は、マウス視覚野の活動を調べた[Stringerら（2019）](../stringer-2019-visual-cortex-geometry/index.md)、局所競合学習を提案したKrotovとHopfield（2019、[DOI](https://doi.org/10.1073/pnas.1820458116)）、スペクトルを正則化したNassarら（2020、[論文](https://proceedings.neurips.cc/paper_files/paper/2020/file/44bf89b63173d40fb39f9842e308b3f9-Paper.pdf)）を接続する。これらは原著§1における研究の系譜であり、各先行論文の独立した精読結果ではない。通常の敵対的学習との違いは[敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)を参照。
 
 ## ネットワークと学習則
 
@@ -288,6 +288,8 @@ Gaussian方向への加算は自然画像の回転、平行移動、遮蔽、照
 ## 関連する局所対照学習
 
 [Xie et al. (2025) のFBM](../xie-2025-local-contrastive-robustness/index.md) は、教師ラベルを用いて同クラス内距離と異クラス間距離を直接制御する。KHの教師なし競合学習とは目的が異なる。両論文とも局所更新と他の設計変更を組み合わせており、局所性だけの因果効果は分離されていない。
+
+競合学習則の原型、ノルム収束の成立条件、順位近似とLyapunov解析の境界は [Krotov & Hopfield (2019)](../krotov-2019-competing-hidden-units/index.md) を参照。2019年の通常分類評価と本研究の攻撃評価を区別する。
 
 ## 視覚野の固有値スペクトルの再検討
 

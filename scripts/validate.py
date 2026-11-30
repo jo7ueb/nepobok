@@ -10,7 +10,8 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, check_review, article_ast
+from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, article_ast, article_events
+from article_contracts import check_contract
 
 
 def require(condition, message):
@@ -62,11 +63,10 @@ def metadata(path):
 
 
 def check_meta(m, aid, taxonomy):
-    require(type(m.get("schema_version")) is int and m["schema_version"] == 1, f"{aid}: schema_version")
+    require(type(m.get("schema_version")) is int and m["schema_version"] in (1, 2), f"{aid}: schema_version")
     require(m.get("id") == aid and ID.fullmatch(aid), f"{aid}: invalid id")
     require(all(string(m.get(k)) for k in ("title", "summary")), f"{aid}: missing title/summary")
     require(m.get("kind") in KINDS, f"{aid}: invalid kind")
-    check_review(m)
     domains = m.get("domains")
     require(strings(domains) and domains and all(d in taxonomy for d in domains), f"{aid}: invalid domains")
     for k in ("aliases", "tags", "prerequisites"):
@@ -146,7 +146,9 @@ def source(root):
         m, body = metadata(path)
         check_meta(m, aid, taxonomy)
         graph[aid] = m.get("prerequisites", [])
-        ast = article_ast(m, body)
+        events = article_events(m, path)
+        check_contract(m, events=events, bibliography=keys)
+        ast = article_ast(m, body, events=events)
         for node in nodes(ast):
             if node.get("t") == "Cite":
                 for cite in node["c"][0]:

@@ -157,6 +157,7 @@ collections:
           - early-layers-adversarial-robustness
           - robust-critical-finetuning
           - feature-learning-and-adversarial-robustness
+          - adversarial-self-supervised-pretraining
           - adversarial-contrastive-learning
           - neural-network-formal-verification
           - certified-robustness

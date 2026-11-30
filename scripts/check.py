@@ -46,12 +46,13 @@ def main():
             with timed(f"{name}: stage validated ASTs"):
                 stage(root, out, fixture=(name == "fixture"), prepared=prepared)
             with timed(f"{name}: Quarto render"):
-                render(out, incremental=args.incremental and name == "site")
+                checked = render(out, incremental=args.incremental and name == "site")
             if name == "fixture":
                 with timed("fixture: acceptance tests"):
                     subprocess.run([sys.executable, "scripts/check_fixture.py"], cwd=ROOT, check=True)
-            with timed(f"{name}: rendered link validation"):
-                rendered((out / "_site").resolve())
+            if not checked:
+                with timed(f"{name}: rendered link validation"):
+                    rendered((out / "_site").resolve())
 
 
 if __name__ == "__main__":

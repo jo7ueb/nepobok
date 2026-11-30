@@ -51,10 +51,28 @@ def verify_output(out, current):
     rendered(site.resolve())
 
 
+def search_entries(site):
+    records = json.loads((site / "search.json").read_text(encoding="utf-8"))
+    if not isinstance(records, list):
+        raise ValueError("Invalid search index")
+    return records
+
+
+def verify_unchanged_search(cache, out, changed):
+    changed_html = {str(Path(p).with_suffix(".html")) for p in changed}
+    def unchanged(records):
+        return sorted(json.dumps(record, sort_keys=True, ensure_ascii=False)
+                      for record in records
+                      if record["href"].split("#", 1)[0].removeprefix("./") not in changed_html)
+    if unchanged(search_entries(cache / "_site")) != unchanged(search_entries(out / "_site")):
+        raise ValueError("Incremental render changed unrelated search records")
+
+
 def render(out, *, incremental=False):
+    """Return whether rendered-link validation was performed by this function."""
     if not incremental:
         subprocess.run(["quarto", "render"], cwd=out, check=True)
-        return
+        return False
     current = manifest(out)
     cache = BUILD / "render-cache" / out.name
     previous = None
@@ -75,18 +93,20 @@ def render(out, *, incremental=False):
                 for page in changed:
                     subprocess.run(["quarto", "render", page], cwd=out, check=True)
                 verify_output(out, current)
+                verify_unchanged_search(cache, out, changed)
                 print(f"[render] incremental: {len(changed)}/{len(current['pages'])} pages", flush=True)
-            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+            except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
                 print(f"[render] incremental failed, full render: {exc}", flush=True)
                 shutil.rmtree(out / "_site", ignore_errors=True)
                 shutil.rmtree(out / ".quarto", ignore_errors=True)
             else:
                 save_cache(cache, out, current)
-                return
+                return True
     print(f"[render] full: {len(current['pages'])} pages", flush=True)
     subprocess.run(["quarto", "render"], cwd=out, check=True)
     verify_output(out, current)
     save_cache(cache, out, current)
+    return True
 
 
 def save_cache(cache, out, current):

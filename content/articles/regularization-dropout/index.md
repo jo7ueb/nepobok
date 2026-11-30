@@ -1,10 +1,17 @@
 ---
-schema_version: 1
+schema_version: 2
 id: regularization-dropout
 title: "正則化・Dropout・早期停止"
 summary: "明示的な制約と訓練手順による解の選択を区別する。"
 kind: concept
 domains: [artificial-intelligence, mathematics]
+concept:
+  definition: |-
+    経験損失への罰則や訓練時のランダム化・停止等で学習解を制約する考え方。
+  significance: |-
+    訓練適合と未知データの性能の関係、解の選択を理解する。
+  scope: |-
+    データ・容量・最適化手順に依存し、検証セットへの適応も考慮する。
 provenance:
   initial_creation: ai
   human_contribution: false

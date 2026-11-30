@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: physical-ai-world-models
 title: フィジカルAI・世界モデル・Sim2Real・VLA
 summary: 環境との閉ループ相互作用、潜在動力学、実機への転移、視覚言語行動モデルを整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Physical AI, World Model, Sim2Real, VLA]
+survey:
+  question: |-
+    物理環境での観測・予測・行動をどう接続するか。
+  scope: |-
+    閉ループ制御、世界モデル、Sim2Real、模倣学習・VLA。
+  organizing_principle: |-
+    潜在動力学、行動選択、実機転移、リアルタイム性、安全性を区別する。
+  synthesis: |-
+    認識や生成品質だけでは制御の安全性を保証せず、各学習法は相補的である。
+  limitations: |-
+    予測誤差の蓄積、未知物体・接触・環境変化に依存する。
+  open_questions: |-
+    少量の実機データへの適応、長期予測、リアルタイム制約と検証可能な安全性。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 フィジカルAIは物理環境を観測し、行動によって環境を変え、次の観測を得る閉ループの知能を扱う。世界モデルは環境の変化を予測する。Sim2Realはシミュレーションと現実の差を扱い、VLA（Vision-Language-Action）は画像・指示とロボットの行動を接続する。高い認識精度や生成品質だけでは制御の安全性を保証できない。
 

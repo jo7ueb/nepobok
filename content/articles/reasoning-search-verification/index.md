@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: reasoning-search-verification
 title: "Chain-of-Thought・探索・検証器"
 summary: "中間解の生成、複数候補の探索、過程と結果の評価を区別する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    単一の生成候補に含まれる推論誤りを減らす。
+  principle: |-
+    複数の中間解・最終回答を生成し、一致度や検証器で選択する。
+  applicability: |-
+    独立性・相関を考慮した候補生成と、正解・過程の評価が可能な課題。
+  limitations: |-
+    多数決や検証結果は正しさを保証しない。生成成功率と選択成功率を分ける。
 provenance:
   initial_creation: ai
   human_contribution: false

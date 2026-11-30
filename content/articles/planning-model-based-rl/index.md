@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: planning-model-based-rl
 title: 探索・計画・モデルベース強化学習
 summary: 価値推定と木探索を組み合わせ、既知の環境規則と学習した環境モデルによる計画を区別する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [AlphaGo, MuZero, MCTS, モデルベース強化学習]
+survey:
+  question: |-
+    学習された価値や環境モデルを実行前の計画にどう利用するか。
+  scope: |-
+    AlphaGo・MuZeroを中心とする価値・方策・木探索。
+  organizing_principle: |-
+    既知の環境規則と学習モデル、推論時探索と方策学習を区別する。
+  synthesis: |-
+    木探索は推論時の計算活用であり、学習モデルでも計画に必要な予測を得られる場合がある。
+  limitations: |-
+    有限探索予算、モデル誤差、未訪問状態、実環境の観測不足。ゲーム結果は実機安全性を保証しない。
+  open_questions: |-
+    モデル誤差と探索予算の影響、未知状態での計画と実機への適用。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 方策を学ぶことと、実行前に候補行動の結果を探索することは異なる。AlphaGoは方策・価値のニューラルネットワークと木探索を組み合わせ、MuZeroは計画に必要な予測を行うモデル自体を学習した。探索は推論時計算の活用の一例でもある。
 

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: restricted-boltzmann-machine
 title: "RBMとContrastive Divergence"
 summary: "二部グラフのエネルギーに基づく分布学習と近似学習を解説する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    可視・隠れ変数の確率分布と表現を学習する。
+  principle: |-
+    層内結合のない二部グラフのエネルギーを用い、Gibbs samplingやContrastive Divergenceで学習する。
+  applicability: |-
+    条件付き確率を成分ごとに計算できる構造、層別事前学習等。
+  limitations: |-
+    短いサンプリング連鎖は平衡分布・真の尤度勾配を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: reasoning-agents-test-time-compute
 title: 推論・AIエージェント・推論時の計算資源
 summary: 中間推論、探索、検証、外部行動を分け、計算予算と信頼性の関係を整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Chain-of-Thought, ReAct, Test-time Compute, エージェント]
+survey:
+  question: |-
+    中間推論・候補探索・外部行動に推論時計算をどう使うか。
+  scope: |-
+    CoT、ReAct、探索、検証、推論の強化学習、計算予算。
+  organizing_principle: |-
+    候補生成と評価、環境との相互作用、内部反復と外部呼出しを区別する。
+  synthesis: |-
+    推論時の追加計算は一回の予測と異なるが、評価器・課題・候補相関によって利得が変わる。
+  limitations: |-
+    中間文章は内部因果過程を忠実に表すとは限らず、長い手順・外部入力の誤りに注意。
+  open_questions: |-
+    計算予算配分、検証器の信頼性、長期行動の誤り、推論過程の忠実性。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 学習済みモデルを一度評価して予測するだけでなく、複数の候補を生成・評価したり、外部環境から情報を取得して次の行動を決定したりする方法がある。Chain-of-Thought、ReAct、推論時計算の配分、強化学習による推論の改善は異なる問題を扱う。
 

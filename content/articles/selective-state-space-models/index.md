@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: selective-state-space-models
 title: "S4・Mambaと選択的状態空間"
 summary: "連続時間の状態方程式から離散再帰と入力依存の更新へ接続する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    系列を状態空間で効率よく処理し、入力に応じて情報を保持・更新する。
+  principle: |-
+    連続状態方程式の離散化から再帰を構成し、入力依存の選択的更新を行う。
+  applicability: |-
+    状態次元、系列長、並列化と推論時の状態保持を考慮する。
+  limitations: |-
+    固定状態容量と長距離検索、実測時間、メモリ帯域に依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: sim-to-real-domain-randomization
 title: "Sim2RealとDomain Randomization"
 summary: "環境差のモデル化、分布に対する学習と実環境検証を整理する。"
 kind: method
 domains: [artificial-intelligence, embedded-systems]
+method:
+  problem: |-
+    シミュレーションで学んだ方策を実環境へ転移する。
+  principle: |-
+    質量・摩擦・遅延等の環境パラメータを分布から変えながら平均目的を最適化する。
+  applicability: |-
+    実環境差を含むパラメータ分布の設定と未使用実機条件での検証。
+  limitations: |-
+    平均性能は極端条件での安全を保証せず、段階試験・制限・非常停止が必要。
 provenance:
   initial_creation: ai
   human_contribution: false

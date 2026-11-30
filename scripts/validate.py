@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc
+from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, check_review, article_ast
 
 
 def require(condition, message):
@@ -66,6 +66,7 @@ def check_meta(m, aid, taxonomy):
     require(m.get("id") == aid and ID.fullmatch(aid), f"{aid}: invalid id")
     require(all(string(m.get(k)) for k in ("title", "summary")), f"{aid}: missing title/summary")
     require(m.get("kind") in KINDS, f"{aid}: invalid kind")
+    check_review(m)
     domains = m.get("domains")
     require(strings(domains) and domains and all(d in taxonomy for d in domains), f"{aid}: invalid domains")
     for k in ("aliases", "tags", "prerequisites"):
@@ -145,7 +146,7 @@ def source(root):
         m, body = metadata(path)
         check_meta(m, aid, taxonomy)
         graph[aid] = m.get("prerequisites", [])
-        ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
+        ast = article_ast(m, body)
         for node in nodes(ast):
             if node.get("t") == "Cite":
                 for cite in node["c"][0]:

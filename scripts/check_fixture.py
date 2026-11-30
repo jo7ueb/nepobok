@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history
+from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history, tag_id, article_classification
 
 SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
@@ -101,6 +101,26 @@ def main():
         require(has_link(f"domains/{domain}/index.html", "/knowledge/gradient-descent/"),
                 "domain membership: " + domain)
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
+    require("nepobok-classification" in gp.classes and
+            has_link(g, "/kinds/method/") and
+            has_link(g, "/domains/mathematics/optimization/") and
+            has_link(g, "/domains/artificial-intelligence/learning/"),
+            "article classification links")
+    topic = tag_id("数値最適化")
+    require(has_link(g, f"/tags/{topic}/") and
+            has_link(f"tags/{topic}/index.html", "/knowledge/gradient-descent/") and
+            has_link("tags/index.html", f"/tags/{topic}/") and
+            has_link("articles/index.html", "/tags/"), "topic navigation")
+    require(tag_id("a/b") != tag_id("a-b") and re.fullmatch(r"[0-9a-f]{64}", tag_id("../数値最適化")),
+            "topic identifiers are path-safe and distinct")
+    sample = article_classification({"kind": "work", "domains": ["example"],
+                                     "tags": ["<tag>", "<tag>", " "]},
+                                    {"example": {"title": "<domain>"}})
+    require(sample.count('nepobok-chip-topic"') == 1 and "&lt;tag&gt;" in sample
+            and "&lt;domain&gt;" in sample, "classification deduplication and escaping")
+    sample = article_classification({"kind": "concept", "domains": ["example"]},
+                                    {"example": {"title": "Example"}})
+    require('nepobok-chip-topic"' not in sample, "no empty topic chip")
     credits = read_credits(ROOT / "credits.yml")
     founder = credits["founder"]
     require(founder["name_ja"] in (ROOT / "README.md").read_text(encoding="utf-8"), "README names the project founder")

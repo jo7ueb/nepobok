@@ -66,6 +66,48 @@ body:not(.kg-immersive) main.content {
   line-height: 1.85;
   padding-bottom: 3rem;
 }
+/* Classification chips: accessible links, independent of the knowledge graph. */
+body:not(.kg-immersive) .nepobok-classification {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  align-items: center;
+  margin: 0 0 .9rem;
+  max-width: 100%;
+}
+body:not(.kg-immersive) .nepobok-chip {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: .18rem .62rem;
+  border: 1px solid $nepo-border;
+  border-radius: .4rem;
+  background: $nepo-surface;
+  color: $nepo-link;
+  font-size: .8rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+body:not(.kg-immersive) .nepobok-chip-kind {
+  border-color: $nepo-accent;
+  background: #28264c;
+  color: $nepo-accent;
+  font-weight: 650;
+}
+body:not(.kg-immersive) .nepobok-chip-topic {
+  color: $nepo-muted;
+}
+body:not(.kg-immersive) .nepobok-chip:hover,
+body:not(.kg-immersive) .nepobok-chip:focus-visible {
+  background: $nepo-raised;
+  border-color: $nepo-accent;
+  color: #fff;
+  text-decoration: underline;
+}
+body:not(.kg-immersive) .nepobok-chip:focus-visible {
+  outline: 2px solid $nepo-accent;
+  outline-offset: 2px;
+}
 body:not(.kg-immersive) #title-block-header {
   margin: 1.75rem 0 2.5rem;
   padding-bottom: 1.5rem;

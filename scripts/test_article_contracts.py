@@ -2,7 +2,8 @@
 import unittest
 
 from article_contracts import CONTRACTS, check_contract
-from prepare_site import article_ast, nodes
+from prepare_site import ROOT, article_ast, nodes
+from validate import metadata, check_meta, load
 
 
 def sample(kind):
@@ -18,6 +19,39 @@ def sample(kind):
 
 
 class ContractTest(unittest.TestCase):
+    def test_templates_match_contract(self):
+        root = ROOT / "templates/articles"
+        self.assertEqual({p.parent.name for p in root.glob("*/index.md")}, set(CONTRACTS))
+        common = {"schema_version", "id", "title", "summary", "kind", "domains", "provenance"}
+        for kind, (_, section, fields) in CONTRACTS.items():
+            with self.subTest(kind=kind):
+                meta, body = metadata(root / kind / "index.md")
+                extra = {"reviewed_works"} if kind == "work" else {"events_file"} if kind == "timeline" else set()
+                self.assertEqual(set(meta), common | {section} | extra)
+                self.assertEqual(meta["schema_version"], 2)
+                self.assertEqual(meta["kind"], kind)
+                self.assertEqual(list(meta[section]), [key for key, _ in fields])
+                self.assertTrue(all(isinstance(v, str) for v in meta[section].values()))
+                self.assertEqual(set(meta["provenance"]), {"initial_creation", "human_contribution", "ai_contributors"})
+                # Blank templates must not masquerade as complete articles.
+                with self.assertRaises(ValueError):
+                    check_meta(meta, "example", {"mathematics": {"title": "数学"}})
+                meta.update(id="example", title="例", summary="例", domains=["mathematics"],
+                            provenance={"initial_creation": "human", "human_contribution": True, "ai_contributors": []})
+                meta[section] = {key: "説明" for key, _ in fields}
+                events = None
+                if kind == "work":
+                    meta["reviewed_works"] = ["example2026"]
+                if kind == "timeline":
+                    self.assertEqual(meta["events_file"], "events.yml")
+                    events = load((root / kind / "events.yml").read_text(encoding="utf-8"))
+                    self.assertEqual(len(events), 1)
+                    self.assertEqual(set(events[0]), {"date", "title", "sources", "significance"})
+                    events[0].update(date="2024", title="例", sources=["[@example2026]"], significance="意義")
+                check_meta(meta, "example", {"mathematics": {"title": "数学"}})
+                check_contract(meta, events=events, bibliography={"example2026"}, strict=True)
+                article_ast(meta, body, events=events)
+
     def test_all_kinds(self):
         for kind, (_, section, fields) in CONTRACTS.items():
             with self.subTest(kind=kind):

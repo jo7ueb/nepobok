@@ -1,0 +1,7 @@
+# 日付は判明している精度で引用符付き YYYY / YYYY-MM / YYYY-MM-DD。
+- date: ""
+  title: ""
+  sources: [] # Markdownの引用・出典リンク
+  significance: |-
+  # area: ""
+  # publication: ""

@@ -26,6 +26,8 @@ content/
   redirects.yml
 references/
   <citekey>.bib
+templates/
+  articles/<kind>/index.md
 docs/
   governance/
   examples/
@@ -73,15 +75,7 @@ Front Matter は次の必須フィールドを持つ。YAMLの日時暗黙型変
 
 記事種別は題材でなく主目的で選ぶ。共通項目は維持し、下記の種別固有オブジェクトを必須とする。実行時のキー・表示順・ラベルの正本は [article_contracts.py](../../scripts/article_contracts.py) とする。
 
-| kind | オブジェクト | 必須キー（表示順） |
-| --- | --- | --- |
-| concept | concept | definition, significance, scope |
-| method | method | problem, principle, applicability, limitations |
-| work | review | motivation, insight, proposed_method, validation, findings, limitations |
-| survey | survey | question, scope, organizing_principle, synthesis, limitations, open_questions |
-| guide | guide | goal, requirements, verification, cautions |
-| timeline | timeline | scope, selection_criteria, date_basis |
-| map | map | scope, organizing_principle, reading_strategy |
+具体的な必須キーと執筆開始時のファイル構成は [記事テンプレート一覧](../../templates/articles/README.md) を参照する。テンプレートをコピーして利用し、設計文書内に同じYAMLの例やキー一覧を複製しない。テンプレートは実行時の契約と自動検査で照合する。
 
 各値は非空のMarkdown文字列。長文は `|-` を推奨する。詳細な原理、数式の導出、具体例、図表、考察はMarkdown本文に残す。該当しない項目は根拠を明記し、未知の情報は捏造しない。種別別サマリーを冒頭に生成し、本文に同じ表・見出しを手書きしない。work の reviewed_works は実在するBibTeXキーの非空・重複なし配列で、対象文献を自動表示する。
 
@@ -93,24 +87,9 @@ timeline は events（配列）または events_file: events.yml のいずれか
 
 ### 文献レビューのサマリー
 
-`kind: work` では `review` オブジェクトを必須とする。他種別でも文献レビューを目的とする場合は利用できる。値はすべて非空のMarkdown文字列（YAMLの `|-` 等で複数行も記述可）とし、下記の6キーを過不足なく持つ。該当しない事項は理由を明記する。通常の `summary` は一覧・検索用の短い概要として別の責務を持つ。
+`kind: work` では `review` オブジェクトを必須とする。他種別でも文献レビューを目的とする場合は利用できる。値はすべて非空のMarkdown文字列（YAMLの `|-` 等で複数行も記述可）とし、テンプレートに示す6キーを過不足なく持つ。該当しない事項は理由を明記する。通常の `summary` は一覧・検索用の短い概要として別の責務を持つ。
 
-```yaml
-kind: work
-review:
-  motivation: |-
-    問題意識
-  insight: |-
-    着想
-  proposed_method: |-
-    提案手法
-  validation: |-
-    実証条件と結果
-  findings: |-
-    得られた知見
-  limitations: |-
-    適用範囲・限界
-```
+具体的な記述形式は [文献解説テンプレート](../../templates/articles/work/index.md) を参照する。
 
 閲覧側はモチベーション→着想→提案手法→実証→発見→限界の順に冒頭の表を生成する。本文で同じ表や「サマリー」見出しを手書きしない。Markdownの引用、数式、相対リンクは本文と同じ解決・検査を通す。詳細な根拠・説明は本文で扱う。執筆品質は [執筆規約](../governance/writing-standards.md) を正本とする。
 

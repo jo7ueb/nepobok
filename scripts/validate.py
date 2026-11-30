@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, article_ast, article_events, navigation_maps
+from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, article_ast, article_events, navigation_maps, article_files
 from article_contracts import check_contract
 
 
@@ -143,7 +143,7 @@ def source(root):
     graph = {}
     prepared = {}
     article_root = root / "content/articles"
-    for path in sorted(article_root.glob("*/index.md")):
+    for path in article_files(article_root):
         aid = path.parent.name
         m, body = metadata(path)
         check_meta(m, aid, taxonomy)

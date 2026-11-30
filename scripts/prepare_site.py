@@ -108,7 +108,7 @@ def article_ast(meta, body, *, events=None, map_topics=None):
         for topic, members in map_topics:
             title = (topic.get("code", "") + " " + topic["title"]).strip()
             content.append("### " + md_text(title) + "\n\n" + md_text(topic["description"]) + "\n\n"
-                           + "\n".join("- " + link(name, f"../{aid}/index.md") for aid, name in members))
+                           + "\n".join("- " + link(name, f"../{aid}/{aid}.md") for aid, name in members))
         if content:
             map_fragment = add("\n\n".join(content))
 
@@ -141,11 +141,26 @@ def article_events(meta, path):
     return read_yaml(file)
 
 
+def article_files(article_root):
+    """Discover canonical sources and reject legacy or ambiguous filenames."""
+    paths = []
+    for directory in sorted(article_root.iterdir()):
+        if not directory.is_dir():
+            continue
+        expected = directory / f"{directory.name}.md"
+        markdown = set(directory.glob("*.md"))
+        if (not ID.fullmatch(directory.name) or directory.is_symlink()
+                or markdown != {expected} or not expected.is_file() or expected.is_symlink()):
+            raise ValueError(f"Invalid article source filename: {directory}; expected only {expected.name}")
+        paths.append(expected)
+    return paths
+
+
 def navigation_maps(root):
     """Use navigation membership as the sole source of map topic lists."""
     navigation = read_yaml(root / "content/navigation.yml") or {}
     titles, map_ids = {}, set()
-    for path in sorted((root / "content/articles").glob("*/index.md")):
+    for path in article_files(root / "content/articles"):
         meta, _ = read_article(path)
         titles[meta["id"]] = meta["title"]
         if meta["kind"] == "map":
@@ -358,7 +373,8 @@ def read_article(path):
         raise ValueError(f"Missing front matter: {path}")
     end = next(i for i in range(1, len(parts)) if parts[i].strip() == "---")
     meta = yaml.safe_load("".join(parts[1:end]))
-    if meta["id"] != path.parent.name or not ID.fullmatch(meta["id"]):
+    if (meta["id"] != path.parent.name or path.stem != meta["id"]
+            or not ID.fullmatch(meta["id"])):
         raise ValueError(f"Invalid article ID: {path}")
     return meta, "".join(parts[end + 1:])
 
@@ -388,7 +404,7 @@ def resolve_link(url, article, source, repository_url, repository_branch, *, ima
     target_id = None
     if dest.is_relative_to(article_root):
         relative = dest.relative_to(article_root)
-        if len(relative.parts) == 2 and relative.name == "index.md":
+        if len(relative.parts) == 2 and relative.name == f"{relative.parts[0]}.md":
             if image:
                 raise ValueError(f"Article is not an image: {article}: {url}")
             target_id = relative.parts[0]
@@ -496,7 +512,7 @@ def stage(source, out, fixture=False, *, prepared=None):
     if prepared is None:
         maps = navigation_maps(source)
         prepared = {}
-        for path in sorted((source / "content/articles").glob("*/index.md")):
+        for path in article_files(source / "content/articles"):
             meta, body = read_article(path)
             prepared[meta["id"]] = (meta, path, article_ast(meta, body, events=article_events(meta, path),
                                                            map_topics=maps.get(meta["id"])))

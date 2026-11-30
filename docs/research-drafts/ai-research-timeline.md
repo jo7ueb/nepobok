@@ -11,7 +11,7 @@ provenance:
 
 # 第三次AIブーム以降のAI研究の技術年表
 
-> この文書は初期の設計草稿である。継続更新する正式な知識記事は [こちら](../../content/articles/ai-research-timeline/index.md) を参照する。
+> この文書は初期の設計草稿である。継続更新する正式な知識記事は [こちら](../../content/articles/ai-research-timeline/ai-research-timeline.md) を参照する。
 
 [全体マップ・領域別索引](ai-research-map.md) と併せて読む。第三次AIブームの厳密な開始年を定義するのではなく、2006年頃の深層学習の再興を調査の起点とする。
 

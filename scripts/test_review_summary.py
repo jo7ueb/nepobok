@@ -29,7 +29,7 @@ class ReviewTest(unittest.TestCase):
 
     def test_markdown_ast(self):
         self.meta["review"]["motivation"] = "**強調** [@example] $|x|$"
-        self.meta["review"]["insight"] = "[関連](../other/index.md)\n\n次の段落"
+        self.meta["review"]["insight"] = "[関連](../other/other.md)\n\n次の段落"
         ast = article_ast(self.meta, "## 本文\n\n説明")
         types = {node.get("t") for node in nodes(ast)}
         self.assertTrue({"Table", "Cite", "Math", "Link", "Strong"} <= types)

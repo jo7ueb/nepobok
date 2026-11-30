@@ -16,14 +16,14 @@ trap 'rm -rf "$out"' EXIT
 for id in gradient-descent derivative; do
   pandoc -f markdown -t html5 --mathjax --citeproc \
     --bibliography=references/boyd2004convex.bib \
-    --fail-if-warnings "content/articles/$id/index.md" -o "$out/$id.html"
+    --fail-if-warnings "content/articles/$id/$id.md" -o "$out/$id.html"
 done
 # HTML断片の確認（ブラウザ表示の検証ではない）
 grep -q 'class="math inline"' "$out/gradient-descent.html"
 grep -q 'class="math display"' "$out/gradient-descent.html"
 grep -q '<table>' "$out/gradient-descent.html"
 grep -q 'src="figures/descent.svg"' "$out/gradient-descent.html"
-grep -q 'href="../derivative/index.md#definition"' "$out/gradient-descent.html"
+grep -q 'href="../derivative/derivative.md#definition"' "$out/gradient-descent.html"
 grep -q 'id="definition"' "$out/derivative.html"
 grep -q 'data-cites="boyd2004convex"' "$out/gradient-descent.html"
 grep -q 'id="ref-boyd2004convex"' "$out/gradient-descent.html"

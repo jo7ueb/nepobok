@@ -20,20 +20,20 @@
 content/
   articles/
     <id>/
-      index.md
+      <id>.md
       figures/...
   taxonomy.yml
   redirects.yml
 references/
   <citekey>.bib
 templates/
-  articles/<kind>/index.md
+  articles/<kind>/<kind>.md
 docs/
   governance/
   examples/
 ```
 
-記事IDは小文字ASCIIの英数字とハイフンのみからなる全体で一意な意味的識別子（正規表現 ^[a-z0-9]+(-[a-z0-9]+)*$）。例: gradient-descent。初回付与後は不変とし、見出し・分野・表示名の変更と独立させる。フォルダ名はIDと一致させる。正規URLは /knowledge/<id>/ とし、ドメイン・SSG・分類をIDに埋め込まない。公開先のベースパスは実装で解決する。
+記事IDは小文字ASCIIの英数字とハイフンのみからなる全体で一意な意味的識別子（正規表現 ^[a-z0-9]+(-[a-z0-9]+)*$）。例: gradient-descent。初回付与後は不変とし、見出し・分野・表示名の変更と独立させる。フォルダ名およびMarkdownファイル名（拡張子を除く）はIDと一致させる。テンプレートは種別名とファイル名を一致させる。ソースファイル名と公開URL・生成ファイル名は独立させる。正規URLは /knowledge/<id>/ とし、ドメイン・SSG・分類をIDに埋め込まない。公開先のベースパスは実装で解決する。
 
 taxonomy.yml は分類キーから title（空でない表示名）へのオブジェクトの写像とし、下位キーの親キーも登録する。redirects.yml は旧IDから現存する記事IDへの写像とする。文献の正本は references/ 内の個別 BibTeX ファイルとする。これらの例は [検証用fixture](../examples/architecture-fixture/README.md) に置く。
 
@@ -43,7 +43,7 @@ taxonomy.yml は分類キーから title（空でない表示名）へのオブ�
 
 UTF-8のMarkdown、YAML Front Matter、LaTeX数式（インライン $...$、独立式 $$...$$）、標準的なMarkdown表・画像を採用する。SSG固有のショートコードを正本に入れない。図は記事内の figures/ にSVG/PNG等の可搬形式と必要に応じ生成元を置き、相対パス・代替テキスト・説明・出典を付ける。動的図は静的代替も用意する。
 
-記事間リンクは通常のMarkdown相対リンク [説明](../gradient-descent/index.md#definition) を用いる。Git上でも辿れ、SSGは正規URLへ解決する。メタデータの prerequisites は記事ID、aliases は検索対象となる別名であり、URLの別名ではない。関連リンクは本文の必要箇所に置き、別メタデータに二重管理しない。逆リンクは生成時に導出する。
+記事間リンクは通常のMarkdown相対リンク [説明](../gradient-descent/gradient-descent.md#definition) を用いる。Git上でも辿れ、SSGは正規URLへ解決する。メタデータの prerequisites は記事ID、aliases は検索対象となる別名であり、URLの別名ではない。関連リンクは本文の必要箇所に置き、別メタデータに二重管理しない。逆リンクは生成時に導出する。
 
 ### 文献管理
 
@@ -81,7 +81,7 @@ Front Matter は次の必須フィールドを持つ。YAMLの日時暗黙型変
 
 timeline は events（配列）または events_file: events.yml のいずれか一方を持つ。各イベントは date（引用符付き YYYY / YYYY-MM / YYYY-MM-DD、実際に判明した精度）、title、sources（非空のMarkdown参照配列）、significance を必須とし、area、publication は任意。年表は日付順に生成する。map の領域・所属記事は navigation.yml を正本とする。collection の overview に map の記事IDを指定し、記事本文の「領域別の知識体系」節に各 topic のタイトル・説明・記事リンクを自動生成する。topic の code は任意の領域識別子（A1等）、include_in_map: false は索引用のトピックをマップから除外する。未公開記事は一覧・マップから除外する。
 
-通常は index.md の1ファイルで完結させ、独立して編集・再利用する意味のある大規模反復データのみ記事内の別YAMLを許す。機械可読性と人間の編集容易性を両立し、既存の書誌・履歴・関係情報を重複管理しない。
+通常は `<id>.md` の1ファイルで完結させ、独立して編集・再利用する意味のある大規模反復データのみ記事内の別YAMLを許す。機械可読性と人間の編集容易性を両立し、既存の書誌・履歴・関係情報を重複管理しない。
 
 全記事に現行の契約を適用し、旧スキーマの互換処理は持たない。
 
@@ -89,7 +89,7 @@ timeline は events（配列）または events_file: events.yml のいずれか
 
 `kind: work` では `review` オブジェクトを必須とする。他種別でも文献レビューを目的とする場合は利用できる。値はすべて非空のMarkdown文字列（YAMLの `|-` 等で複数行も記述可）とし、テンプレートに示す6キーを過不足なく持つ。該当しない事項は理由を明記する。通常の `summary` は一覧・検索用の短い概要として別の責務を持つ。
 
-具体的な記述形式は [文献解説テンプレート](../../templates/articles/work/index.md) を参照する。
+具体的な記述形式は [文献解説テンプレート](../../templates/articles/work/work.md) を参照する。
 
 閲覧側はモチベーション→着想→提案手法→実証→発見→限界の順に冒頭の表を生成する。本文で同じ表や「サマリー」見出しを手書きしない。Markdownの引用、数式、相対リンクは本文と同じ解決・検査を通す。詳細な根拠・説明は本文で扱う。執筆品質は [執筆規約](../governance/writing-standards.md) を正本とする。
 

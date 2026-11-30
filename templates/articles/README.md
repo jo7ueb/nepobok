@@ -15,4 +15,6 @@
 
 年表は [events.yml](timeline/events.yml) もコピーする。少数のイベントなら `events_file` の代わりに `events` 配列をFront Matterに置ける（併用不可）。
 
+知識マップは navigation.yml の collection.overview に記事IDを登録する。領域一覧は自動生成される。
+
 仕様・編集方針は [情報アーキテクチャ](../../docs/design/information-architecture.md)、執筆品質は [執筆規約](../../docs/governance/writing-standards.md) を参照。種別固有のキー・順序・型の検査は [article_contracts.py](../../scripts/article_contracts.py) を正本とし、テンプレートとの整合をテストする。テンプレートをコピーした後は `make validate` で検査する。

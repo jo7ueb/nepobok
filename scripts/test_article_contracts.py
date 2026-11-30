@@ -80,11 +80,30 @@ class ContractTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_contract(sample("work"), bibliography=set())
 
-    def test_legacy_is_temporary(self):
+    def test_legacy_rejected(self):
         meta = {"id": "old", "kind": "method", "schema_version": 1}
-        check_contract(meta)
         with self.assertRaises(ValueError):
-            check_contract(meta, strict=True)
+            check_contract(meta)
+
+    def test_map_generated_topics(self):
+        meta = sample("map")
+        topics = [({"code": "A1", "title": "最適化", "description": "説明"},
+                   [("gradient-descent", "勾配降下法")])]
+        ast = article_ast(meta, "## 領域別の知識体系\n\n概要\n\n## 読み進め方\n\n説明",
+                          map_topics=topics)
+        self.assertTrue(any(n.get("t") == "Link" and n["c"][2][0] == "../gradient-descent/index.md"
+                            for n in nodes(ast)))
+        with self.assertRaisesRegex(ValueError, "generated"):
+            article_ast(meta, "## 領域別の知識体系\n\n### A1 最適化", map_topics=topics)
+
+    def test_timeline_generated_date_order(self):
+        meta = sample("timeline")
+        meta["events"].append({"date": "2020-02", "title": "初期の出来事",
+                               "sources": ["[@example2026]"], "significance": "意義"})
+        ast = article_ast(meta, "## 本文\n\n説明")
+        tables = [n for n in ast["blocks"] if n["t"] == "Table"]
+        rows = tables[-1]["c"][4][0][3]
+        self.assertEqual([row[1][0][4][0]["c"][0]["c"] for row in rows], ["2020-02", "2024"])
 
     def test_wrong_section(self):
         meta = sample("concept")

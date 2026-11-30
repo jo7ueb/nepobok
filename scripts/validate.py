@@ -63,7 +63,7 @@ def metadata(path):
 
 
 def check_meta(m, aid, taxonomy):
-    require(type(m.get("schema_version")) is int and m["schema_version"] in (1, 2), f"{aid}: schema_version")
+    require(type(m.get("schema_version")) is int and m["schema_version"] == 2, f"{aid}: schema_version")
     require(m.get("id") == aid and ID.fullmatch(aid), f"{aid}: invalid id")
     require(all(string(m.get(k)) for k in ("title", "summary")), f"{aid}: missing title/summary")
     require(m.get("kind") in KINDS, f"{aid}: invalid kind")

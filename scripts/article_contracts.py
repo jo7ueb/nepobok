@@ -76,20 +76,14 @@ def check_events(aid, events):
 
 
 def check_contract(meta, *, events=None, bibliography=None, strict=False):
-    """Version 1 is temporary migration compatibility; version 2 opts into strict contracts."""
+    """Validate the current source contract. Legacy schema versions are rejected."""
     aid, kind = meta["id"], meta["kind"]
-    version = meta.get("schema_version", 1)
-    if type(version) is not int or version not in (1, 2):
+    version = meta.get("schema_version")
+    if type(version) is not int or version != 2:
         raise ValueError(f"{aid}: schema_version")
     if kind not in CONTRACTS:
         raise ValueError(f"{aid}: invalid kind")
     check_review(meta)
-    if version == 1:
-        if strict:
-            raise ValueError(f"{aid}: migration to schema_version 2 required")
-        if kind in ("map", "timeline") or (CONTRACT_KEYS - {"review"}) & set(meta) or "reviewed_works" in meta or "events_file" in meta or "events" in meta:
-            raise ValueError(f"{aid}: structured contract requires schema_version 2")
-        return
     _, section, fields = CONTRACTS[kind]
     unexpected = (CONTRACT_KEYS - {section, "review"}) & set(meta)
     if unexpected:

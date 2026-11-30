@@ -61,7 +61,7 @@ Front Matter は次の必須フィールドを持つ。YAMLの日時暗黙型変
 
 | フィールド | 型・制約 |
 | --- | --- |
-| schema_version | 整数、種別別契約は 2。1 は移行期間中のみ許容 |
+| schema_version | 整数、現行契約は 2（旧版不可） |
 | id | 不変の一意ID、ディレクトリ名と一致 |
 | title | 空でない表示名 |
 | summary | 空でない記事の要約 |
@@ -79,11 +79,11 @@ Front Matter は次の必須フィールドを持つ。YAMLの日時暗黙型変
 
 各値は非空のMarkdown文字列。長文は `|-` を推奨する。詳細な原理、数式の導出、具体例、図表、考察はMarkdown本文に残す。該当しない項目は根拠を明記し、未知の情報は捏造しない。種別別サマリーを冒頭に生成し、本文に同じ表・見出しを手書きしない。work の reviewed_works は実在するBibTeXキーの非空・重複なし配列で、対象文献を自動表示する。
 
-timeline は events（配列）または events_file: events.yml のいずれか一方を持つ。各イベントは date（引用符付き YYYY / YYYY-MM / YYYY-MM-DD、実際に判明した精度）、title、sources（非空のMarkdown参照配列）、significance を必須とし、area、publication は任意。年表は日付順に生成する。map の領域・所属記事は navigation.yml と重複管理しない。
+timeline は events（配列）または events_file: events.yml のいずれか一方を持つ。各イベントは date（引用符付き YYYY / YYYY-MM / YYYY-MM-DD、実際に判明した精度）、title、sources（非空のMarkdown参照配列）、significance を必須とし、area、publication は任意。年表は日付順に生成する。map の領域・所属記事は navigation.yml を正本とする。collection の overview に map の記事IDを指定し、記事本文の「領域別の知識体系」節に各 topic のタイトル・説明・記事リンクを自動生成する。topic の code は任意の領域識別子（A1等）、include_in_map: false は索引用のトピックをマップから除外する。未公開記事は一覧・マップから除外する。
 
 通常は index.md の1ファイルで完結させ、独立して編集・再利用する意味のある大規模反復データのみ記事内の別YAMLを許す。機械可読性と人間の編集容易性を両立し、既存の書誌・履歴・関係情報を重複管理しない。
 
-移行中のみ schema_version: 1 を既存記事に許容する。新形式の契約検査は version 2 に適用し、全記事移行後に旧版許容を撤廃する。移行完了までは #96 を閉じない。
+全記事に現行の契約を適用し、旧スキーマの互換処理は持たない。
 
 ### 文献レビューのサマリー
 

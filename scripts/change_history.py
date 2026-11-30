@@ -4,7 +4,7 @@ import re
 import subprocess
 from datetime import datetime, timedelta, timezone
 
-ARTICLE = re.compile(r"content/articles/([a-z0-9]+(?:-[a-z0-9]+)*)/(index\.md|figures/.+)$")
+ARTICLE = re.compile(r"content/articles/([a-z0-9]+(?:-[a-z0-9]+)*)/(index\.md|events\.yml|figures/.+)$")
 JST = timezone(timedelta(hours=9))
 
 

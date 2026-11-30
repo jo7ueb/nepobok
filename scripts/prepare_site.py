@@ -26,14 +26,10 @@ def article_ast(meta, body, *, events=None, map_topics=None):
     """Build one AST so all generated Markdown follows normal link/citation processing."""
     check_contract(meta, events=events)
     ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
-    version = meta.get("schema_version", 1)
-    summaries = []
-    if version == 2:
-        _, section, fields = CONTRACTS[meta["kind"]]
-        summaries.append(("サマリー", [(label, meta[section][key]) for key, label in fields]))
-    if "review" in meta and (version == 1 or meta["kind"] != "work"):
-        summaries.append(("サマリー" if not summaries else "文献レビュー",
-                          [(label, meta["review"][key]) for key, label in REVIEW_FIELDS]))
+    _, section, fields = CONTRACTS[meta["kind"]]
+    summaries = [("サマリー", [(label, meta[section][key]) for key, label in fields])]
+    if "review" in meta and meta["kind"] != "work":
+        summaries.append(("文献レビュー", [(label, meta["review"][key]) for key, label in REVIEW_FIELDS]))
     generated = []
     def markdown_blocks(value):
         cell = json.loads(pandoc(["-f", "markdown", "-t", "json"], value))
@@ -54,11 +50,11 @@ def article_ast(meta, body, *, events=None, map_topics=None):
             for value, cell in zip(values, row[1], strict=True):
                 cell[4] = markdown_blocks(value) if value else []
         return summary["blocks"]
-    if version == 2 and meta["kind"] == "work":
+    if meta["kind"] == "work":
         generated.extend(markdown_blocks("対象文献：" + " ".join(f"[@{key}]" for key in meta["reviewed_works"])))
     for heading, rows in summaries:
         generated.extend(table_blocks(heading, ("観点", "要点"), rows))
-    if version == 2 and meta["kind"] == "timeline":
+    if meta["kind"] == "timeline":
         rows = meta.get("events", events)
         generated.extend(table_blocks("年表", ("日付", "領域", "出来事", "出典", "公開形態", "意義"),
             [(e["date"], e.get("area", ""), e["title"], "\n\n".join(e["sources"]),
@@ -100,17 +96,20 @@ def article_events(meta, path):
 def navigation_maps(root):
     """Use navigation membership as the sole source of map topic lists."""
     navigation = read_yaml(root / "content/navigation.yml") or {}
-    titles = {}
+    titles, map_ids = {}, set()
     for path in sorted((root / "content/articles").glob("*/index.md")):
         meta, _ = read_article(path)
         titles[meta["id"]] = meta["title"]
+        if meta["kind"] == "map":
+            map_ids.add(meta["id"])
     maps = {}
     for collection in navigation.get("collections", []):
         aid = collection.get("overview")
-        if aid is None:
+        # Navigation also supports unpublished planning entries and ordinary overviews.
+        if aid not in map_ids:
             continue
-        if aid not in titles or aid in maps:
-            raise ValueError(f"Invalid or duplicate navigation overview: {aid}")
+        if aid in maps:
+            raise ValueError(f"Duplicate navigation map overview: {aid}")
         topics = []
         codes = set()
         for topic in collection["topics"]:
@@ -120,11 +119,19 @@ def navigation_maps(root):
                     raise ValueError(f"Invalid or duplicate topic code: {code}")
                 codes.add(code)
             members = topic["articles"]
-            if len(set(members)) != len(members) or not all(a in titles for a in members):
+            if not isinstance(members, list) or not all(isinstance(a, str) for a in members) or len(set(members)) != len(members):
                 raise ValueError(f"Invalid navigation members: {members}")
-            if code:
-                topics.append((topic, [(a, titles[a]) for a in members]))
+            include = topic.get("include_in_map", True)
+            if type(include) is not bool:
+                raise ValueError("include_in_map must be boolean")
+            published = [(a, titles[a]) for a in members if a in titles]
+            if include and published:
+                topics.append((topic, published))
+        if not topics:
+            raise ValueError(f"{aid}: no published navigation topics")
         maps[aid] = topics
+    if map_ids - maps.keys():
+        raise ValueError(f"Map articles require navigation overview: {sorted(map_ids - maps.keys())}")
     return maps
 
 
@@ -408,7 +415,7 @@ def stage(source, out, fixture=False):
     for path in sorted((source / "content/articles").glob("*/index.md")):
         meta, body = read_article(path)
         ast = article_ast(meta, body, events=article_events(meta, path),
-                          map_topics=maps.get(meta['id'], []) if meta['kind'] == 'map' and meta['id'] in maps else None)
+                          map_topics=maps.get(meta["id"]))
         math, citations = set(), set()
         for node in nodes(ast):
             if node.get("t") in ("Link", "Image"):

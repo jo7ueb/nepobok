@@ -5,6 +5,7 @@ collections:
     overview: ai-research-map
     topics:
       - title: 技術の歴史をたどる
+        include_in_map: false
         description: 深層学習の再興から現在までを年代順に把握する。
         articles:
           - ai-research-timeline

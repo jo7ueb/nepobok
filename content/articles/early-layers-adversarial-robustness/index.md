@@ -213,7 +213,6 @@ PSRはある入力変更に対する表現全体の変化の一尺度であり�
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
 - [RiFT：敵対的頑健性を維持する部分追加学習とMRC](../robust-critical-finetuning/index.md)
 - [認証付き頑健性](../certified-robustness/index.md)
+- [Wang & Cullina (2026)：層別の敵対的堅牢性評価](../wang-2026-layerwise-robustness/index.md)：層の学習条件を操作する本研究とは異なり、固定特徴の衝突とランダム射影によって後段分類器の可能性を評価する。
 
 対象は [@bakiskan2022early] の[ワークショップ公開PDF](https://advml-frontier.github.io/past/icml2022/pdf/51/CameraReady/ICML_2022_AdvML_Workshop.pdf)（22ページ）。[公式プログラム](https://advml-frontier.github.io/past/icml2022/)の採択番号51と著者を照合した。2022年7月22日のICML併設ワークショップであり、ICML本会議の採択論文として扱わない。公式ページはワークショップ採択論文をnon-archivalと記載する。調査基準日は2026-11-30。本文第1〜6節、式(2)、図2〜7、付録A.1〜A.3の説明と表1・3・11・12を確認した。他の付録表の全セル照合、コード監査、独立再現および後続研究の網羅調査は未実施。数値例、差分表、模式図は独自作成であり、原著図表画像は転載していない。
-
-- [Wang & Cullina (2026)：層別の敵対的堅牢性評価](../wang-2026-layerwise-robustness/index.md)：層の学習条件を操作する本研究とは異なり、固定特徴の衝突とランダム射影によって後段分類器の可能性を評価する。

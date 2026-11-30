@@ -200,3 +200,5 @@ Holzhausenらは、CIFAR-10の浅いモデルで、教師なし局所競合学�
 - [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)
 - [Holzhausen et al. (2025)：生物学的局所学習と敵対的頑健性の機構](../holzhausen-2025-local-learning-robustness/index.md)
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
+
+[Pospisil & Pillow (2025) の視覚野固有値スペクトル再解析](../pospisil-pillow-2025-visual-cortex-spectrum/index.md) は生物の視覚野における単一べき則の実証的根拠を再評価した。これは本論文の人工ネットワーク実験の追試ではないが、固有値指数を比較する際には推定対象・回帰区間・有限標本の影響を区別する必要がある。

@@ -136,6 +136,7 @@ collections:
           - adversarial-robustness
           - robust-critical-finetuning
           - feature-learning-and-adversarial-robustness
+          - adversarial-contrastive-learning
           - neural-network-formal-verification
           - certified-robustness
           - probability-calibration

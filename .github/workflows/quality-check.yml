@@ -80,6 +80,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/nepobok-browser" --no-save --no-package-lock playwright@1.56.1
           NODE_PATH="$RUNNER_TEMP/nepobok-browser/node_modules" node scripts/check_graph_browser.cjs
+          NODE_PATH="$RUNNER_TEMP/nepobok-browser/node_modules" node scripts/check_random_article_browser.cjs
       - name: Upload graph review screenshots
         if: always() && steps.scope.outputs.full == 'true'
         uses: actions/upload-artifact@v4

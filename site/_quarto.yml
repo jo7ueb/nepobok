@@ -4,6 +4,8 @@ project:
   resources:
     - knowledge-graph.js
     - knowledge-graph-layout.js
+    - random-article.js
+    - random-articles.json
 website:
   title: NEPOBOK
   repo-url: https://github.com/jo7ueb/nepobok

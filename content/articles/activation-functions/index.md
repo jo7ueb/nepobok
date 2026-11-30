@@ -43,6 +43,8 @@ GlorotとBengioはSigmoidの飽和や層間の信号伝播を検討した [@glor
 
 ReLUは勾配の大きさや生きたユニットの数を保証しない。GELU、SiLU、ゲート付きFFNなどは後続の設計であり、計算精度・用途との関係も別に評価する。[表現能力](../neural-network-expressivity/index.md)、[初期化](../weight-initialization/index.md)、[深層学習の再興](../deep-learning-revival/index.md)を参照。
 
+入力勾配そのものを正則化する目的では活性化関数の高階微分が重要になる。[自然入力勾配による敵対的堅牢性](../natural-input-gradients-rodriguez-munoz-2024/index.md)はReLU・GeLU・SiLUの統制比較と混合二階微分の関係を解説する。
+
 ## 調査範囲
 
 原理・例は独自の解説。参照文献は既存記事の書誌または今回確認した公開書誌・抄録に基づく。実験条件・定理の完全な精読と独立再現は未実施。

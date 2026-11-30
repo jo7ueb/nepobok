@@ -298,7 +298,7 @@ def reviewed_work_record(raw, key):
 
 
 def reviewed_work_markdown(record):
-    """Format a selected BibTeX record (Pandoc CSL JSON), not a short citation."""
+    """Render a paper-style bibliographic masthead rather than a list item."""
     names = []
     for name in record.get("author", []):
         names.append(name.get("literal") or " ".join(
@@ -308,23 +308,25 @@ def reviewed_work_markdown(record):
     year = str(dates[0][0]) if dates and dates[0] else ""
     title = record.get("title", "")
     venue = record.get("container-title") or record.get("publisher") or record.get("collection-title")
-    parts = [md_text(", ".join(names))] if names else []
+    parts = ["::: {.nepobok-reviewed-work}", "[対象文献]{.nepobok-work-label}",
+             "[**" + md_text(title) + "**]{.nepobok-work-title}"]
+    if names:
+        parts.append("[" + md_text(", ".join(names)) + "]{.nepobok-work-authors}")
+    publication = [md_text(venue)] if venue else []
     if year:
-        parts.append(f"({md_text(year)})")
-    if title:
-        parts.append("**" + md_text(title) + "**")
-    if venue:
-        parts.append(md_text(venue))
+        publication.append(md_text(year))
     details = ", ".join(md_text(record[k]) for k in ("volume", "issue", "page") if record.get(k))
     if details:
-        parts.append(details)
+        publication.append(details)
+    if publication:
+        parts.append("[" + " · ".join(publication) + "]{.nepobok-work-venue}")
     doi = record.get("DOI", "")
     url = record.get("URL") or ("https://doi.org/" + doi if doi else "")
     if url and urlsplit(url).scheme in ("https", "http") and urlsplit(url).netloc:
-        # Use a delimited Markdown destination; encode characters unsafe in it.
         safe_url = quote(url, safe=":/?#[]@!$&'()*+,;=%")
-        parts.append(link("原著", "<" + safe_url + ">"))
-    return " ".join(parts)
+        parts.append(link("原著を読む", "<" + safe_url + ">") + "{.nepobok-work-link}")
+    parts.append(":::")
+    return "\n\n".join(parts)
 
 
 def tag_id(tag):
@@ -646,8 +648,7 @@ def stage(source, out, fixture=False, *, prepared=None):
             keys = meta["reviewed_works"]
             # Replace the generated short-citation paragraph, not the canonical body.
             # Preserve selected references in the normal end bibliography via nocite.
-            work = "**対象文献**\n\n" + "\n".join(
-                "- " + reviewed_work_markdown(work_records[key]) for key in keys)
+            work = "\n\n".join(reviewed_work_markdown(work_records[key]) for key in keys)
             ast = {**ast, "blocks": parse_fragments([work])[0] + ast["blocks"][1:]}
             generated["nocite"] = " ".join(f"@{key}" for key in keys)
         body = pandoc(["-f", "json", "-t", "markdown", "--wrap=none"],

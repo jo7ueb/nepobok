@@ -22,7 +22,7 @@ ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 from article_contracts import CONTRACTS, KINDS, REVIEW_FIELDS, check_review, check_contract
 
 
-def article_ast(meta, body, *, events=None):
+def article_ast(meta, body, *, events=None, map_topics=None):
     """Build one AST so all generated Markdown follows normal link/citation processing."""
     check_contract(meta, events=events)
     ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
@@ -63,6 +63,25 @@ def article_ast(meta, body, *, events=None):
         generated.extend(table_blocks("年表", ("日付", "領域", "出来事", "出典", "公開形態", "意義"),
             [(e["date"], e.get("area", ""), e["title"], "\n\n".join(e["sources"]),
               e.get("publication", ""), e["significance"]) for e in sorted(rows, key=lambda e: e["date"])]))
+    if map_topics is not None:
+        headings = [i for i, node in enumerate(ast["blocks"])
+                    if node.get("t") == "Header" and node["c"][0] == 2
+                    and node["c"][2] == [{"t": "Str", "c": "領域別の知識体系"}]]
+        if len(headings) != 1:
+            raise ValueError(f"{meta['id']}: map requires one 領域別の知識体系 heading")
+        begin = headings[0] + 1
+        end = next((i for i in range(begin, len(ast["blocks"]))
+                    if ast["blocks"][i].get("t") == "Header" and ast["blocks"][i]["c"][0] <= 2),
+                   len(ast["blocks"]))
+        if any(node.get("t") == "Header" for node in ast["blocks"][begin:end]):
+            raise ValueError(f"{meta['id']}: map topic headings are generated from navigation.yml")
+        for topic, members in map_topics:
+            title = (topic.get("code", "") + " " + topic["title"]).strip()
+            content = "### " + md_text(title) + "\n\n" + md_text(topic["description"]) + "\n\n"
+            content += "\n".join("- " + link(name, f"../{aid}/index.md") for aid, name in members)
+            blocks = markdown_blocks(content)
+            ast["blocks"][end:end] = blocks
+            end += len(blocks)
     ast["blocks"] = generated + ast["blocks"]
     return ast
 
@@ -76,6 +95,37 @@ def article_events(meta, path):
     if not file.is_file() or file.is_symlink():
         raise ValueError(f"{meta['id']}: missing or unsafe events.yml")
     return read_yaml(file)
+
+
+def navigation_maps(root):
+    """Use navigation membership as the sole source of map topic lists."""
+    navigation = read_yaml(root / "content/navigation.yml") or {}
+    titles = {}
+    for path in sorted((root / "content/articles").glob("*/index.md")):
+        meta, _ = read_article(path)
+        titles[meta["id"]] = meta["title"]
+    maps = {}
+    for collection in navigation.get("collections", []):
+        aid = collection.get("overview")
+        if aid is None:
+            continue
+        if aid not in titles or aid in maps:
+            raise ValueError(f"Invalid or duplicate navigation overview: {aid}")
+        topics = []
+        codes = set()
+        for topic in collection["topics"]:
+            code = topic.get("code")
+            if code is not None:
+                if not isinstance(code, str) or not re.fullmatch(r"[A-Z][0-9]+", code) or code in codes:
+                    raise ValueError(f"Invalid or duplicate topic code: {code}")
+                codes.add(code)
+            members = topic["articles"]
+            if len(set(members)) != len(members) or not all(a in titles for a in members):
+                raise ValueError(f"Invalid navigation members: {members}")
+            if code:
+                topics.append((topic, [(a, titles[a]) for a in members]))
+        maps[aid] = topics
+    return maps
 
 
 def read_yaml(path):
@@ -351,12 +401,14 @@ def stage(source, out, fixture=False):
     (out / "_quarto.yml").write_text(dump_yaml(config), encoding="utf-8")
     taxonomy = read_yaml(source / "content/taxonomy.yml") or {}
     redirects = read_yaml(source / "content/redirects.yml") or {}
+    maps = navigation_maps(source)
     articles = {}
     incoming = defaultdict(set)
     relationships = set()
     for path in sorted((source / "content/articles").glob("*/index.md")):
         meta, body = read_article(path)
-        ast = article_ast(meta, body, events=article_events(meta, path))
+        ast = article_ast(meta, body, events=article_events(meta, path),
+                          map_topics=maps.get(meta['id'], []) if meta['kind'] == 'map' and meta['id'] in maps else None)
         math, citations = set(), set()
         for node in nodes(ast):
             if node.get("t") in ("Link", "Image"):

@@ -8,7 +8,8 @@ collections:
         description: 深層学習の再興から現在までを年代順に把握する。
         articles:
           - ai-research-timeline
-      - title: 深層学習と最適化
+      - code: A1
+        title: 深層学習と最適化
         description: 多層モデルが学習可能になった背景、学習安定性と最適化。
         articles:
           - deep-learning-revival
@@ -21,7 +22,8 @@ collections:
           - stochastic-gradient-optimization
           - regularization-dropout
           - neural-network-optimization-implicit-bias
-      - title: 画像・音声・動画の構造
+      - code: A2
+        title: 画像・音声・動画の構造
         description: 局所性、パッチ、集合予測、時間・空間構造。
         articles:
           - cnn-resnet-vision-transformer
@@ -31,7 +33,8 @@ collections:
           - image-segmentation
           - speech-representation-learning
           - video-spatiotemporal-learning
-      - title: 系列と反復計算
+      - code: A3
+        title: 系列と反復計算
         description: 再帰・状態空間・Attention・深さ方向の計算を区別する。
         articles:
           - attention-transformer
@@ -39,7 +42,8 @@ collections:
           - lstm-recurrent-networks
           - selective-state-space-models
           - looped-transformer
-      - title: 多様な計算構造
+      - code: A4
+        title: 多様な計算構造
         description: グラフ・発火イベント・記号知識・決定木を用いる別系統。
         articles:
           - alternative-architectures
@@ -47,7 +51,8 @@ collections:
           - spiking-neural-networks
           - neurosymbolic-learning
           - tree-ensemble-learning
-      - title: 表現学習・転移・継続学習
+      - code: B1
+        title: 表現学習・転移・継続学習
         description: 自己教師あり信号、表現再利用、変化するデータへの適応。
         articles:
           - self-supervised-contrastive-learning
@@ -57,7 +62,8 @@ collections:
           - masked-modeling
           - transfer-learning-domain-adaptation
           - continual-learning
-      - title: 生成原理
+      - code: B2
+        title: 生成原理
         description: 尤度・潜在変数・敵対的学習・score・確率経路。
         articles:
           - generative-model-density
@@ -70,7 +76,8 @@ collections:
           - score-based-generative-models
           - denoising-diffusion
           - flow-matching
-      - title: 強化学習・探索
+      - code: B3
+        title: 強化学習・探索
         description: 逐次意思決定、価値、方策、経験データとモデルによる計画。
         articles:
           - reinforcement-learning-value-policy
@@ -79,12 +86,14 @@ collections:
           - soft-actor-critic
           - offline-reinforcement-learning
           - planning-model-based-rl
-      - title: 学習原理の代替
+      - code: B4
+        title: 学習原理の代替
         description: BP・Hebbian・Feedback Alignment・Predictive Coding・ESの原理と比較条件。
         articles:
           - neural-learning-rules
           - evolution-strategies
-      - title: 言語と基盤モデル
+      - code: C1
+        title: 言語と基盤モデル
         description: 表現から大規模事前学習、計算最適性、事後学習・検索へ。
         articles:
           - language-foundation-models
@@ -98,13 +107,15 @@ collections:
           - rlhf-reward-model
           - direct-preference-optimization
           - retrieval-augmented-generation
-      - title: マルチモーダル
+      - code: C2
+        title: マルチモーダル
         description: 異種観測の表現接続、画像と言語の整合、知覚と推論。
         articles:
           - multimodal-learning
           - clip-vision-language
           - vision-language-model-architecture
-      - title: 推論・エージェント
+      - code: C3
+        title: 推論・エージェント
         description: 中間推論・探索・検証・強化学習・潜在状態・外部行動。
         articles:
           - reasoning-agents-test-time-compute
@@ -112,7 +123,8 @@ collections:
           - grpo-reasoning-reinforcement-learning
           - latent-reasoning
           - tool-use-agents
-      - title: フィジカルAI
+      - code: C4
+        title: フィジカルAI
         description: 物理環境の予測、模倣・制御、実機転移、ロボット行動生成。
         articles:
           - physical-ai-world-models
@@ -121,13 +133,15 @@ collections:
           - imitation-learning-dagger
           - vision-language-action-models
           - diffusion-policy
-      - title: 理論
+      - code: D1
+        title: 理論
         description: 関数を表現できること、学習できること、未知データで汎化することを区別する。
         articles:
           - neural-network-expressivity
           - generalization-double-descent
           - neural-tangent-kernel
-      - title: 信頼性と品質保証
+      - code: D2
+        title: 信頼性と品質保証
         description: 攻撃・防御・保証・校正・未知入力・プライバシー・公平性を独立した品質属性として扱う。
         articles:
           - ml-quality-assurance
@@ -142,7 +156,8 @@ collections:
           - out-of-distribution-detection
           - differential-privacy-learning
           - fairness-in-machine-learning
-      - title: 計算効率と計算機アーキテクチャ
+      - code: D3
+        title: 計算効率と計算機アーキテクチャ
         description: 演算・メモリ・通信・消費電力、モデルの圧縮・分割と実装。
         articles:
           - efficient-neural-computing
@@ -155,7 +170,8 @@ collections:
           - distributed-training
           - federated-learning
           - ai-accelerator-architecture
-      - title: 科学・工学への応用
+      - code: E1
+        title: 科学・工学への応用
         description: 科学的知識を取り込んだモデル、予測と介入の区別。
         articles:
           - scientific-machine-learning

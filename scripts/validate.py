@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, article_ast, article_events
+from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, article_ast, article_events, navigation_maps
 from article_contracts import check_contract
 
 
@@ -139,6 +139,7 @@ def source(root):
                 isinstance(obj, dict) and string(obj.get("title")), f"Invalid taxonomy: {key}")
         require("/" not in key or key.rsplit("/", 1)[0] in taxonomy, f"Missing taxonomy parent: {key}")
     keys = bibliography(root)
+    maps = navigation_maps(root)
     graph = {}
     article_root = root / "content/articles"
     for path in sorted(article_root.glob("*/index.md")):
@@ -148,7 +149,8 @@ def source(root):
         graph[aid] = m.get("prerequisites", [])
         events = article_events(m, path)
         check_contract(m, events=events, bibliography=keys)
-        ast = article_ast(m, body, events=events)
+        ast = article_ast(m, body, events=events,
+                          map_topics=maps.get(aid) if m['kind'] == 'map' else None)
         for node in nodes(ast):
             if node.get("t") == "Cite":
                 for cite in node["c"][0]:

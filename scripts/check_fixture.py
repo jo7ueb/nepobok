@@ -232,6 +232,11 @@ def main():
     require(has_link("kinds/work/index.html", "/knowledge/optimization-work/"), "work kind index")
     require(has_link(w, "/knowledge/derivative/#definition") and "ref-boyd2004convex" in wp.ids,
             "review Markdown link and citation resolved")
+    reviewed = wp.raw[wp.raw.index("対象文献"):wp.raw.index("モチベーション")]
+    require(all(value in reviewed for value in ("Stephen Boyd", "Lieven Vandenberghe",
+                "2004", "Convex Optimization", "Cambridge University Press",
+                "https://web.stanford.edu/~boyd/cvxbook/")) and "data-cites=" not in reviewed,
+            "full reviewed work bibliographic details displayed before summary")
     labels = ("モチベーション", "着想", "提案手法", "実証", "発見", "限界")
     positions = [wp.raw.index(label) for label in labels]
     require(positions == sorted(positions) and "table" in wp.tags and "math" in wp.classes

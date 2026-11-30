@@ -36,7 +36,7 @@ provenance:
 
 例えば画像のある画素がわずかに変わったとき、内部の特徴量が激変する分類器では分類結果も不安定になりやすい。しかし、すべての入力を同一の特徴ベクトルに写すモデルなら内部表現は完全に一定であっても分類できない。したがって必要なのは、同一クラス内での変化を抑えつつ、異なるクラスの識別に必要な方向を保存することである。
 
-原著は、マウス視覚野の活動を調べた[Stringerら（2019）](../stringer-2019-visual-cortex-geometry/index.md)、局所競合学習を提案したKrotovとHopfield（2019、[DOI](https://doi.org/10.1073/pnas.1820458116)）、スペクトルを正則化したNassarら（2020、[論文](https://proceedings.neurips.cc/paper_files/paper/2020/file/44bf89b63173d40fb39f9842e308b3f9-Paper.pdf)）を接続する。これらは原著§1における研究の系譜であり、各先行論文の独立した精読結果ではない。通常の敵対的学習との違いは[敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)を参照。
+原著は、マウス視覚野の活動を調べた[Stringerら（2019）](../stringer-2019-visual-cortex-geometry/index.md)、局所競合学習を提案したKrotovとHopfield（2019、[DOI](https://doi.org/10.1073/pnas.1820458116)）、スペクトルを正則化したNassarら（2020、[論文](https://proceedings.neurips.cc/paper_files/paper/2020/file/44bf89b63173d40fb39f9842e308b3f9-Paper.pdf)）を接続する。これらは原著§1における研究の系譜である。Nassarらの介入実験については [個別レビュー](../nassar-2020-spectral-regularization/index.md) を参照。MNISTでの改善と本研究のCIFAR-10での結果を比較する際は、データ・モデル・正則化対象を区別する必要がある。通常の敵対的学習との違いは[敵対的攻撃・防御・頑健性評価](../adversarial-robustness/index.md)を参照。
 
 ## ネットワークと学習則
 

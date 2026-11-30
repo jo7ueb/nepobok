@@ -22,6 +22,14 @@
         const id = others[Math.floor(Math.random() * others.length)];
         window.location.assign(new URL("knowledge/" + id + "/", root).href);
       });
+      // Article navigation belongs to the site header, never to the article body.
+      if (current) {
+        const navbar = document.querySelector("#quarto-header .navbar .navbar-container");
+        if (!navbar) return;
+        const anchor = [...navbar.children].find(element =>
+          element.matches("#quarto-search, .navbar-toggler, .navbar-collapse"));
+        navbar.insertBefore(button, anchor || null);
+      }
       button.disabled = false;
       button.hidden = false;
     } catch {

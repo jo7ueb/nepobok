@@ -23,6 +23,59 @@ KINDS = {"concept": "概念・原理", "method": "手法", "work": "文献解説
          "survey": "総説・年表", "guide": "実践・手順"}
 
 
+REVIEW_FIELDS = (
+    ("motivation", "モチベーション"),
+    ("insight", "着想"),
+    ("proposed_method", "提案手法"),
+    ("validation", "実証"),
+    ("findings", "発見"),
+    ("limitations", "限界"),
+)
+
+
+def check_review(meta):
+    """Validate the conditional source contract, also when building without make validate."""
+    aid = meta["id"]
+    if "review" not in meta:
+        if meta["kind"] == "work":
+            raise ValueError(f"{aid}: missing review")
+        return
+    review = meta["review"]
+    expected = {key for key, _ in REVIEW_FIELDS}
+    if not isinstance(review, dict) or set(review) != expected:
+        raise ValueError(f"{aid}: review must contain exactly {', '.join(sorted(expected))}")
+    for key, _ in REVIEW_FIELDS:
+        value = review[key]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{aid}: review.{key} must be a nonempty Markdown string")
+
+
+def article_ast(meta, body):
+    """Build one Pandoc AST so summary citations, links and math follow normal processing."""
+    check_review(meta)
+    ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
+    if "review" not in meta:
+        return ast
+    if any(node.get("t") == "Header" and node["c"][0] == 2
+           and node["c"][2] == [{"t": "Str", "c": "サマリー"}]
+           for node in nodes(ast)):
+        raise ValueError(f"{meta['id']}: サマリー heading is generated from review")
+    # Generate a table skeleton in Pandoc rather than interpolating Markdown into
+    # pipe cells: literal pipes, multiline blocks, math and citations stay intact.
+    skeleton = "## サマリー\n\n| 観点 | 要点 |\n| --- | --- |\n"
+    skeleton += "".join(f"| {label} | placeholder |\n" for _, label in REVIEW_FIELDS)
+    summary = json.loads(pandoc(["-f", "markdown", "-t", "json"], skeleton))
+    table = next(block for block in summary["blocks"] if block["t"] == "Table")
+    rows = table["c"][4][0][3]
+    for (key, _), row in zip(REVIEW_FIELDS, rows, strict=True):
+        cell = json.loads(pandoc(["-f", "markdown", "-t", "json"], meta["review"][key]))
+        if cell["meta"] or not cell["blocks"]:
+            raise ValueError(f"{meta['id']}: review.{key} has no Markdown content or contains metadata")
+        row[1][1][4] = cell["blocks"]
+    ast["blocks"] = summary["blocks"] + ast["blocks"]
+    return ast
+
+
 def read_yaml(path):
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
@@ -301,7 +354,7 @@ def stage(source, out, fixture=False):
     relationships = set()
     for path in sorted((source / "content/articles").glob("*/index.md")):
         meta, body = read_article(path)
-        ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
+        ast = article_ast(meta, body)
         math, citations = set(), set()
         for node in nodes(ast):
             if node.get("t") in ("Link", "Image"):

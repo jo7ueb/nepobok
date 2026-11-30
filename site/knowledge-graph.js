@@ -102,7 +102,7 @@
     level="neighborhood";page=0;select(n,true);refreshView();transitionView();
   }
   function refreshView(){
-    hover=null;filter.value=domain;
+    hover=null;canvas.style.cursor="grab";filter.value=domain;
     clusterChooser.replaceChildren();option(clusterChooser,"","階層を選択して探索");
     relations.replaceChildren();option(relations,"","集約関係の根拠を表示");
     relationBox.hidden=true;clusterLinks=[];
@@ -136,7 +136,8 @@
     back.disabled=level==="domain";clusterChooser.hidden=!isCluster;relations.hidden=!clusterLinks.length;
     previous.hidden=next.hidden=total<=PAGE;previous.disabled=page===0;next.disabled=(page+1)*PAGE>=total;
     if(total>PAGE)path.textContent+=" ("+(page+1)+"/"+Math.ceil(total/PAGE)+")";
-    legend.textContent=isCluster?"円の大きさ：記事数　矢印の太さ：関係数（複数所属は重複し得る）":"実線：参照　破線：前提知識　矢印：参照元 → 参照先";
+    path.title=path.textContent;
+    legend.textContent=isCluster?"円：記事数　線幅：関係数　破線：前提（複数所属は重複）":"実線：参照　破線：前提知識　矢印：参照元 → 参照先";
     updateHint();refreshOptions();invalidate();
   }
   button("＋",()=>zoom(1.24),tools).setAttribute("aria-label","拡大");
@@ -279,7 +280,9 @@
         const gradient=ctx.createRadialGradient(p.x-p.r*.25,p.y-p.r*.3,0,p.x,p.y,p.r);
         gradient.addColorStop(0,color(n));gradient.addColorStop(1,"#18233f");ctx.fillStyle=gradient;
         ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle=color(n);ctx.lineWidth=1.4;ctx.stroke();
-        ctx.globalAlpha=dim?.24:.95;ctx.fillStyle="#fff";ctx.font="600 "+Math.max(9,Math.min(14,p.r*.8))+"px system-ui, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(n.count),p.x,p.y);ctx.textAlign="left";
+        ctx.globalAlpha=dim?.24:.95;ctx.fillStyle="#fff";ctx.font="600 "+Math.max(9,Math.min(14,p.r*.8))+"px system-ui, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+        const count=String(n.count);if(ctx.measureText(count).width<=p.r*1.7)ctx.fillText(count,p.x,p.y);
+        ctx.textAlign="left";
       }else{ctx.fill();ctx.shadowBlur=0;}
       if(hot){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,Math.PI*2);ctx.stroke();}
     }

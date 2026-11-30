@@ -202,6 +202,7 @@ Dinhらはこの種の再スケーリング対称性を用い、1隠れ層のReL
 
 ## 関連知識
 
+- [Wang et al. (NeurIPS 2024)：層間協調と敵対的堅牢性](../wang-2024-layer-co-correlation/index.md)：隣接層のヤコビ行列の整合と学習ダイナミクスの個別レビュー。
 - [AI研究全体マップ](../ai-research-map/index.md)
 - [BPと代替学習則](../neural-learning-rules/index.md)
 - [ニューラルネットワークの表現能力](../neural-network-expressivity/index.md)

@@ -1,6 +1,6 @@
 # 静的サイトジェネレータの比較選定
 
-対象: [Issue #6](https://github.com/nepo-lab/nepobok/issues/6)  
+対象: [Issue #6](https://github.com/jo7ueb/nepobok/issues/6)  
 調査基準日: 2026-11-28  
 状態: Quarto採用決定（2026-11-28、オーナー承認。実装検証は #7）
 

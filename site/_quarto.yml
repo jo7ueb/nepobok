@@ -6,7 +6,7 @@ project:
     - knowledge-graph-layout.js
 website:
   title: NEPOBOK
-  repo-url: https://github.com/nepo-lab/nepobok
+  repo-url: https://github.com/jo7ueb/nepobok
   repo-branch: trunk
   search: true
   navbar:

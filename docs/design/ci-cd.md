@@ -8,7 +8,7 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 
 1. Cloudflare Workers & Pages → Create → Start with Hello World! でWorker名 nepobok を作成（既存の場合は再作成しない）。
 2. アカウントのAPI Tokensで名前 nepobok-deploy のトークンを発行。Specified Workersで nepobok のみを選び、Editorを付与する。Entire Account やPages Write、DNS編集は不要。
-3. GitHub [Repository secrets](https://github.com/nepo-lab/nepobok/settings/secrets/actions) に CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID を登録。Account IDはCloudflareのアカウント識別子でありZone IDとは異なる。値をチャットやログに貼らない。
+3. GitHub [Repository secrets](https://github.com/jo7ueb/nepobok/settings/secrets/actions) に CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID を登録。Account IDはCloudflareのアカウント識別子でありZone IDとは異なる。値をチャットやログに貼らない。
 4. 本PRのレビュー・マージ後、Deploymentのdeployジョブを確認する。失敗時はWorker名、トークン対象、シークレット名・Account IDを確認する。権限を広げて回避しない。
 5. 初回公開成功後、CloudflareのWorker → Domains & routes → Add → Custom domain で nepobok.yendo.info を追加する。既存DNSとの競合を確認し、HTTPSで閲覧する。カスタムドメインはWranglerから変更しない。
 
@@ -40,7 +40,7 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 
 ## Dockerイメージの再利用（#81）
 
-開発用 `ghcr.io/nepo-lab/nepobok-dev` と公開用 `ghcr.io/nepo-lab/nepobok-deploy` を独立させる。タグは `<arch>-<SHA-256>` で、識別方式の版、種類、対象プラットフォーム、Dockerfile、.dockerignore、および開発用のみ scripts/requirements.txt の内容を含む。COPY等の入力を追加する場合は同時に scripts/prepare-image.sh の入力一覧を更新する。latestは使わない。ベースは現行のPython 3.12 / Node 22 Debian Bookworm系列のタグを維持する（可変タグであり完全な再現性は保証しない）。新規ビルド時は --pull で更新し、既存ハッシュのイメージは再利用する。ベース・OS依存のセキュリティ更新は対応するDockerfileのFROM更新または更新日コメントをコミットして明示的にキーを変更する。将来のdigest固定は実際のマルチアーキテクチャdigestを確認して行う。Quarto、PyYAML、Wranglerの既存バージョン固定は維持する。
+開発用 `ghcr.io/jo7ueb/nepobok-dev` と公開用 `ghcr.io/jo7ueb/nepobok-deploy` を独立させる。タグは `<arch>-<SHA-256>` で、識別方式の版、種類、対象プラットフォーム、Dockerfile、.dockerignore、および開発用のみ scripts/requirements.txt の内容を含む。COPY等の入力を追加する場合は同時に scripts/prepare-image.sh の入力一覧を更新する。latestは使わない。ベースは現行のPython 3.12 / Node 22 Debian Bookworm系列のタグを維持する（可変タグであり完全な再現性は保証しない）。新規ビルド時は --pull で更新し、既存ハッシュのイメージは再利用する。ベース・OS依存のセキュリティ更新は対応するDockerfileのFROM更新または更新日コメントをコミットして明示的にキーを変更する。将来のdigest固定は実際のマルチアーキテクチャdigestを確認して行う。Quarto、PyYAML、Wranglerの既存バージョン固定は維持する。
 
 - ローカルはDockerのみで従来のmake操作を利用可能。対象のローカルタグにプラットフォームと入力ラベルが一致すれば再利用し、違えばビルドする。DOCKER_DEFAULT_PLATFORMはlinux/amd64またはlinux/arm64を指定可能。未指定ならDockerサーバーのアーキテクチャを使う。明示的に再作成する場合はローカルイメージを削除する（CIの登録済みタグは変更しない）。
 - Quality Checkは packages: read のGITHUB_TOKENで取得を試み、取得できなければ検証対象のソースからローカルビルドする。PR由来のビルドはGHCRに登録しない。forkのトークンも読み取り専用で、Cloudflare資格情報をこのworkflowに渡さない。既存のartifact名と資格情報の境界は維持し、検査範囲は変更内容に応じて選択する。

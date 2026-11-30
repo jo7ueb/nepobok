@@ -11,6 +11,9 @@
   const hierarchy=KG3D.hierarchy(data);
   let level='domain', theme='', page=0, viewItems=[], viewEdges=[], clusterLinks=[];
   const PAGE=150;
+  // Preserve the blurred article-level landing scene, bounded for large sites.
+  const landingItems=items.slice(0,PAGE),landingIds=new Set(landingItems.map(n=>n.id));
+  const landingEdges=edges.filter(e=>landingIds.has(e.source)&&landingIds.has(e.target));
   const el=(tag,text,parent=root)=>{
     const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n;
   };
@@ -236,14 +239,14 @@
   function draw(){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
     const near=new Set(selected?[selected.id,...incident.get(selected.id).map(e=>e.source===selected.id?e.target:e.source)]:[]);
-    const active=viewItems;
+    const active=exploring?viewItems:landingItems;
     const projections=new Map();
     for(const n of active){
       const p=KG3D.project(n.p,cam,w,h);
       p.n=n;p.r=Math.max(3.5,Math.min(12,(n.hub?10:4.6+Math.sqrt(n.degree)*.65)*p.scale));projections.set(n.id,p);
     }
     drawn=[...projections.values()].sort((a,b)=>a.depth-b.depth);
-    for(const e of viewEdges){
+    for(const e of exploring?viewEdges:landingEdges){
       const a=projections.get(e.source),b=projections.get(e.target);if(!a||!b)continue;
       const emphasized=selected&&(e.source===selected.id||e.target===selected.id);
       arrow(a,b,e.type==="prerequisite"?"#c4b5fd":"#8ca3bc",e.type==="prerequisite",emphasized?.9:selected?.10:.23);

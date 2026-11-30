@@ -660,8 +660,8 @@ def stage(source, out, fixture=False, *, prepared=None):
         # Preserve normal body semantics; Quarto handles citations, figures and math.
         random_button = (
             "```{=html}\n"
-            f'<button type="button" id="nepobok-random-article" class="btn btn-outline-primary" '
-            f'data-current-article="{escape(aid, quote=True)}" hidden disabled>次のおまかせ記事</button>\n'
+            f'<button type="button" id="nepobok-random-article" class="btn btn-outline-primary nepobok-random-nav" '
+            f'data-current-article="{escape(aid, quote=True)}" title="別の公開記事をランダムに読む" lang="en" hidden disabled>Surprise me!</button>\n'
             "<script src='../../random-article.js' defer></script>\n```")
         sections = [article_classification(meta, taxonomy), "", random_button, "", body.rstrip(), "",
                     "::: {.nepobok-article-meta}", ""]

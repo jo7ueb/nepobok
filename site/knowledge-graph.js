@@ -45,6 +45,8 @@
   for(const [d,label] of Object.entries(data.domains))if(items.some(n=>n.domains.includes(d)))option(filter,d,label);
   const navigation=el("div","",hud);navigation.className="kg-controls";
   const back=button("← 上の階層",up,navigation);
+  const trail=[];
+  const previousVisit=button("↶ 探索履歴",returnVisit,navigation);previousVisit.setAttribute("aria-label","直前の探索地点に戻る");previousVisit.disabled=true;
   const path=el("span","",navigation);path.className="kg-path";path.setAttribute("aria-live","polite");
   const clusterChooser=el("select","",navigation);clusterChooser.setAttribute("aria-label","階層を選択");
   const previous=button("前のページ",()=>{page--;refreshView();},navigation);
@@ -73,7 +75,25 @@
   relations.addEventListener("change",()=>{relationPage=0;showRelation();});
   clusterChooser.addEventListener("change",()=>{const n=viewItems.find(n=>n.id===clusterChooser.value);if(n)drill(n);});
   const tools=el("div","",hud);tools.className="kg-tools";
-  function zoom(f){cancelFlight();cam.zoom=Math.max(.32,Math.min(4.5,cam.zoom*f));invalidate();}
+  // A deliberate zoom across a threshold enters the pointed-at node or returns
+  // to the parent. Ordinary zoom/pan remains available between thresholds.
+  function zoom(f,target=null,semantic=true){
+    cancelFlight();const proposed=cam.zoom*f;
+    if(semantic&&f>1&&proposed>=1.65&&target&&viewItems.includes(target)&&(target.cluster||target!==selected)){drill(target);return true;}
+    if(semantic&&f<1&&proposed<=.58&&level!=="domain"){up();return true;}
+    cam.zoom=Math.max(.32,Math.min(4.5,proposed));invalidate();return false;
+  }
+  function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage};}
+  function remember(){
+    trail.push(snapshot());if(trail.length>50)trail.shift();previousVisit.disabled=false;
+  }
+  function returnVisit(){
+    const entry=trail.pop();if(!entry)return;
+    ({level,domain,theme,page,focus}=entry);selected=byId.get(entry.selected)||null;relatedPage=0;search.value=entry.search;cam=entry.cam;
+    refreshView();paintPanel();
+    if(entry.relation!==""&&clusterLinks[Number(entry.relation)]){relations.value=entry.relation;relationPage=entry.relationPage;showRelation();}
+    previousVisit.disabled=!trail.length;transitionView(null,true);
+  }
   let flight=null;
   function cancelFlight(){flight=null;}
   function finishFlight(){if(flight){cam=flight.to;flight=null;}}
@@ -108,6 +128,7 @@
   }
   function up(){
     if(level==="domain")return;
+    remember();
     if(level==="neighborhood"){level="articles";focus=false;}
     else if(level==="articles"){level="theme";selected=null;focus=false;}
     else if(level==="theme"){level="domain";domain="";theme="";selected=null;focus=false;}
@@ -116,14 +137,15 @@
   }
   function drill(n){
     const origin=originFor(n);
+    if(n.cluster)remember();
     if(level==="domain"){domain=n.key;level="theme";}
     else if(level==="theme"){theme=n.key;level="articles";}
     else {openArticle(n);return;}
     selected=null;focus=false;page=0;cam=initial();refreshView();paintPanel();transitionView(origin);
   }
   function openArticle(n){
-    if(!n||n.cluster)return;
-    const origin=originFor(n);
+    if(!n||n.cluster||level==="neighborhood"&&n===selected)return;
+    remember();const origin=originFor(n);
     if(!n.domains.includes(domain))domain=n.domains[0];
     const choices=hierarchy.clusters("theme",domain);
     if(!choices.some(c=>c.id===theme&&c.members.has(n.id)))theme=choices.find(c=>c.members.has(n.id))?.id||"";
@@ -170,7 +192,7 @@
     legend.textContent=isCluster?"円：記事数　線幅：関係数　破線：前提（複数所属は重複）":"実線：参照　破線：前提知識　矢印：参照元 → 参照先";
     updateHint();refreshOptions();invalidate();
   }
-  button("＋",()=>zoom(1.24),tools).setAttribute("aria-label","拡大");
+  button("＋",()=>zoom(1.24,hover||null),tools).setAttribute("aria-label","拡大");
   button("−",()=>zoom(1/1.24),tools).setAttribute("aria-label","縮小");
   button("↺ Reset",reset,tools);
   const orbit=el("div","",tools);orbit.className="kg-orbit";
@@ -180,7 +202,7 @@
   const hint=el("div","",hud);hint.className="kg-hint";
   hint.title="背景ドラッグ：回転　ノードドラッグ：移動　Shift＋ドラッグ：パン　ホイール／ピンチ：拡大縮小";
   const guidance={domain:"分野を選んで知識の世界へ。",theme:"テーマを選んで深掘りする。",articles:"記事を選んでつながりをたどる。",neighborhood:"関係する記事を選んで探索を続ける。"};
-  function updateHint(){hint.textContent=hover?hover.title+" — "+(hover.cluster?"選択して探索":"選択して関連記事へ"):guidance[level]+"　｜　ドラッグで回転・拡大縮小は ±";}
+  function updateHint(){hint.textContent=hover?hover.title+" — "+(hover.cluster?"選択・拡大して探索":"選択・拡大して関連記事へ"):guidance[level]+"　｜　縮小で上の階層へ";}
   const legend=el("div","実線：参照　破線：前提知識　矢印：参照元 → 参照先",hud);legend.className="kg-legend";
   const panel=el("aside");panel.className="kg-panel";panel.hidden=true;panel.setAttribute("aria-label","選択した知識");
   const close=button("×",()=>{if(level==="neighborhood")up();select(null);},panel);close.className="kg-close";close.setAttribute("aria-label","詳細を閉じる");
@@ -207,7 +229,7 @@
   search.addEventListener("input",refreshOptions);
   search.addEventListener("keydown",e=>{if(e.key==="Enter"&&chooser.options.length>1){openArticle(byId.get(chooser.options[1].value));}});
   chooser.addEventListener("change",()=>{if(chooser.value)openArticle(byId.get(chooser.value));});
-  filter.addEventListener("change",()=>{domain=filter.value;level=domain?"theme":"domain";theme="";page=0;cam=initial();select(null);refreshView();transitionView();});
+  filter.addEventListener("change",()=>{remember();domain=filter.value;level=domain?"theme":"domain";theme="";page=0;cam=initial();select(null);refreshView();transitionView();});
   function centerOn(n){if(n){cam.center=[0,0,0];cam.panX=0;cam.panY=0;cam.zoom=1;}else cam=initial();}
   function select(n,center=false){
     if(selected!==n)relatedPage=0;
@@ -236,7 +258,7 @@
     if((relatedPage+1)*30<list.length)button("次の直接関係",()=>{relatedPage++;paintPanel();},el("li","",related));
     accessible.textContent=selected.title+"、直接の関係 "+list.length+" 件";
   }
-  function reset(){cancelFlight();cam=initial();domain="";theme="";level="domain";page=0;filter.value="";search.value="";select(null);refreshView();}
+  function reset(){cancelFlight();trail.length=0;previousVisit.disabled=true;cam=initial();domain="";theme="";level="domain";page=0;filter.value="";search.value="";select(null);refreshView();}
   function rotate(y,p){cancelFlight();cam.yaw+=y;cam.pitch=Math.max(-Math.PI/2+.02,Math.min(Math.PI/2-.02,cam.pitch+p));invalidate();}
   function enter(){
     exploring=true;root.classList.add("kg-exploring");hero.hidden=true;hud.hidden=false;
@@ -356,7 +378,7 @@
     }
     ctx.globalAlpha=1;counter.textContent=active.length+(level==="domain"||level==="theme"?" clusters":" articles")+" · "+viewEdges.length+" links";
   }
-  const pointers=new Map();let moved=false,prevPinch=0,dragNode=null;
+  const pointers=new Map();let moved=false,prevPinch=0,dragNode=null,pinchTransition=false,wheelUntil=0;
   function hit(x,y){
     for(const p of [...drawn].reverse()){
       if(p.label&&x>=p.label.x&&x<=p.label.x+p.label.w&&y>=p.label.y&&y<=p.label.y+p.label.h)return p.n;
@@ -367,8 +389,8 @@
   canvas.addEventListener("pointerdown",e=>{
     if(!exploring||e.button>2)return;
     cancelFlight();
-    if(!pointers.size){moved=false;prevPinch=0;const p=coords(e);dragNode=e.button===0&&!e.shiftKey?hit(p.x,p.y):null;}
-    pointers.set(e.pointerId,coords(e));canvas.setPointerCapture(e.pointerId);canvas.classList.add("kg-dragging");
+    if(!pointers.size){moved=false;prevPinch=0;pinchTransition=false;const p=coords(e);dragNode=e.button===0&&!e.shiftKey?hit(p.x,p.y):null;}
+    pointers.set(e.pointerId,coords(e));if(pointers.size>1){moved=true;dragNode=null;}canvas.setPointerCapture(e.pointerId);canvas.classList.add("kg-dragging");
   });
   canvas.addEventListener("pointermove",e=>{
     if(!exploring)return;
@@ -378,8 +400,9 @@
     if(Math.hypot(dx,dy)>1)moved=true;
     if(pointers.size===2){
       const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y);
-      if(prevPinch&&dist>0)zoom(dist/prevPinch);prevPinch=dist;moved=true;
-    }else if(e.shiftKey||e.buttons===2||e.buttons===4){cam.panX+=dx;cam.panY+=dy;invalidate();}
+      if(prevPinch&&dist>0&&!pinchTransition){const target=hit((a.x+b.x)/2,(a.y+b.y)/2);pinchTransition=zoom(dist/prevPinch,target);}
+      prevPinch=dist;moved=true;
+    }else if(pinchTransition){return;}else if(e.shiftKey||e.buttons===2||e.buttons===4){cam.panX+=dx;cam.panY+=dy;invalidate();}
     else if(dragNode&&moved){
       const position=scenePosition(dragNode),scale=KG3D.project(position,cam,w,h).scale;
       const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
@@ -397,11 +420,12 @@
   for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,release);
   canvas.addEventListener("pointerleave",()=>{hover=null;updateHint();invalidate();});
   canvas.addEventListener("contextmenu",e=>e.preventDefault());
-  canvas.addEventListener("wheel",e=>{if(exploring){e.preventDefault();zoom(Math.exp(-e.deltaY*.001));}},{passive:false});
+  canvas.addEventListener("wheel",e=>{if(exploring){e.preventDefault();if(performance.now()<wheelUntil)return;const p=coords(e);if(zoom(Math.exp(-e.deltaY*.001),hit(p.x,p.y)))wheelUntil=performance.now()+400;}},{passive:false});
   canvas.addEventListener("dblclick",e=>{const p=coords(e),n=hit(p.x,p.y);if(n&&!n.cluster)openArticle(n);});
   root.addEventListener("keydown",e=>{
     if(!exploring||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
     if(e.key==="Escape"){e.preventDefault();level!=="domain"?up():leave();}
+    else if(e.altKey&&e.key==="ArrowLeft"){e.preventDefault();returnVisit();}
   });
   new ResizeObserver(resize).observe(root);document.addEventListener("visibilitychange",invalidate);
   reduced.addEventListener?.("change",()=>{if(reduced.matches)finishFlight();invalidate();});

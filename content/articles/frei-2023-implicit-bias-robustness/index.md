@@ -159,7 +159,7 @@ $$
 =\frac{|f(x)|}{\|w\|_2}=\sqrt{\frac{d}{k}}.
 $$
 
-$u$ は決定境界上の候補点、distは最短ユークリッド距離である。後半の等式は、境界に向けて法線 $w$ と平行に進むのが最短であることから得られる。例えば $d=10000,k=100$ なら距離は10で、$k=1$ なら100となる。どの中心も正しく分類されるのに、利用する方向を合成すると境界までの距離が短くなる。
+$u$ は決定境界上の候補点、distは最短ユークリッド距離である。後半の等式は、境界に向けて法線 $w$ と平行に進むのが最短であることから得られる。例えば $d=10000,k=100$ なら距離は10で、$k=4$ なら50となる。どの中心も正しく分類されるのに、利用する方向を合成すると境界までの距離が短くなる。
 
 この計算は説明用の線形モデルであり、原著のKKT点が線形であることを証明するものでも、仮定2.2の全条件を満たす有限実験でもない。原著の§3.1は式3–4を用いてクラスタ内の正相関がクラスタ間の小さな干渉より優勢であることを示し、§4.1は同じ条件から複数クラスタ方向に対する感応性を導く。活性領域が変化する非線形モデルでこの結論を成立させるのが定理4.2の役割である。
 
@@ -174,7 +174,7 @@ $u$ は決定境界上の候補点、distは最短ユークリッド距離であ
 | [Li et al. (ICLR 2025)](https://proceedings.iclr.cc/paper_files/paper/2025/hash/948106cb5a114684a64c89a1e517e3fe-Abstract-Conference.html) | 直交中心を持つクラスタ、離散勾配降下、細粒度教師信号 | 特徴平均化という学習ダイナミクスを解析し、クラスタ識別を教師として与えることで堅牢性を改善する結果。人工データ・MNIST・CIFAR-10の実験も報告 |
 | [Li & Li (ICLR 2025)](../adversarial-training-feature-learning-li-2025/index.md) | 構造化パッチ分布と2層CNN、通常学習と敵対的学習 | 弱い信号の優先獲得と、敵対的学習で強い信号が獲得される機構を比較。分布・モデル・摂動ノルムが異なる |
 
-比較の根拠はMin & VidalおよびLi et al.の公式抄録、Li & Liの関連記事である。特徴平均化論文はBinghui Li、Zhixuan Pan、Kaifeng Lyu、Jian Liの4著者であり、Binghui LiとYuanzhi Liによる敵対的学習論文とは別文献である。後続研究の定理・全実験条件はここでは照合していないので、定量的性能を直接比較しない。
+比較の根拠はMin & VidalおよびLi et al.の公式抄録、Li & Liの[公式抄録](https://proceedings.iclr.cc/paper_files/paper/2025/hash/b7032a9d960ebb6bcf1ce9d73b5861f0-Abstract-Conference.html)と関連記事である。特徴平均化論文はBinghui Li、Zhixuan Pan、Kaifeng Lyu、Jian Liの4著者であり、Binghui LiとYuanzhi Liによる敵対的学習論文とは別文献である。後続研究の定理・全実験条件はここでは照合していないので、定量的性能を直接比較しない。
 
 ## 限界と検証すべき問い
 
@@ -193,7 +193,7 @@ $u$ は決定境界上の候補点、distは最短ユークリッド距離であ
 - Spencer Frei, Gal Vardi, Peter L. Bartlett, Nathan Srebro, *The Double-Edged Sword of Implicit Bias: Generalization vs. Robustness in ReLU Networks*, NeurIPS 2023, Vol. 36. DOI: [10.52202/075280-0389](https://doi.org/10.52202/075280-0389), [会議版PDF](https://proceedings.neurips.cc/paper_files/paper/2023/file/1c26c389d60ec419fd24b5fee5b35796-Paper-Conference.pdf), [arXiv:2303.01456](https://arxiv.org/abs/2303.01456)。
 - Hancheng Min, René Vidal, *Can Implicit Bias Imply Adversarial Robustness?*, ICML 2024, PMLR 235, pp.35687–35718。
 - Binghui Li, Zhixuan Pan, Kaifeng Lyu, Jian Li, *Feature Averaging: An Implicit Bias of Gradient Descent Leading to Non-Robustness in Neural Networks*, ICLR 2025。
-- Binghui Li, Yuanzhi Li, *Adversarial Training Can Provably Improve Robustness: Theoretical Analysis of Feature Learning Process Under Structured Data*, ICLR 2025（個別レビューを参照）。
+- Binghui Li, Yuanzhi Li, *Adversarial Training Can Provably Improve Robustness: Theoretical Analysis of Feature Learning Process Under Structured Data*, ICLR 2025（[公式抄録](https://proceedings.iclr.cc/paper_files/paper/2025/hash/b7032a9d960ebb6bcf1ce9d73b5861f0-Abstract-Conference.html)および個別レビューを参照）。
 
 調査基準日：2026-12-01。NeurIPS会議版の§2–4、式1–4、仮定2.2、定理2.1・3.1・4.1・4.2および§4.1の証明方針を照合した。正式な補遺の証明を一行ずつ再検証する監査、査読コメントの調査、独立再現、後続研究の網羅的探索は未実施である。査読済み会議論文であることと、証明を独立検証済みであることは異なる。原著図表の転載は行っていない。
 

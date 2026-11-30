@@ -154,6 +154,10 @@ CIFAR-10とTiny-ImageNetを対象に、教師あり学習、対照学習（SimCL
 
 構造化パッチ分布では、通常損失を小さくする頑健・非頑健の解が共存していても、指定の通常勾配降下が非頑健な解を選ぶことが示された。敵対的学習の結果と成立条件、実画像実験の限界は [個別文献レビュー](../adversarial-training-feature-learning-li-2025/index.md) を参照 [@li2025adversarial-feature-learning, secs. 3–6]。
 
+### 活性化と解選択：Min & Vidal（ICML 2024）
+
+小集団が直交する分布では、平均方向だけを使う分類器と個別の中心方向を使う多項式ReLU分類器で頑健性が異なる。活性化と重み正規化によって通常の勾配学習の初期整列を変える研究である。構成した解の頑健性は定理で示されたが、通常学習の全収束は予想であり、MNISTでの改善は経験的な結果である。[個別文献レビュー](../implicit-bias-adversarial-robustness-min-2024/index.md) [@min2024implicit-robustness, secs. 3–5] を参照。
+
 ## 主要文献の比較
 
 | 文献 | 研究の役割 | 確認範囲・制約 |

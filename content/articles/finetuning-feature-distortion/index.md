@@ -3,10 +3,23 @@ schema_version: 1
 id: finetuning-feature-distortion
 title: "Kumarら：追加学習による学習済み特徴表現の変容とLP-FT"
 summary: "二層線形モデルの学習ダイナミクスを通じて、分類器と特徴抽出器の同時更新が分布外性能を損なう条件を理解する。"
-kind: method
+kind: work
 domains: [artificial-intelligence, mathematics]
 aliases: [LP-FT, feature distortion]
 tags: [転移学習, fine-tuning, 分布外汎化]
+review:
+  motivation: |-
+    転移先の訓練分布に適応する全層更新が、未知の分布で不利になるのはなぜか
+  insight: |-
+    新しい分類器に合わせて既存の特徴抽出器も更新される過程に注目する
+  proposed_method: |-
+    分類器だけを先に学ぶLinear Probing（LP）の後に全体を更新するLP-FT
+  validation: |-
+    二層線形回帰の定理3.3・命題3.7と10の分布シフトにおける画像分類実験
+  findings: |-
+    良い初期特徴と大きな分布シフトの下では全層更新よりLPが有利になり得る。LP-FTは比較条件の平均で両者を上回る
+  limitations: |-
+    理論は線形回帰・勾配流・部分空間の仮定に依存し、敵対的頑健性への直接の保証ではない
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,17 +27,6 @@ provenance:
     - tool: ChatGPT
       model: GPT-6.2
 ---
-
-## サマリー
-
-| 観点 | 要点 |
-| --- | --- |
-| モチベーション | 転移先の訓練分布に適応する全層更新が、未知の分布で不利になるのはなぜか |
-| 着想 | 新しい分類器に合わせて既存の特徴抽出器も更新される過程に注目する |
-| 提案手法 | 分類器だけを先に学ぶLinear Probing（LP）の後に全体を更新するLP-FT |
-| 実証 | 二層線形回帰の定理3.3・命題3.7と10の分布シフトにおける画像分類実験 |
-| 発見 | 良い初期特徴と大きな分布シフトの下では全層更新よりLPが有利になり得る。LP-FTは比較条件の平均で両者を上回る |
-| 限界 | 理論は線形回帰・勾配流・部分空間の仮定に依存し、敵対的頑健性への直接の保証ではない |
 
 原著は Kumar, Raghunathan, Jones, Ma, Liang (ICLR 2022) [@kumar2022finetuning]。以下の導出は原著第3節を理解するための独自解説である。
 

@@ -3,10 +3,23 @@ schema_version: 1
 id: adversarially-robust-transfer-learning
 title: "Shafahiら：敵対的頑健性の転移と特徴表現の蒸留"
 summary: "敵対的学習済み特徴の固定と通常入力による追加学習を比較し、頑健性の喪失を抑える特徴蒸留の意味を理解する。"
-kind: method
+kind: work
 domains: [artificial-intelligence, information-security, mathematics]
 aliases: [Adversarially Robust Transfer Learning, LwF]
 tags: [敵対的頑健性, 転移学習, fine-tuning]
+review:
+  motivation: |-
+    転移先で高コストの敵対的学習を繰り返さずに頑健な分類器を作りたい
+  insight: |-
+    敵対的学習によって得た中間特徴を再利用し、追加学習時にその変容を抑える
+  proposed_method: |-
+    特徴抽出器の固定、または特徴表現を対象としたLearning without Forgetting（LwF）
+  validation: |-
+    CIFAR上の末端ブロック再初期化、ImageNetからの転移、特徴蒸留の比較（図1、表4・5）
+  findings: |-
+    末端だけの通常学習でも頑健性を維持できる条件がある一方、広い範囲の再学習では喪失する場合がある
+  limitations: |-
+    固定と再初期化の効果は分離されておらず、特徴蒸留は頑健性の数学的保証ではない
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,17 +27,6 @@ provenance:
     - tool: ChatGPT
       model: GPT-6.2
 ---
-
-## サマリー
-
-| 観点 | 要点 |
-| --- | --- |
-| モチベーション | 転移先で高コストの敵対的学習を繰り返さずに頑健な分類器を作りたい |
-| 着想 | 敵対的学習によって得た中間特徴を再利用し、追加学習時にその変容を抑える |
-| 提案手法 | 特徴抽出器の固定、または特徴表現を対象としたLearning without Forgetting（LwF） |
-| 実証 | CIFAR上の末端ブロック再初期化、ImageNetからの転移、特徴蒸留の比較（図1、表4・5） |
-| 発見 | 末端だけの通常学習でも頑健性を維持できる条件がある一方、広い範囲の再学習では喪失する場合がある |
-| 限界 | 固定と再初期化の効果は分離されておらず、特徴蒸留は頑健性の数学的保証ではない |
 
 原著は Shafahiら（ICLR 2020）[@shafahi2020adversarially]。
 

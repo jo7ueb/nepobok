@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history
+from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history, tag_id, article_classification
 
 SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
@@ -101,6 +101,26 @@ def main():
         require(has_link(f"domains/{domain}/index.html", "/knowledge/gradient-descent/"),
                 "domain membership: " + domain)
     require(has_link("kinds/method/index.html", "/knowledge/gradient-descent/"), "kind index")
+    require("nepobok-classification" in gp.classes and
+            has_link(g, "/kinds/method/") and
+            has_link(g, "/domains/mathematics/optimization/") and
+            has_link(g, "/domains/artificial-intelligence/learning/"),
+            "article classification links")
+    topic = tag_id("数値最適化")
+    require(has_link(g, f"/tags/{topic}/") and
+            has_link(f"tags/{topic}/index.html", "/knowledge/gradient-descent/") and
+            has_link("tags/index.html", f"/tags/{topic}/") and
+            has_link("articles/index.html", "/tags/"), "topic navigation")
+    require(tag_id("a/b") != tag_id("a-b") and re.fullmatch(r"[0-9a-f]{64}", tag_id("../数値最適化")),
+            "topic identifiers are path-safe and distinct")
+    sample = article_classification({"kind": "work", "domains": ["example"],
+                                     "tags": ["<tag>", "<tag>", " "]},
+                                    {"example": {"title": "<domain>"}})
+    require(sample.count('nepobok-chip-topic"') == 1 and "&lt;tag&gt;" in sample
+            and "&lt;domain&gt;" in sample, "classification deduplication and escaping")
+    sample = article_classification({"kind": "concept", "domains": ["example"]},
+                                    {"example": {"title": "Example"}})
+    require('nepobok-chip-topic"' not in sample, "no empty topic chip")
     credits = read_credits(ROOT / "credits.yml")
     founder = credits["founder"]
     require(founder["name_ja"] in (ROOT / "README.md").read_text(encoding="utf-8"), "README names the project founder")
@@ -159,7 +179,7 @@ def main():
     require(any(s.endswith("knowledge-graph.js") for s in home.scripts) and
             (SITE / "knowledge-graph.js").is_file(), "local graph script published")
     graph_nodes = {n["id"]: n for n in home.graph["nodes"]}
-    require(set(graph_nodes) == {"gradient-descent", "derivative"}, "graph uses only canonical fixture articles")
+    require(set(graph_nodes) == {"gradient-descent", "derivative", "optimization-work"}, "graph uses only canonical fixture articles")
     require(all(n["url"] == f"knowledge/{aid}/index.html" and (SITE / n["url"]).is_file()
                 for aid, n in graph_nodes.items()), "all graph node URLs exist")
     require(all(n["title"] and n["summary"] and n["kind"] for n in graph_nodes.values()),
@@ -171,6 +191,7 @@ def main():
     require({(e["source"], e["target"], e["type"]) for e in home.graph["edges"]} == {
         ("gradient-descent", "derivative", "reference"),
         ("gradient-descent", "derivative", "prerequisite"),
+        ("optimization-work", "derivative", "reference"),
     }, "graph distinguishes actual directed reference and prerequisite relationships")
     require("NEPOBOK is Evidence-based, Principle-Oriented Body of Knowledge" in home.raw,
             "formal project name retained on home")
@@ -205,7 +226,16 @@ def main():
     require(has_link("articles/index.html", "/domains/") and
             has_link("articles/index.html", "/kinds/"), "secondary browse indexes")
     require(not has_link("domains/index.html", "/domains/education/"), "empty domain omitted")
-    require(not has_link("kinds/index.html", "/kinds/work/"), "empty kind omitted")
+    require(not has_link("kinds/index.html", "/kinds/guide/"), "empty kind omitted")
+    w = "knowledge/optimization-work/index.html"
+    wp = page(w)
+    require(has_link("kinds/work/index.html", "/knowledge/optimization-work/"), "work kind index")
+    require(has_link(w, "/knowledge/derivative/#definition") and "ref-boyd2004convex" in wp.ids,
+            "review Markdown link and citation resolved")
+    labels = ("モチベーション", "着想", "提案手法", "実証", "発見", "限界")
+    positions = [wp.raw.index(label) for label in labels]
+    require(positions == sorted(positions) and "table" in wp.tags and "math" in wp.classes
+            and "複数段落も許容する" in wp.raw, "generated review table order and Markdown")
     require((SITE / "domains/education/index.html").is_file() and
             (SITE / "kinds/work/index.html").is_file(), "existing index URLs retained")
     require("nepobok-article-meta" in gp.classes, "article metadata presentation wrapper")

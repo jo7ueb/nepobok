@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Stage a Quarto website from canonical NEPOBOK Markdown and BibTeX."""
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -18,8 +19,61 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 FIXTURE = ROOT / "docs/examples/architecture-fixture"
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-KINDS = {"concept": "概念・原理", "method": "手法", "work": "研究成果",
-         "survey": "レビュー・年表", "guide": "実践・手順"}
+KINDS = {"concept": "概念・原理", "method": "手法", "work": "文献解説・研究成果",
+         "survey": "総説・年表", "guide": "実践・手順"}
+
+
+REVIEW_FIELDS = (
+    ("motivation", "モチベーション"),
+    ("insight", "着想"),
+    ("proposed_method", "提案手法"),
+    ("validation", "実証"),
+    ("findings", "発見"),
+    ("limitations", "限界"),
+)
+
+
+def check_review(meta):
+    """Validate the conditional source contract, also when building without make validate."""
+    aid = meta["id"]
+    if "review" not in meta:
+        if meta["kind"] == "work":
+            raise ValueError(f"{aid}: missing review")
+        return
+    review = meta["review"]
+    expected = {key for key, _ in REVIEW_FIELDS}
+    if not isinstance(review, dict) or set(review) != expected:
+        raise ValueError(f"{aid}: review must contain exactly {', '.join(sorted(expected))}")
+    for key, _ in REVIEW_FIELDS:
+        value = review[key]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{aid}: review.{key} must be a nonempty Markdown string")
+
+
+def article_ast(meta, body):
+    """Build one Pandoc AST so summary citations, links and math follow normal processing."""
+    check_review(meta)
+    ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
+    if "review" not in meta:
+        return ast
+    if any(node.get("t") == "Header" and node["c"][0] == 2
+           and node["c"][2] == [{"t": "Str", "c": "サマリー"}]
+           for node in nodes(ast)):
+        raise ValueError(f"{meta['id']}: サマリー heading is generated from review")
+    # Generate a table skeleton in Pandoc rather than interpolating Markdown into
+    # pipe cells: literal pipes, multiline blocks, math and citations stay intact.
+    skeleton = "## サマリー\n\n| 観点 | 要点 |\n| --- | --- |\n"
+    skeleton += "".join(f"| {label} | placeholder |\n" for _, label in REVIEW_FIELDS)
+    summary = json.loads(pandoc(["-f", "markdown", "-t", "json"], skeleton))
+    table = next(block for block in summary["blocks"] if block["t"] == "Table")
+    rows = table["c"][4][0][3]
+    for (key, _), row in zip(REVIEW_FIELDS, rows, strict=True):
+        cell = json.loads(pandoc(["-f", "markdown", "-t", "json"], meta["review"][key]))
+        if cell["meta"] or not cell["blocks"]:
+            raise ValueError(f"{meta['id']}: review.{key} has no Markdown content or contains metadata")
+        row[1][1][4] = cell["blocks"]
+    ast["blocks"] = summary["blocks"] + ast["blocks"]
+    return ast
 
 
 def read_yaml(path):
@@ -129,6 +183,29 @@ def md_text(value):
 
 def link(label, target):
     return f"[{md_text(label)}]({target})"
+
+
+def tag_id(tag):
+    # Stable ASCII path for the exact UTF-8 tag; never interpret tags as paths.
+    return hashlib.sha256(tag.encode("utf-8")).hexdigest()
+
+
+def article_classification(meta, taxonomy):
+    entries = [("kind", KINDS[meta["kind"]], "../../kinds/" + meta["kind"] + "/index.html")]
+    entries.extend(("domain", taxonomy[d]["title"], "../../domains/" + d + "/index.html")
+                   for d in meta["domains"])
+    entries.extend(("topic", tag, "../../tags/" + tag_id(tag) + "/index.html")
+                   for tag in dict.fromkeys(meta.get("tags", [])) if tag.strip())
+    links = "".join(
+        f'<a class="nepobok-chip nepobok-chip-{kind}" href="{escape(href, quote=True)}">'
+        f'{escape(label)}</a>' for kind, label, href in entries)
+    # Links are present in the static document even if JS is unavailable.
+    # Move into the native Quarto title block without replacing its template.
+    return ('```{=html}\n<nav id="nepobok-article-classification" '
+            'class="nepobok-classification" aria-label="記事の分類">' + links + '</nav>\n'
+            '<script>(function(){const n=document.getElementById("nepobok-article-classification");'
+            'const h=document.getElementById("title-block-header");'
+            'if(n&&h)h.prepend(n);})();</script>\n```')
 
 
 def read_article(path):
@@ -277,7 +354,7 @@ def stage(source, out, fixture=False):
     relationships = set()
     for path in sorted((source / "content/articles").glob("*/index.md")):
         meta, body = read_article(path)
-        ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
+        ast = article_ast(meta, body)
         math, citations = set(), set()
         for node in nodes(ast):
             if node.get("t") in ("Link", "Image"):
@@ -296,6 +373,13 @@ def stage(source, out, fixture=False):
             incoming[dest].add(meta["id"])
             relationships.add((meta["id"], dest, "prerequisite"))
         articles[meta["id"]] = (meta, path, ast, math, citations)
+    topic_members = defaultdict(set)
+    for aid, (meta, *_) in articles.items():
+        for tag in meta.get("tags", []):
+            if tag.strip():
+                topic_members[tag].add(aid)
+    if len({tag_id(tag) for tag in topic_members}) != len(topic_members):
+        raise ValueError("Topic tag URL collision")
     events, histories = ([], {}) if fixture else collect(ROOT, repository_branch)
     stage_history(out, articles, repository_url, events)
     if set(incoming) - set(articles):
@@ -386,7 +470,8 @@ def stage(source, out, fixture=False):
                + listing(articles, "../knowledge/")
                + "\n\n## 絞り込み\n\n"
                + "- " + link("分野", "../domains/index.qmd") + "\n"
-               + "- " + link("記事種別", "../kinds/index.qmd"))
+               + "- " + link("記事種別", "../kinds/index.qmd")
+               + ("\n- " + link("トピックタグ", "../tags/index.qmd") if topic_members else ""))
 
     for aid, (meta, path, ast, math, citations) in articles.items():
         dest = out / "knowledge" / aid
@@ -407,10 +492,8 @@ def stage(source, out, fixture=False):
         body = pandoc(["-f", "json", "-t", "markdown", "--wrap=none"],
                       json.dumps(ast, ensure_ascii=False))
         # Preserve normal body semantics; Quarto handles citations, figures and math.
-        sections = [body.rstrip(), "", "::: {.nepobok-article-meta}", "", "## 分類", ""]
-        sections.extend("- " + link(taxonomy[d]["title"], "../../domains/" + d + "/index.qmd")
-                        for d in meta["domains"])
-        sections.append("- " + link(KINDS[meta["kind"]], "../../kinds/" + meta["kind"] + "/index.qmd"))
+        sections = [article_classification(meta, taxonomy), "", body.rstrip(), "",
+                    "::: {.nepobok-article-meta}", ""]
         if meta.get("prerequisites"):
             sections.extend(["", "## 前提知識", ""] +
                             ["- " + article_link(a) for a in meta["prerequisites"]])
@@ -462,6 +545,13 @@ def stage(source, out, fixture=False):
                "\n".join("- " + link(label, kind + "/index.qmd") for kind, label in KINDS.items()
                          if any(m["kind"] == kind for m, *_ in articles.values()))
                or "記事は準備中です。")
+    for tag, members in sorted(topic_members.items()):
+        write_page(out / "tags" / tag_id(tag) / "index.qmd",
+                   {"title": tag, "toc": False},
+                   listing(members, "../../knowledge/"))
+    write_page(out / "tags/index.qmd", {"title": "トピックタグから探す", "toc": False},
+               "\n".join("- " + link(tag, tag_id(tag) + "/index.qmd") + f"（{len(members)}件）"
+                         for tag, members in sorted(topic_members.items())) or "タグは準備中です。")
     if fixture:
         with (out / "index.qmd").open("a", encoding="utf-8") as f:
             f.write("\n> 検証用サイトです。正式な公開サイトではありません。\n")

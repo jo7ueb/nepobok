@@ -3,10 +3,23 @@ schema_version: 1
 id: robust-linear-initialization
 title: "Huaら：敵対的転移学習における分類器の初期化（RoLI）"
 summary: "頑健な事前学習表現を利用し、敵対的線形プロービングで分類器を初期化してから追加学習する意味を検討する。"
-kind: method
+kind: work
 domains: [artificial-intelligence, information-security, mathematics]
 aliases: [RoLI, Robust Linear Initialization, adversarial linear probing]
 tags: [敵対的頑健性, 転移学習, fine-tuning]
+review:
+  motivation: |-
+    転移先の敵対的頑健性が事前学習モデルと新しい分類器のどちらの初期化に依存するかを知りたい
+  insight: |-
+    固定した頑健な特徴で先に分類器を整え、特徴の適応と既存頑健性の利用を分ける
+  proposed_method: |-
+    敵対的線形プロービング後に敵対的追加学習を行うRobust Linear Initialization（RoLI）
+  validation: |-
+    ViT・Swin、6種の更新方式、5種類の転移先でPGDとAutoAttackを用いた比較（図3・4、表2・3）
+  findings: |-
+    部分更新では頑健な事前学習が特に重要であり、分類器の初期化を変えるだけでもその後の性能が異なる
+  limitations: |-
+    転移先でも敵対的学習を行うため、通常学習だけによる頑健性維持・獲得を保証しない
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,17 +27,6 @@ provenance:
     - tool: ChatGPT
       model: GPT-6.2
 ---
-
-## サマリー
-
-| 観点 | 要点 |
-| --- | --- |
-| モチベーション | 転移先の敵対的頑健性が事前学習モデルと新しい分類器のどちらの初期化に依存するかを知りたい |
-| 着想 | 固定した頑健な特徴で先に分類器を整え、特徴の適応と既存頑健性の利用を分ける |
-| 提案手法 | 敵対的線形プロービング後に敵対的追加学習を行うRobust Linear Initialization（RoLI） |
-| 実証 | ViT・Swin、6種の更新方式、5種類の転移先でPGDとAutoAttackを用いた比較（図3・4、表2・3） |
-| 発見 | 部分更新では頑健な事前学習が特に重要であり、分類器の初期化を変えるだけでもその後の性能が異なる |
-| 限界 | 転移先でも敵対的学習を行うため、通常学習だけによる頑健性維持・獲得を保証しない |
 
 原著は Huaら（CVPR 2024）[@hua2024initialization]。
 

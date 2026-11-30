@@ -105,7 +105,7 @@ async function main(){
       assert.match(await hint.textContent(),/記事を選んで/);
       async function checkArticleScene(centered=false){
         await page.waitForFunction(()=>{
-          const count=document.querySelector(".kg-counter").textContent.match(/^(\\d+) articles/);
+          const count=document.querySelector(".kg-counter").textContent.match(/^(\d+) articles/);
           return count&&Number(count[1])>0&&window.__kgFrame?.length===Number(count[1]);
         });
         const frame=await page.evaluate(()=>window.__kgFrame);

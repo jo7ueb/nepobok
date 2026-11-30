@@ -35,6 +35,7 @@ jobs:
             # Trust GitHub's run metadata, not a PR-produced artifact manifest.
             jq -e --arg repo "$GITHUB_REPOSITORY" '
               .workflow_run.event == "pull_request" and
+              (.workflow_run.conclusion != "skipped" and .workflow_run.conclusion != "cancelled") and
               .workflow_run.head_repository.full_name == $repo
             ' "$GITHUB_EVENT_PATH" >/dev/null || exit 0
             branch=$(jq -er '.workflow_run.head_branch' "$GITHUB_EVENT_PATH")
@@ -44,7 +45,7 @@ jobs:
             pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
               -f state=open -f base=trunk -f "head=${GITHUB_REPOSITORY%%/*}:$branch" |
               jq -r --arg repo "$GITHUB_REPOSITORY" --arg head "$head" '
-                [.[] | select(.head.repo.full_name == $repo and .head.sha == $head)]
+                [.[] | select(.head.repo.full_name == $repo and .head.sha == $head and .draft == false)]
                 | if length == 1 then .[0].number else empty end')
             [[ -n "$pr" ]] || exit 0
             operation=publish
@@ -96,7 +97,7 @@ jobs:
             echo 'action=cleanup' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          jq -e --arg head "$HEAD_SHA" '.state == "open" and .head.sha == $head' <<< "$pr" >/dev/null || exit 0
+          jq -e --arg head "$HEAD_SHA" '.state == "open" and .draft == false and .head.sha == $head' <<< "$pr" >/dev/null || exit 0
           run_id=$(jq -er '.workflow_run.id' "$GITHUB_EVENT_PATH")
           attempt=$(jq -er '.workflow_run.run_attempt' "$GITHUB_EVENT_PATH")
           # Ignore superseded reruns and older runs for the same head.

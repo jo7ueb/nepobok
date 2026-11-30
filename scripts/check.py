@@ -30,16 +30,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--incremental", action="store_true",
                         help="reuse validated output for local/PR builds only")
+    parser.add_argument("--site-only", action="store_true",
+                        help="validate and render the actual site without tooling regression tests")
     args = parser.parse_args()
     with timed("total"):
         # Use the same interpreter for tests and site preparation.
-        with timed("unit tests"):
-            suite = unittest.TestSuite()
-            for pattern in ("test_change_history.py", "test_review_summary.py", "test_article_contracts.py"):
-                suite.addTests(unittest.TestLoader().discover(str(ROOT / "scripts"), pattern=pattern))
-            if not unittest.TextTestRunner().run(suite).wasSuccessful():
-                raise SystemExit(1)
-        for root, name in ((FIXTURE, "fixture"), (ROOT, "site")):
+        if not args.site_only:
+            with timed("unit tests"):
+                suite = unittest.TestSuite()
+                for pattern in ("test_change_history.py", "test_review_summary.py", "test_article_contracts.py"):
+                    suite.addTests(unittest.TestLoader().discover(str(ROOT / "scripts"), pattern=pattern))
+                if not unittest.TextTestRunner().run(suite).wasSuccessful():
+                    raise SystemExit(1)
+        targets = ((ROOT, "site"),) if args.site_only else ((FIXTURE, "fixture"), (ROOT, "site"))
+        for root, name in targets:
             out = BUILD / name
             with timed(f"{name}: source validation and AST preparation"):
                 prepared = source(root)

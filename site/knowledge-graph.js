@@ -26,7 +26,7 @@
   if(!ctx){canvas.remove();return;}
   const veil=el("div");veil.className="kg-veil";veil.setAttribute("aria-hidden","true");
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  let exploring=false,selected=null,hover=null,focus=false,domain="",w=1,h=1,dpr=1,drawn=[],raf=0,last=0;
+  let exploring=false,selected=null,hover=null,hoverEdge=null,edgeTargets=[],focus=false,domain="",w=1,h=1,dpr=1,drawn=[],raf=0,last=0;
   const initial=()=>({yaw:.35,pitch:-.19,zoom:1,panX:0,panY:0,center:[0,0,0]});
   let cam=initial();
   const palette=["#a5b4fc","#7dd3fc","#5eead4","#f9a8d4","#fcd34d","#c4b5fd","#86efac","#fdba74"];
@@ -59,9 +59,13 @@
     relationBox.replaceChildren();
     const link=clusterLinks[Number(relations.value)];
     relationBox.hidden=relations.value===""||!link||!exploring;
+    updateHint();invalidate();
     if(relationBox.hidden)return;
     button("× 閉じる",()=>{relations.value="";showRelation();},relationBox);
-    el("h2",link.count+" 件の実在する関係",relationBox);
+    el("div","集約関係の根拠",relationBox).className="kg-category";
+    const source=viewItems.find(n=>n.id===link.source),target=viewItems.find(n=>n.id===link.target);
+    el("h2",source.title+" → "+target.title,relationBox);
+    el("p",link.count+" 件の実在する関係",relationBox).className="kg-relation-total";
     el("p","同一関係は複数の所属先の組に現れることがあります。",relationBox);
     for(const e of link.relations.slice(relationPage*30,(relationPage+1)*30)){
       const row=el("p","",relationBox);
@@ -72,6 +76,7 @@
     if(relationPage>0)button("前の関係",()=>{relationPage--;showRelation();},relationBox);
     if((relationPage+1)*30<link.count)button("次の関係",()=>{relationPage++;showRelation();},relationBox);
   }
+  function openRelation(link){const i=clusterLinks.indexOf(link);if(i<0)return;relations.value=String(i);relationPage=0;hoverEdge=null;showRelation();}
   relations.addEventListener("change",()=>{relationPage=0;showRelation();});
   clusterChooser.addEventListener("change",()=>{const n=viewItems.find(n=>n.id===clusterChooser.value);if(n)drill(n);});
   const tools=el("div","",hud);tools.className="kg-tools";
@@ -152,7 +157,7 @@
     level="neighborhood";page=0;cam=initial();select(n,true);refreshView();transitionView(origin);
   }
   function refreshView(){
-    cancelFlight();drawn=[];hover=null;canvas.style.cursor="grab";filter.value=domain;
+    cancelFlight();drawn=[];edgeTargets=[];hover=null;hoverEdge=null;canvas.style.cursor="grab";filter.value=domain;
     clusterChooser.replaceChildren();option(clusterChooser,"","階層を選択して探索");
     relations.replaceChildren();option(relations,"","集約関係の根拠を表示");
     relationBox.hidden=true;clusterLinks=[];
@@ -202,7 +207,10 @@
   const hint=el("div","",hud);hint.className="kg-hint";
   hint.title="背景ドラッグ：回転　ノードドラッグ：移動　Shift＋ドラッグ：パン　ホイール／ピンチ：拡大縮小";
   const guidance={domain:"分野を選んで知識の世界へ。",theme:"テーマを選んで深掘りする。",articles:"記事を選んでつながりをたどる。",neighborhood:"関係する記事を選んで探索を続ける。"};
-  function updateHint(){hint.textContent=hover?hover.title+" — "+(hover.cluster?"選択・拡大して探索":"選択・拡大して関連記事へ"):guidance[level]+"　｜　縮小で上の階層へ";}
+  function updateHint(){
+    if(hoverEdge){const a=viewItems.find(n=>n.id===hoverEdge.source),b=viewItems.find(n=>n.id===hoverEdge.target);hint.textContent=a.title+" → "+b.title+" · "+hoverEdge.count+"件の根拠を見る";return;}
+    hint.textContent=hover?hover.title+" — "+(hover.cluster?"選択・拡大して探索":"選択・拡大して関連記事へ"):guidance[level]+"　｜　縮小で上の階層へ";
+  }
   const legend=el("div","実線：参照　破線：前提知識　矢印：参照元 → 参照先",hud);legend.className="kg-legend";
   const panel=el("aside");panel.className="kg-panel";panel.hidden=true;panel.setAttribute("aria-label","選択した知識");
   const close=button("×",()=>{if(level==="neighborhood")up();select(null);},panel);close.className="kg-close";close.setAttribute("aria-label","詳細を閉じる");
@@ -314,7 +322,8 @@
     const projections=new Map();
     const activeEdges=exploring?viewEdges:landingEdges;
     const highlighted=hover||selected;
-    const connected=new Set(highlighted?[highlighted.id]:[]);
+    const chosenEdge=hoverEdge||(!relationBox.hidden?clusterLinks[Number(relations.value)]:null);
+    const connected=new Set(highlighted?[highlighted.id]:chosenEdge?[chosenEdge.source,chosenEdge.target]:[]);
     if(highlighted)for(const e of activeEdges){if(e.source===highlighted.id)connected.add(e.target);if(e.target===highlighted.id)connected.add(e.source);}
     const maxCount=Math.max(1,...active.map(n=>n.count||0));
     const articleScale=Math.min(1,Math.sqrt(32/Math.max(1,active.length)));
@@ -327,15 +336,25 @@
       projections.set(n.id,p);
     }
     drawn=[...projections.values()].sort((a,b)=>a.depth-b.depth);
+    edgeTargets=[];
     for(const e of activeEdges){
       const a=projections.get(e.source),b=projections.get(e.target);if(!a||!b)continue;
-      const emphasized=highlighted&&(e.source===highlighted.id||e.target===highlighted.id);
+      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+      if(exploring&&e.count&&len>a.r+b.r+18){
+        const start=a.r/len,end=1-(b.r+3)/len;
+        edgeTargets.push({e,x1:a.x+dx*start,y1:a.y+dy*start,x2:a.x+dx*end,y2:a.y+dy*end});
+      }
+      const emphasized=highlighted?(e.source===highlighted.id||e.target===highlighted.id):e===chosenEdge;
       const weight=e.count?Math.min(3,1+Math.log2(e.count)*.35):1;
-      arrow(a,b,e.type==="prerequisite"?"#c4b5fd":"#8ca3bc",e.type==="prerequisite",emphasized?.95:highlighted?.09:exploring?.42:.23,weight);
+      arrow(a,b,e.type==="prerequisite"?"#c4b5fd":"#8ca3bc",e.type==="prerequisite",emphasized?.95:(highlighted||chosenEdge)?.09:exploring?.42:.23,weight);
+      if(e===chosenEdge&&len>a.r+b.r+18){
+        const x=(a.x+b.x)/2,y=(a.y+b.y)/2;ctx.globalAlpha=1;ctx.fillStyle="#252d50";ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#c4b5fd";ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle="#fff";ctx.font="600 10px system-ui, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(e.count),x,y);ctx.textAlign="left";
+      }
     }
     ctx.setLineDash([]);
     for(const p of drawn){
-      const n=p.n,hot=n===selected||n===hover,dim=highlighted&&!connected.has(n.id);
+      const n=p.n,hot=n===selected||n===hover,dim=(highlighted||chosenEdge)&&!connected.has(n.id);
       ctx.globalAlpha=hot?1:dim?.24:.9;ctx.fillStyle=color(n);
       if(hot||n.hub){ctx.shadowColor=color(n);ctx.shadowBlur=hot?20:11;}
       ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
@@ -370,7 +389,7 @@
       const rect={x,y,w:tw,h:th};
       if(!hot&&occupied.some(o=>x<o.x+o.w+4&&x+tw+4>o.x&&y<o.y+o.h+3&&y+th+3>o.y))continue;
       occupied.push(rect);p.label=rect;
-      ctx.globalAlpha=hot?1:highlighted&&!connected.has(p.n.id)?.30:.94;
+      ctx.globalAlpha=hot?1:(highlighted||chosenEdge)&&!connected.has(p.n.id)?.30:.94;
       ctx.fillStyle=hot?"#252746":"#101929";ctx.fillRect(x,y,tw,th);
       if(exploring||hot){ctx.fillStyle=color(p.n);ctx.fillRect(x,y,2,th);}
       ctx.fillStyle=hot?"#fff":"#e2e8f0";ctx.textBaseline="top";
@@ -385,6 +404,13 @@
       if(Math.hypot(p.x-x,p.y-y)<=Math.max(12,p.r+6))return p.n;
     }return null;
   }
+  function hitRelation(x,y){
+    let best=null,distance=9;
+    for(const t of edgeTargets){const dx=t.x2-t.x1,dy=t.y2-t.y1,d2=dx*dx+dy*dy;if(!d2)continue;
+      const k=Math.max(0,Math.min(1,((x-t.x1)*dx+(y-t.y1)*dy)/d2));const d=Math.hypot(x-t.x1-k*dx,y-t.y1-k*dy);
+      if(d<distance){distance=d;best=t.e;}
+    }return best;
+  }
   function coords(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
   canvas.addEventListener("pointerdown",e=>{
     if(!exploring||e.button>2)return;
@@ -395,7 +421,7 @@
   canvas.addEventListener("pointermove",e=>{
     if(!exploring)return;
     const p=coords(e),old=pointers.get(e.pointerId);
-    if(!old){const n=hit(p.x,p.y);if(n!==hover){hover=n;canvas.style.cursor=n?"pointer":"grab";updateHint();invalidate();}return;}
+    if(!old){const n=hit(p.x,p.y),e=n?null:hitRelation(p.x,p.y);if(n!==hover||e!==hoverEdge){hover=n;hoverEdge=e;canvas.style.cursor=n||e?"pointer":"grab";updateHint();invalidate();}return;}
     const dx=p.x-old.x,dy=p.y-old.y;pointers.set(e.pointerId,p);
     if(Math.hypot(dx,dy)>1)moved=true;
     if(pointers.size===2){
@@ -414,11 +440,11 @@
   });
   function release(e){
     const had=pointers.has(e.pointerId);pointers.delete(e.pointerId);prevPinch=0;
-    if(had&&!moved&&!pointers.size&&e.type==="pointerup"){const p=coords(e);const n=hit(p.x,p.y);if(n)drill(n);else if(level!=="neighborhood")select(null);}
+    if(had&&!moved&&!pointers.size&&e.type==="pointerup"){const p=coords(e);const n=hit(p.x,p.y),link=n?null:hitRelation(p.x,p.y);if(n)drill(n);else if(link)openRelation(link);else if(level!=="neighborhood")select(null);}
     if(!pointers.size){dragNode=null;canvas.classList.remove("kg-dragging");}
   }
   for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,release);
-  canvas.addEventListener("pointerleave",()=>{hover=null;updateHint();invalidate();});
+  canvas.addEventListener("pointerleave",()=>{hover=null;hoverEdge=null;updateHint();invalidate();});
   canvas.addEventListener("contextmenu",e=>e.preventDefault());
   canvas.addEventListener("wheel",e=>{if(exploring){e.preventDefault();if(performance.now()<wheelUntil)return;const p=coords(e);if(zoom(Math.exp(-e.deltaY*.001),hit(p.x,p.y)))wheelUntil=performance.now()+400;}},{passive:false});
   canvas.addEventListener("dblclick",e=>{const p=coords(e),n=hit(p.x,p.y);if(n&&!n.cluster)openArticle(n);});

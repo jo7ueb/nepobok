@@ -3,6 +3,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+concurrency:
+  group: nepobok-quality-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 permissions:
   contents: read
   packages: read
@@ -27,7 +30,17 @@ jobs:
           if ! printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
             echo '::warning::GHCR login failed; using anonymous pull or local build'
           fi
+      - name: Restore same-PR render cache
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/cache@v4
+        with:
+          path: build/render-cache
+          key: nepobok-render-v1-${{ runner.os }}-${{ runner.arch }}-pr-${{ github.event.pull_request.number }}-${{ github.sha }}
+          restore-keys: |
+            nepobok-render-v1-${{ runner.os }}-${{ runner.arch }}-pr-${{ github.event.pull_request.number }}-
       - run: make check
+        env:
+          INCREMENTAL_RENDER: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && '1' || '0' }}
       - name: Test knowledge graph and reader in Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/nepobok-browser" --no-save --no-package-lock playwright@1.56.1

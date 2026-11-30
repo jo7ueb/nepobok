@@ -68,3 +68,7 @@ GitHub ActionsとDockerでビルド・検査し、Wranglerで既存Cloudflare Wo
 情報アーキテクチャに沿った必須項目、分類、来歴整合性、引用キー、PandocによるBibTeX解析、DOI/arXiv識別子、前提循環、リダイレクト、生成HTMLのリンク・アンカー、fixtureの数式・図表・検索索引を検査する。外部リンクの到達性、引用内容の妥当性、ブラウザの描画・検索精度、公開の権利・機密性は機械検査のみでは保証できない。実サイトの確認は #7 と #10 に記録する。
 
 公式資料：[静的アセット](https://developers.cloudflare.com/workers/static-assets/)、[Workers権限](https://developers.cloudflare.com/workers/authorization/workers/)、[Wranglerコマンド](https://developers.cloudflare.com/workers/wrangler/commands/workers/)、[カスタムドメイン](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)。
+
+## 増分レンダリング（#99）
+
+`make check INCREMENTAL_RENDER=1` は生成QMDの内容と共有入力を照合し、ページ集合・Front Matter・共有設定・書誌・資産・ツールチェーンが同じで、変更が8ページ以内の場合だけ増分レンダリングする。初回、ページ追加・削除、共有入力変更、増分失敗は全生成。全記事のソース検査および生成HTMLのリンク検査は省略しない。キャッシュは `build/render-cache/` の生成物のみで、`make clean` で消去する。品質検査の同一リポジトリ・同一PR内でのみActions cacheを利用し、本番Deploymentでは使わず全生成する。新pushで同じPRの旧品質検査を取り消す。実測に基づき8ページ閾値は見直す。

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Run all quality gates, sharing validated source ASTs with site generation."""
+import argparse
 import subprocess
+from render_site import render
 import sys
 import unittest
 from contextlib import contextmanager
@@ -25,6 +27,10 @@ def timed(label):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--incremental", action="store_true",
+                        help="reuse validated output for local/PR builds only")
+    args = parser.parse_args()
     with timed("total"):
         # Use the same interpreter for tests and site preparation.
         with timed("unit tests"):
@@ -40,7 +46,7 @@ def main():
             with timed(f"{name}: stage validated ASTs"):
                 stage(root, out, fixture=(name == "fixture"), prepared=prepared)
             with timed(f"{name}: Quarto render"):
-                subprocess.run(["quarto", "render"], cwd=out, check=True)
+                render(out, incremental=args.incremental and name == "site")
             if name == "fixture":
                 with timed("fixture: acceptance tests"):
                     subprocess.run([sys.executable, "scripts/check_fixture.py"], cwd=ROOT, check=True)

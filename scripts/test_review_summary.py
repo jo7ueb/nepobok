@@ -2,7 +2,7 @@
 """Validate the structured review contract and shared Markdown AST."""
 import unittest
 
-from prepare_site import REVIEW_FIELDS, article_ast, check_review, nodes, reviewed_work_markdown
+from prepare_site import REVIEW_FIELDS, article_ast, check_review, nodes, reviewed_work_markdown, reviewed_work_record
 
 
 class ReviewTest(unittest.TestCase):
@@ -61,3 +61,12 @@ class ReviewTest(unittest.TestCase):
                          "URL": "javascript:alert(1)"}))
         self.assertIn("https://doi.org/10.1234/example",
                       reviewed_work_markdown({"title": "Article", "DOI": "10.1234/example"}))
+
+    def test_bibtex_official_title_case(self):
+        raw = "@book{example,\n  title = {{Convex Optimization and {DNA}}},\n  year = {2004}\n}\n"
+        record = reviewed_work_record(raw, "example")
+        self.assertEqual(record["title"], "Convex Optimization and DNA")
+        with self.assertRaisesRegex(ValueError, "double braces"):
+            reviewed_work_record(raw.replace("{{Convex", "{Convex").replace("{DNA}}}", "{DNA}}"), "example")
+        self.assertIn("https://example.org/p?a=1&b=2",
+                      reviewed_work_markdown({"title": "Example", "URL": "https://example.org/p?a=1&b=2"}))

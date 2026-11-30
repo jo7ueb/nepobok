@@ -97,7 +97,7 @@ async function main(){
       const node=data.nodes.find(n=>data.edges.some(e=>e.source===n.id||e.target===n.id));
       await page.getByRole("searchbox",{name:"記事名を探す"}).fill(node.title);
       await page.getByRole("combobox",{name:"記事を選択"}).selectOption(node.id);
-      const panel=stage.locator(".kg-panel");
+      const panel=stage.getByRole("complementary",{name:"選択した知識",exact:true});
       await panel.waitFor({state:"visible"});
       assert.equal(await panel.locator("h2").textContent(),node.title);
       assert.equal(await panel.locator("a.kg-primary").getAttribute("href"),node.url);
@@ -135,7 +135,7 @@ async function main(){
       const ts=performance.now();
       await search.fill("Article "+(n-1));
       await page.getByRole("combobox",{name:"記事を選択"}).selectOption("n"+(n-1));
-      await page.locator(".kg-panel h2").first().waitFor({state:"visible"});
+      await page.locator("#knowledge-graph").getByRole("complementary",{name:"選択した知識",exact:true}).getByRole("heading",{level:2}).waitFor({state:"visible"});
       const lookup=performance.now()-ts;
       assert.deepEqual(errors,[]);
       measurements.push({nodes:n,edges:n-1,initialMs:initial,drillMs:drill,searchMs:lookup});

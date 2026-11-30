@@ -62,6 +62,9 @@ collections:
           - self-distillation-byol
           - masked-modeling
           - transfer-learning-domain-adaptation
+          - finetuning-feature-distortion
+          - adversarially-robust-transfer-learning
+          - robust-linear-initialization
           - continual-learning
       - code: B2
         title: 生成原理

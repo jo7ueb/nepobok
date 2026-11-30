@@ -287,6 +287,36 @@ def link(label, target):
     return f"[{md_text(label)}]({target})"
 
 
+def reviewed_work_markdown(record):
+    """Format a selected BibTeX record (Pandoc CSL JSON), not a short citation."""
+    names = []
+    for name in record.get("author", []):
+        names.append(name.get("literal") or " ".join(
+            name.get(field, "") for field in ("given", "non-dropping-particle", "family", "suffix")
+            if name.get(field)))
+    dates = record.get("issued", {}).get("date-parts", [])
+    year = str(dates[0][0]) if dates and dates[0] else ""
+    title = record.get("title", "")
+    venue = record.get("container-title") or record.get("publisher") or record.get("collection-title")
+    parts = [md_text(", ".join(names))] if names else []
+    if year:
+        parts.append(f"({md_text(year)})")
+    if title:
+        parts.append("**" + md_text(title) + "**")
+    if venue:
+        parts.append(md_text(venue))
+    details = ", ".join(md_text(record[k]) for k in ("volume", "issue", "page") if record.get(k))
+    if details:
+        parts.append(details)
+    doi = record.get("DOI", "")
+    url = record.get("URL") or ("https://doi.org/" + doi if doi else "")
+    if url and urlsplit(url).scheme in ("https", "http") and urlsplit(url).netloc:
+        # Use a delimited Markdown destination; encode characters unsafe in it.
+        safe_url = quote(url, safe=":/?#[]@!def tag_id(tag):'()*+,;=%")
+        parts.append(link("原著", "<" + safe_url + ">"))
+    return " ".join(parts)
+
+
 def tag_id(tag):
     # Stable ASCII path for the exact UTF-8 tag; never interpret tags as paths.
     return hashlib.sha256(tag.encode("utf-8")).hexdigest()
@@ -580,6 +610,16 @@ def stage(source, out, fixture=False, *, prepared=None):
                + "- " + link("記事種別", "../kinds/index.qmd")
                + ("\n- " + link("トピックタグ", "../tags/index.qmd") if topic_members else ""))
 
+    work_records = {}
+    for key in sorted({key for meta, *_ in articles.values()
+                       for key in meta.get("reviewed_works", [])}):
+        record_path = source / "references" / (key + ".bib")
+        records = json.loads(pandoc(["-f", "bibtex", "-t", "csljson"],
+                                    record_path.read_text(encoding="utf-8")))
+        if len(records) != 1 or records[0].get("id") != key:
+            raise ValueError(f"Invalid reviewed work: {key}")
+        work_records[key] = records[0]
+
     for aid, (meta, path, ast, math, citations) in articles.items():
         dest = out / "knowledge" / aid
         dest.mkdir(parents=True)
@@ -596,6 +636,14 @@ def stage(source, out, fixture=False, *, prepared=None):
         old_ids = sorted(old for old, new in redirects.items() if new == aid)
         if old_ids:
             generated["aliases"] = [f"/knowledge/{old}/index.html" for old in old_ids]
+        if meta["kind"] == "work":
+            keys = meta["reviewed_works"]
+            # Replace the generated short-citation paragraph, not the canonical body.
+            # Preserve selected references in the normal end bibliography via nocite.
+            work = "**対象文献**\n\n" + "\n".join(
+                "- " + reviewed_work_markdown(work_records[key]) for key in keys)
+            ast = {**ast, "blocks": parse_fragments([work])[0] + ast["blocks"][1:]}
+            generated["nocite"] = " ".join(f"@{key}" for key in keys)
         body = pandoc(["-f", "json", "-t", "markdown", "--wrap=none"],
                       json.dumps(ast, ensure_ascii=False))
         # Preserve normal body semantics; Quarto handles citations, figures and math.

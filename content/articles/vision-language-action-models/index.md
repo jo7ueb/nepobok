@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: vision-language-action-models
 title: "Vision-Language-Actionモデル（VLA）"
 summary: "視覚言語の事前学習をロボットの行動表現へ接続する原理を理解する。"
 kind: method
 domains: [artificial-intelligence, embedded-systems]
+method:
+  problem: |-
+    視覚・言語指示・ロボット状態を行動に接続する。
+  principle: |-
+    観測と指示で条件付けた行動分布を、離散トークンまたは連続行動列として学習する。
+  applicability: |-
+    行動単位・正規化、ロボット機種、制御周期、下位制御器と安全制約を設計する。
+  limitations: |-
+    実行時分布のずれと誤り蓄積、遅延・行動範囲が問題となり、安全制御器を代替しない。
 provenance:
   initial_creation: ai
   human_contribution: false

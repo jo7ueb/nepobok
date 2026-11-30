@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: variational-autoencoder
 title: "Variational Autoencoder（VAE）"
 summary: "ELBOの導出と潜在変数の再パラメータ化を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    潜在変数モデルの周辺尤度を扱いやすくして学習する。
+  principle: |-
+    近似事後分布でELBOを構成し、再パラメータ化を使い生成モデルと推論器を最適化する。
+  applicability: |-
+    潜在事前分布・尤度・近似事後を設計し、連続潜在変数の学習・生成に用いる。
+  limitations: |-
+    近似事後誤差、posterior collapse、尤度仮定、デコーダ・事前分布に依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

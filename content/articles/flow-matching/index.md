@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: flow-matching
 title: "Flow Matchingと連続正規化Flow"
 summary: "確率経路の速度場を回帰する目的とODE生成の関係を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    基底分布を目標分布に変換する連続時間モデルを学ぶ。
+  principle: |-
+    確率経路に対応する速度場を回帰し、生成時にODEで積分する。
+  applicability: |-
+    条件付き経路・速度目標を構成できる連続分布の生成。
+  limitations: |-
+    推論時の積分コスト、速度場の誤差、離散化と関数評価回数が影響する。
 provenance:
   initial_creation: ai
   human_contribution: false

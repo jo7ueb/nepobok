@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: subword-tokenization
 title: "Subword TokenizationとBPE"
 summary: "語彙数と系列長の折衷として文字列の分割を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    文字列を有限語彙のモデル入力へ変換する。
+  principle: |-
+    文字と単語の中間の粒度で、BPE等により頻出部分を語彙化する。
+  applicability: |-
+    Unicode正規化、byte fallback、空白・特殊トークン、語彙と系列長の折衷。
+  limitations: |-
+    tokenizerの差は損失・系列長・計算量の比較に影響する。
 provenance:
   initial_creation: ai
   human_contribution: false

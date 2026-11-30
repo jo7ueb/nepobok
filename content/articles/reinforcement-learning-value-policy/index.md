@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: reinforcement-learning-value-policy
 title: 強化学習の価値学習と方策最適化
 summary: 累積報酬の最大化を基礎に、Deep Q-learningによる価値推定とPPOによる方策の直接最適化を比較する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [Reinforcement Learning, Q-learning, DQN, PPO]
 tags: [強化学習, 価値関数, 方策勾配]
+survey:
+  question: |-
+    逐次意思決定で将来の累積報酬をどう最大化するか。
+  scope: |-
+    価値ベースのDeep Q-learningと方策ベースのPPO、MDPの基礎。
+  organizing_principle: |-
+    価値推定、方策分布の最適化、探索・経験取得費用を区別する。
+  synthesis: |-
+    価値関数から行動を選ぶ方式と方策分布を直接改善する方式は異なる。
+  limitations: |-
+    対象環境での報酬改善は実機安全性・大域最適性を保証しない。
+  open_questions: |-
+    高価な相互作用、危険な探索、報酬誤指定、部分観測、実環境との差。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 強化学習（Reinforcement Learning）は、環境との相互作用を通じて将来の累積報酬を高める行動を学ぶ。価値ベースの方法は行動の価値を推定して行動を選択する。方策ベースの方法は行動を選ぶ分布そのものを最適化する。Deep Q-learningとPPO（Proximal Policy Optimization）はこれらの代表例である。報酬の最大化は人間が期待する目的や安全性と常に一致するわけではない。
 

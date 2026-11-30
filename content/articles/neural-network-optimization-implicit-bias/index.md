@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neural-network-optimization-implicit-bias
 title: ニューラルネットワークの最適化と暗黙的バイアス
 summary: 訓練損失を低減する過程と、複数の解から特定の解が選択される過程を区別し、勾配法・初期化・損失地形・汎化の関係を原著に基づいて整理する。
 kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [implicit bias, implicit regularization, 暗黙的正則化]
+survey:
+  question: |-
+    損失を小さくするだけでなく、どの解が選ばれるかをどう説明するか。
+  scope: |-
+    勾配法、初期化、損失地形、暗黙的バイアスと汎化の代表研究。
+  organizing_principle: |-
+    最適化収束、解の選択、表現能力、汎化を区別する。
+  synthesis: |-
+    学習アルゴリズムや初期値、パラメータ化、停止時期が到達解に影響する。
+  limitations: |-
+    線形分離等の定理を一般の非凸モデルへ拡張できず、独立追試は未実施。
+  open_questions: |-
+    非線形特徴学習の到達解、各要因の分離、通常汎化・分布変化・敵対的頑健性の説明指標。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 ニューラルネットワークの学習には、目的関数を小さくする問題と、その目的を達成する多数の候補からどの解を選ぶかという問題がある。表現能力が十分であっても、有限時間の学習で望ましい解が得られるとは限らない。最適化アルゴリズム、初期値、モデルのパラメータ化、ミニバッチ、停止時期は学習経路を変える。
 

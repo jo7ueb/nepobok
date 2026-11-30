@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: grpo-reasoning-reinforcement-learning
 title: "GRPOと推論モデルの強化学習"
 summary: "同一問題への複数回答の相対報酬を利用する方策最適化を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    同じ問題への候補回答の報酬から方策を改善する。
+  principle: |-
+    グループ内報酬統計でAdvantageを近似し、相対的な評価で方策を更新する。
+  applicability: |-
+    同一入力で複数回答を標本化し評価できる場合。
+  limitations: |-
+    報酬差がなければ学習信号が乏しい。報酬ハッキングや推論の忠実性に注意。
 provenance:
   initial_creation: ai
   human_contribution: false

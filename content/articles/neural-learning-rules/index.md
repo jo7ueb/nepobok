@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neural-learning-rules
 title: 誤差逆伝播法と代替学習則
 summary: 多層ニューラルネットワークにおける信用割当を起点として、誤差逆伝播法、Hebbian学習、SoftHebb、Feedback Alignment、Predictive Coding、PEPITAの更新則と成立条件を比較する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence]
 aliases: [backpropagation, BP, Hebbian learning, SoftHebb, Feedback Alignment, Predictive Coding, PEPITA]
 tags: [学習則, 信用割当, 局所学習]
+survey:
+  question: |-
+    多層ネットワークの信用割当をどのような学習則で実現できるか。
+  scope: |-
+    BP、Hebbian、SoftHebb、Feedback Alignment、Predictive Coding、PEPITAの代表研究。
+  organizing_principle: |-
+    構造・目的・更新則、教師信号、重み輸送、局所性を区別する。
+  synthesis: |-
+    代替法には勾配に近い更新を求める方式と、異なる目的で表現を学ぶ方式がある。
+  limitations: |-
+    原著ごとの成立条件・構造・データ・探索予算が異なり、一律に性能順位を付けられない。
+  open_questions: |-
+    局所性・計算資源・学習性能・頑健性を統制した比較。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
     - tool: ChatGPT
       model: GPT-6.2
 ---
-## サマリー
+## 概説
 
 多層ニューラルネットワークでは、出力に誤差があっても、各隠れ層の重みをどちらへ動かすべきかは自明ではない。この問題を信用割当（credit assignment）という。誤差逆伝播法（backpropagation、BP）は連鎖律によって一つの目的関数の勾配を求める。一方、代替学習則には、勾配に近い更新を別の経路で計算する方法と、異なる目的に基づき表現を獲得する方法がある。
 

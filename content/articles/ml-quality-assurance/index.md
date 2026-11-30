@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: ml-quality-assurance
 title: 機械学習の品質保証・校正・分布変化
 summary: 精度、確率の校正、分布外検出、頑健性、検証を異なる品質属性として区別する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Calibration, OOD, 品質保証, 分布変化]
+survey:
+  question: |-
+    テスト精度だけでは測れないMLシステムの品質をどう評価するか。
+  scope: |-
+    精度、校正、OOD、敵対的頑健性、検証、システム保証。
+  organizing_principle: |-
+    予測の品質属性と、誤り発生時のシステム動作を区別する。
+  synthesis: |-
+    モデル単体の高精度は校正・分布変化への強さ・安全性を保証しない。
+  limitations: |-
+    評価設定・脅威モデル・仕様によって保証範囲が異なる。
+  open_questions: |-
+    未知条件での保証、信頼度による判断、形式検証の拡張、汚染検出、実環境安全性。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 テスト精度は重要だが、AIシステムの信頼性を単独では表せない。予測確率と実際の正答頻度の一致、入力分布の変化、意図的な摂動、誤り発生時のシステム動作を別々に評価する。モデルの評価と、モデルを含むシステム全体の保証も異なる。
 

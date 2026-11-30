@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: vae-gan
 title: VAEとGANの生成学習の原理
 summary: 潜在変数からデータを生成する二つの方法を、変分推論と分布の識別という異なる学習目的から理解する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [VAE, GAN, Variational Autoencoder, Generative Adversarial Network]
 tags: [生成モデル, 変分推論]
+survey:
+  question: |-
+    潜在変数から生成分布を学ぶVAEとGANはどう異なるか。
+  scope: |-
+    原型VAEとGANの学習目的、推論、代表原著の実験。
+  organizing_principle: |-
+    変分尤度下界と実・生成標本の識別、潜在推論・標本化を比較する。
+  synthesis: |-
+    双方は潜在変数を使い得るが、学習目的と推論器の意味が異なる。
+  limitations: |-
+    原著の指標は異なり、VAEの尤度仮定やGANのmode collapse等に注意する。
+  open_questions: |-
+    分布の被覆、知覚品質、学習安定性、潜在表現の評価。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 VAE（Variational Autoencoder）とGAN（Generative Adversarial Network）は、観測データから新しい標本を生成するモデルを学習する。VAEは確率モデルの尤度の下界を最適化し、潜在変数の推論器も学ぶ。GANは生成標本と実標本を識別するモデルを利用して生成器を学ぶ。両者は潜在変数を持ち得るが、目的関数と推論の意味が異なる。
 

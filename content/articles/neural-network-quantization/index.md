@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neural-network-quantization
 title: "ニューラルネットワークの量子化"
 summary: "整数表現、尺度、丸め誤差、混合精度を理解する。"
 kind: method
 domains: [artificial-intelligence, computer-engineering]
+method:
+  problem: |-
+    低精度表現により記憶・演算コストを削減する。
+  principle: |-
+    尺度・ゼロ点・丸め・飽和で実数を整数等に近似する。
+  applicability: |-
+    PTQ・QAT、校正データ、対象層、実装カーネルを選ぶ。
+  limitations: |-
+    丸め・飽和・外れ値に伴う誤差があり、ビット数だけで速度向上を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

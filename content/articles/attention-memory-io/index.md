@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: attention-memory-io
 title: "FlashAttentionとメモリ階層"
 summary: "Attentionの厳密な計算を維持しながら中間行列の転送を抑える原理を理解する。"
 kind: method
 domains: [artificial-intelligence, computer-engineering]
+method:
+  problem: |-
+    密なAttentionの中間行列転送を減らす。
+  principle: |-
+    ブロックごとの最大値・指数和・重み付き和を統合して正確なsoftmaxを計算する。
+  applicability: |-
+    メモリ階層を利用したタイル処理。系列長、ヘッド次元、GPU等を考慮する。
+  limitations: |-
+    密なAttentionの二乗の組合せ数は消えず、浮動小数点の演算順序で差が出る。
 provenance:
   initial_creation: ai
   human_contribution: false

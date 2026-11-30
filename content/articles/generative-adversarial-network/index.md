@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: generative-adversarial-network
 title: "Generative Adversarial Network（GAN）"
 summary: "二者ゲームによる分布学習と識別器・生成器の目的の違いを理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    データ分布に近い標本を生成するモデルを学ぶ。
+  principle: |-
+    生成器と識別器の対抗する目的を交互に最適化する。
+  applicability: |-
+    潜在変数からの標本生成、識別器と生成器の設計・安定化。
+  limitations: |-
+    mode collapse、過学習、振動を区別し、多様性と標本品質を評価する。
 provenance:
   initial_creation: ai
   human_contribution: false

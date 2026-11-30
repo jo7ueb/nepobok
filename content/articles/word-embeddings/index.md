@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: word-embeddings
 title: "Word2Vecと分布表現"
 summary: "語の文脈による表現学習と文脈依存表現の違いを理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    語の共起文脈から数値表現を学ぶ。
+  principle: |-
+    Skip-gramやCBOWで中心語と周辺語の予測を学び、softmax等を利用する。
+  applicability: |-
+    コーパス、語彙・文脈窓、効率的な近似と静的埋め込みの用途。
+  limitations: |-
+    多義語の文脈依存性を直接表せず、共起と類義・因果関係は異なる。コーパスの偏りにも依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

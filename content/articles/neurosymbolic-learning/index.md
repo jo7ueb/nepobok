@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neurosymbolic-learning
 title: "ニューロシンボリック学習と確率論理"
 summary: "学習による知覚と明示的な論理制約による推論の役割を整理する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    学習された知覚と明示的な記号・論理制約を接続する。
+  principle: |-
+    ニューラル予測を記号候補として論理推論や制約に組み込む。
+  applicability: |-
+    規則と観測の対応、確率依存、制約の妥当性を設計する。
+  limitations: |-
+    認識誤り、規則不完全性、計算量があり、忠実な説明や形式的正しさを自動保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

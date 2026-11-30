@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: world-models-dreamer
 title: "世界モデルとDreamer"
 summary: "潜在状態による環境予測と仮想軌道からの方策学習を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    実環境の試行だけに頼らず潜在状態で将来を予測し方策を学ぶ。
+  principle: |-
+    潜在遷移と報酬モデルを学び、モデル内の仮想軌道から価値・方策を更新する。
+  applicability: |-
+    観測・行動・報酬、履歴や再帰状態、予測区間を設定するモデルベースRL。
+  limitations: |-
+    多段予測でモデル誤差が累積し得る。再構成・行動予測・収益・実機安全性は別々に評価する。
 provenance:
   initial_creation: ai
   human_contribution: false

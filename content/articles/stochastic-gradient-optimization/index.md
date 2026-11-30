@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: stochastic-gradient-optimization
 title: "SGD・Momentum・Adam・AdamW"
 summary: "ミニバッチ勾配の推定と適応的な更新則を区別する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    全データ勾配の計算費用を抑えて目的を最適化する。
+  principle: |-
+    ミニバッチの勾配を推定し、SGD・Momentum・Adam等の更新則でパラメータを更新する。
+  applicability: |-
+    抽出条件、学習率、バッチ、スケジュール、重み減衰を設定する。
+  limitations: |-
+    収束には条件があり、低い訓練損失は汎化や頑健性を意味しない。
 provenance:
   initial_creation: ai
   human_contribution: false

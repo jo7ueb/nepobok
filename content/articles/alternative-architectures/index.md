@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: alternative-architectures
 title: GNN・SNN・ニューロシンボリックAI
 summary: グラフ構造、離散イベント、記号知識を取り込むニューラルモデルの設計を整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [GNN, SNN, Neuro-symbolic AI]
+survey:
+  question: |-
+    画像・系列以外の構造をニューラルモデルにどう組み込むか。
+  scope: |-
+    GNN、SNN、ニューロシンボリックAIの代表的な原理。
+  organizing_principle: |-
+    グラフ関係、離散イベント、記号規則という入力・計算構造の違い。
+  synthesis: |-
+    異なるデータ構造・知識を活用する設計であり、単純な性能順位ではない。
+  limitations: |-
+    後続研究・定理の条件・実機評価の精査は今後の対象。
+  open_questions: |-
+    GNNの遠距離情報、SNNの学習効率と実機利得、規則の獲得と検証。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 画像や系列以外にも、関係をグラフで表すデータ、イベントの発生時刻が重要なデータ、明示的な論理規則を持つ問題がある。GNN（Graph Neural Network）、SNN（Spiking Neural Network）、ニューロシンボリックAIはこれらの構造を異なる方法で組み込む。
 

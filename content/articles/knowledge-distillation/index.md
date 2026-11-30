@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: knowledge-distillation
 title: "Knowledge Distillationと教師・生徒モデル"
 summary: "教師の出力分布を用いた学習とモデル圧縮の関係を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    教師の知識を別のモデルへ移す。
+  principle: |-
+    温度付き出力分布への適合を通じて生徒を学習する。
+  applicability: |-
+    異なるモデル構造、教師分布と訓練データを利用する転移・圧縮。
+  limitations: |-
+    教師の誤り・偏りも移り得て、サイズ縮小や同等性能を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

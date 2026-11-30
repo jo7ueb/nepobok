@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: adversarial-contrastive-learning
 title: "AdvCL：対照学習から追加学習への敵対的頑健性の転移"
 summary: "自己教師あり事前学習と下流分類の目的の違いに着目し、敵対的入力・周波数成分・疑似ラベルによる頑健性転移の改善を検討する。"
@@ -7,6 +7,7 @@ kind: work
 domains: [artificial-intelligence, information-security]
 aliases: [AdvCL, Adversarial Contrastive Learning, cross-task robustness transferability]
 tags: [敵対的頑健性, 対照学習, fine-tuning, 特徴学習]
+reviewed_works: [fan2021advcl]
 review:
   motivation: |-
     頑健な事前学習の後に高価な敵対的追加学習が必要なら、特徴抽出器を再利用する利点が小さくなる

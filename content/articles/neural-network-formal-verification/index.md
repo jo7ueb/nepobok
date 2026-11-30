@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neural-network-formal-verification
 title: "ニューラルネットワークの形式検証"
 summary: "反例探索と普遍的な性質の証明、ReLU制約の扱いを理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    指定入力集合でネットワークの出力性質が普遍的に成り立つかを検証する。
+  principle: |-
+    性質の否定を制約充足問題として解き、反例または充足不能の証明を得る。
+  applicability: |-
+    入力集合・出力仕様、ReLU等の制約、健全な解法を明示する。
+  limitations: |-
+    タイムアウトは反証でなく、近似の完全性・実数と浮動小数点・仕様妥当性の制約がある。
 provenance:
   initial_creation: ai
   human_contribution: false

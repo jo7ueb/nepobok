@@ -1,10 +1,17 @@
 ---
-schema_version: 1
+schema_version: 2
 id: fairness-in-machine-learning
 title: "機械学習の公平性と評価指標"
 summary: "群間の予測率・誤り率・校正の違いと価値判断を整理する。"
-kind: method
+kind: concept
 domains: [artificial-intelligence, mathematics, research-methodology]
+concept:
+  definition: |-
+    群間の予測率、真陽性率・偽陽性率、校正等に基づく公平性の異なる定義。
+  significance: |-
+    品質属性と価値判断を分離し、目的に応じた指標を選ぶために重要。
+  scope: |-
+    ラベルの偏り、群サイズ、交差属性、介入効果を考慮し、指標一致を実質的公平性と同一視しない。
 provenance:
   initial_creation: ai
   human_contribution: false

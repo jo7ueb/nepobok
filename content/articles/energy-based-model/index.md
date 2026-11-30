@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: energy-based-model
 title: "Energy-Based ModelとScore Matching"
 summary: "エネルギーによる密度の表現と正規化定数を回避する学習の違いを理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    複雑な密度をエネルギー関数で表現・学習する。
+  principle: |-
+    負のエネルギーの指数を正規化し、正規化定数の計算を回避する学習も用いる。
+  applicability: |-
+    確率密度・scoreのモデル化と、状態空間に応じた標本化。
+  limitations: |-
+    学習可能でも標本化が効率的とは限らず、混合・次元・離散化に依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

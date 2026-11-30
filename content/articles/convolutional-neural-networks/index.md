@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: convolutional-neural-networks
 title: "CNNと受容野"
 summary: "局所結合と重み共有の原理、受容野・計算量を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    画像の局所構造を再利用可能な特徴として処理する。
+  principle: |-
+    同じカーネルで各空間位置の局所領域を演算し、重みを共有する。
+  applicability: |-
+    画像など局所性を持つデータ。受容野・stride・padding・計算量を考慮する。
+  limitations: |-
+    同変性は分類不変性と異なり、境界・stride等で破れ得る。理論受容野と実効受容野も異なる。
 provenance:
   initial_creation: ai
   human_contribution: false

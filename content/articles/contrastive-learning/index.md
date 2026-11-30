@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: contrastive-learning
 title: "対照学習とInfoNCE"
 summary: "正例と負例の相対的な類似度を学ぶ目的と表現崩壊の問題を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    観測の有用な表現を正例と負例の相対関係から学ぶ。
+  principle: |-
+    類似度と温度を用いた候補中の正例識別を最適化する。
+  applicability: |-
+    意味を保つ拡張、適切な正負例、温度・表現次元の設定。
+  limitations: |-
+    偽負例や意味を変える拡張に注意。相互情報量との関係には仮定がある。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -103,6 +103,8 @@ $$
 
 ### SoftHebb：競合と確率モデルに基づく教師なし学習
 
+原著の理論・実験条件と根拠の詳細は[SoftHebb：局所Hebbian学習と教師なしベイズ推論](../softhebb-bayesian-inference/index.md)を参照。
+
 Moraitisら（2022）は、soft winner-take-all（WTA）の競合とHebbian型の可塑性により、入力の潜在原因を表す混合分布のパラメータを推定する方式を提示した [@moraitis2022softhebb, secs. 2.2–2.7, eqs. 8–10, Algorithm 1]。原著の理論モデルでは入力・重みの方向を正規化し、方向に依存する混合成分を仮定する。
 
 $K$ 個のニューロンのうち第 $k$ ニューロンの重みベクトルを $w_k$、内積を $u_k=w_k^{\mathsf T}x$、バイアスを $b_k$ とする。softmaxを用いる基本形は

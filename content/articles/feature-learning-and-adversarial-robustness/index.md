@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: feature-learning-and-adversarial-robustness
 title: 特徴学習と敵対的頑健性
 summary: 特徴の予測有用性、摂動への安定性、学習方法を区別し、敵対的脆弱性の特徴仮説とその実証・批判を整理する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence]
 aliases: [robust features, non-robust features, representation learning]
 tags: [特徴学習, 敵対的頑健性]
+survey:
+  question: |-
+    予測に有用な特徴が敵対的摂動に弱い理由は何か。
+  scope: |-
+    通常・頑健精度の競合、非頑健特徴仮説、反例と学習法横断の代表研究。
+  organizing_principle: |-
+    特徴の有用性・安定性、獲得と利用、分布・モデル・最適化の制約を区別する。
+  synthesis: |-
+    通常学習が非頑健な信号を利用する場合があるが、それだけで全ての脆弱性は説明できない。
+  limitations: |-
+    特徴の定義、表現基底、線形プローブ、ノルム脅威モデルの制約。
+  open_questions: |-
+    分布固有の限界と学習解・評価不足の切り分け、頑健性の一般化。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
     - tool: ChatGPT
       model: GPT-6.2
 ---
-## サマリー
+## 概説
 
 分類に役立つ特徴が、入力の小さな変化に対しても安定しているとは限らない。Tsipras らは特定の確率モデルで通常精度と頑健精度の間に本質的な競合が生じ得ることを示した。Ilyas らは画像分類において、通常の学習が非頑健だが予測に有用な信号を利用し得るという仮説を実験で支持した。一方、Nakkiran の反例と Li らの学習パラダイム横断研究は、この説明だけでは全ての敵対的脆弱性を説明できないことを示唆する。
 

@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: deep-learning-revival
 title: 深層学習の再興と学習安定化
 summary: 2006年頃の層別事前学習から活性化関数、正規化、残差学習へ至る問題設定を整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [DBN, RBM, Autoencoder, 正規化]
+survey:
+  question: |-
+    深いモデルを有限の資源で学べるようにした要因は何か。
+  scope: |-
+    2006年頃の層別事前学習から活性化・初期化・正規化・残差学習まで。
+  organizing_principle: |-
+    表現能力、信号伝播、最適化、データ・計算資源を区別する。
+  synthesis: |-
+    BPの再発明ではなく、構造・学習法・データ・GPUの相互発展である。
+  limitations: |-
+    各要因の独立した寄与は複合的な実証だけでは確定しない。
+  open_questions: |-
+    層別学習の必要性、正規化の機序、非BP学習のスケーリング。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 第三次AIブームの起点の一つは、2006年頃に深いネットワークの訓練が再び注目されたことである。BP（誤差逆伝播法）自体は以前から存在した。課題は深い関数を定義できるかではなく、有限のデータと計算資源から有用な内部表現を学べるかだった。層別事前学習、活性化、初期化、正規化、残差接続はその異なる側面に対処する。
 

@@ -32,7 +32,7 @@ provenance:
 
 ## 問題設定と研究の系譜
 
-画像を識別できることと、入力を意図的に変えられても識別できることは別である。Jiangらは、認識結果だけでなく中間層に形成された表現の分布に注目した。発想の背景は、Stringerらがマウス視覚野の応答に見いだした主成分分散の減衰則 [2019, Nature](https://doi.org/10.1038/s41586-019-1346-5) である。局所分類器の設計は原著の参考文献6（局所誤差による学習）に基づく。原著§1の問題意識は、情報の圧縮と細部の保存のバランスが、分類能力および入力への感度に関係するというものである [@jiang2021manifold, sec. 1]。
+画像を識別できることと、入力を意図的に変えられても識別できることは別である。Jiangらは、認識結果だけでなく中間層に形成された表現の分布に注目した。発想の背景は、Stringerらがマウス視覚野の応答に見いだした主成分分散の減衰則 [2019, Natureの解説](../stringer-2019-visual-cortex-geometry/stringer-2019-visual-cortex-geometry.md) である。局所分類器の設計は原著の参考文献6（局所誤差による学習）に基づく。原著§1の問題意識は、情報の圧縮と細部の保存のバランスが、分類能力および入力への感度に関係するというものである [@jiang2021manifold, sec. 1]。
 
 ここでいう局所学習は、教師信号のないHebb則とは異なる。正解ラベルを各層の損失へ供給する教師あり学習である。表現分布の圧縮が生物学的な堅牢性を説明するという着想と、その因果的な実証も区別する。
 
@@ -200,3 +200,5 @@ Holzhausenらは、CIFAR-10の浅いモデルで、教師なし局所競合学�
 - [敵対的攻撃・防御・頑健性評価](../adversarial-robustness/adversarial-robustness.md)
 - [Holzhausen et al. (2025)：生物学的局所学習と敵対的頑健性の機構](../holzhausen-2025-local-learning-robustness/holzhausen-2025-local-learning-robustness.md)
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/feature-learning-and-adversarial-robustness.md)
+
+[Pospisil & Pillow (2025) の視覚野固有値スペクトル再解析](../pospisil-pillow-2025-visual-cortex-spectrum/pospisil-pillow-2025-visual-cortex-spectrum.md) は生物の視覚野における単一べき則の実証的根拠を再評価した。これは本論文の人工ネットワーク実験の追試ではないが、固有値指数を比較する際には推定対象・回帰区間・有限標本の影響を区別する必要がある。

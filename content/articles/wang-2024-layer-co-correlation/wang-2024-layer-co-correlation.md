@@ -221,6 +221,7 @@ $$
 - [初期層と敵対的頑健性](../early-layers-adversarial-robustness/early-layers-adversarial-robustness.md)：層の部分的学習・介入という別の観点。
 - [敵対的に頑健な転移学習](../adversarially-robust-transfer-learning/adversarially-robust-transfer-learning.md)：学習済みの堅牢性の移転。
 - [Robustness-aware Fine-tuning (RiFT)](../robust-critical-finetuning/robust-critical-finetuning.md)：層を選択した追加学習との比較。
+- [Wang & Cullina (2026)：層別の敵対的堅牢性評価](../wang-2026-layerwise-robustness/wang-2026-layerwise-robustness.md)：局所ヤコビ行列の感度とは別に、異クラスの特徴衝突から最適敵対的損失を測定する。
 
 ## 主要文献
 

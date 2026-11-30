@@ -96,6 +96,7 @@ collections:
         description: BP・Hebbian・Feedback Alignment・Predictive Coding・ESの原理と比較条件。
         articles:
           - neural-learning-rules
+          - multilayer-softhebb-journe-2023
           - evolution-strategies
       - code: C1
         title: 言語と基盤モデル
@@ -156,6 +157,7 @@ collections:
           - schott2019-analysis-by-synthesis
           - tramer2020-invariance-sensitivity
           - early-layers-adversarial-robustness
+          - wang-2026-layerwise-robustness
           - robust-critical-finetuning
           - feature-learning-and-adversarial-robustness
           - adversarial-self-supervised-pretraining

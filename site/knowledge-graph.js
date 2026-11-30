@@ -73,13 +73,22 @@
   relations.addEventListener("change",()=>{relationPage=0;showRelation();});
   clusterChooser.addEventListener("change",()=>{const n=viewItems.find(n=>n.id===clusterChooser.value);if(n)drill(n);});
   const tools=el("div","",hud);tools.className="kg-tools";
-  function zoom(f){cam.zoom=Math.max(.32,Math.min(4.5,cam.zoom*f));invalidate();}
-  let viewAnimation;
-  function transitionView(){
-    viewAnimation?.cancel();
-    if(exploring&&!reduced.matches&&canvas.animate){
-      viewAnimation=canvas.animate([{opacity:.38},{opacity:1}],{duration:220,easing:"ease-out"});
-    }
+  function zoom(f){cancelFlight();cam.zoom=Math.max(.32,Math.min(4.5,cam.zoom*f));invalidate();}
+  let flight=null;
+  function cancelFlight(){flight=null;}
+  function finishFlight(){if(flight){cam=flight.to;flight=null;}}
+  function originFor(n){return viewItems.includes(n)?KG3D.project(scenePosition(n),cam,w,h):null;}
+  // Move the actual camera, rather than fading the canvas. The destination scene
+  // is immediately interactive; reduced-motion and manual input can stop motion.
+  function transitionView(origin=null,backward=false){
+    cancelFlight();
+    if(!exploring||reduced.matches)return;
+    const to={...cam,center:[...cam.center]};
+    const clamp=(v,max)=>Math.max(-max,Math.min(max,v));
+    const from={...to,zoom:to.zoom*(backward?1.18:.78),
+      panX:to.panX+(origin?clamp((origin.x-w/2)*.35,w*.12):0),
+      panY:to.panY+(origin?clamp((origin.y-h/2)*.35,h*.12):0)};
+    cam=from;flight={from,to,start:null};invalidate();
   }
   // Each visible article scene is laid out in its own coordinate space.
   // Keep the landing layout and article identities intact; dragging only edits the current scene.
@@ -98,27 +107,30 @@
     });
   }
   function up(){
+    if(level==="domain")return;
     if(level==="neighborhood"){level="articles";focus=false;}
     else if(level==="articles"){level="theme";selected=null;focus=false;}
     else if(level==="theme"){level="domain";domain="";theme="";selected=null;focus=false;}
     page=level==="articles"&&selected?Math.max(0,Math.floor(hierarchy.articleIds(domain,theme).indexOf(selected.id)/PAGE)):0;
-    cam=initial();refreshView();paintPanel();transitionView();
+    cam=initial();refreshView();paintPanel();transitionView(null,true);
   }
   function drill(n){
+    const origin=originFor(n);
     if(level==="domain"){domain=n.key;level="theme";}
     else if(level==="theme"){theme=n.key;level="articles";}
     else {openArticle(n);return;}
-    selected=null;focus=false;page=0;cam=initial();refreshView();paintPanel();transitionView();
+    selected=null;focus=false;page=0;cam=initial();refreshView();paintPanel();transitionView(origin);
   }
   function openArticle(n){
     if(!n||n.cluster)return;
+    const origin=originFor(n);
     if(!n.domains.includes(domain))domain=n.domains[0];
     const choices=hierarchy.clusters("theme",domain);
     if(!choices.some(c=>c.id===theme&&c.members.has(n.id)))theme=choices.find(c=>c.members.has(n.id))?.id||"";
-    level="neighborhood";page=0;cam=initial();select(n,true);refreshView();transitionView();
+    level="neighborhood";page=0;cam=initial();select(n,true);refreshView();transitionView(origin);
   }
   function refreshView(){
-    hover=null;canvas.style.cursor="grab";filter.value=domain;
+    cancelFlight();drawn=[];hover=null;canvas.style.cursor="grab";filter.value=domain;
     clusterChooser.replaceChildren();option(clusterChooser,"","階層を選択して探索");
     relations.replaceChildren();option(relations,"","集約関係の根拠を表示");
     relationBox.hidden=true;clusterLinks=[];
@@ -224,15 +236,15 @@
     if((relatedPage+1)*30<list.length)button("次の直接関係",()=>{relatedPage++;paintPanel();},el("li","",related));
     accessible.textContent=selected.title+"、直接の関係 "+list.length+" 件";
   }
-  function reset(){cam=initial();domain="";theme="";level="domain";page=0;filter.value="";search.value="";select(null);refreshView();}
-  function rotate(y,p){cam.yaw+=y;cam.pitch=Math.max(-Math.PI/2+.02,Math.min(Math.PI/2-.02,cam.pitch+p));invalidate();}
+  function reset(){cancelFlight();cam=initial();domain="";theme="";level="domain";page=0;filter.value="";search.value="";select(null);refreshView();}
+  function rotate(y,p){cancelFlight();cam.yaw+=y;cam.pitch=Math.max(-Math.PI/2+.02,Math.min(Math.PI/2-.02,cam.pitch+p));invalidate();}
   function enter(){
     exploring=true;root.classList.add("kg-exploring");hero.hidden=true;hud.hidden=false;
     if(history){history.open=false;history.hidden=true;}
     root.setAttribute("aria-label","NEPOBOK 3D知識空間");cam=initial();refreshView();paintPanel();home.focus();invalidate();
   }
   function leave(){
-    exploring=false;viewAnimation?.cancel();root.classList.remove("kg-exploring");hud.hidden=true;panel.hidden=true;relationBox.hidden=true;hero.hidden=false;
+    exploring=false;cancelFlight();root.classList.remove("kg-exploring");hud.hidden=true;panel.hidden=true;relationBox.hidden=true;hero.hidden=false;
     if(history)history.hidden=false;
     reset();explore.focus();invalidate();
   }
@@ -252,9 +264,17 @@
   function invalidate(){if(!raf)raf=requestAnimationFrame(frame);}
   function frame(t){
     raf=0;
+    if(flight){
+      if(flight.start===null)flight.start=t;
+      const progress=Math.min(1,(t-flight.start)/320),ease=1-Math.pow(1-progress,3);
+      const {from,to}=flight;
+      cam={...to,zoom:from.zoom+(to.zoom-from.zoom)*ease,
+        panX:from.panX+(to.panX-from.panX)*ease,panY:from.panY+(to.panY-from.panY)*ease};
+      if(progress===1)finishFlight();
+    }
     if(!exploring&&!reduced.matches){cam.yaw+=(last?Math.min(t-last,40):0)*.000075;}
     last=t;draw();
-    if(!exploring&&!reduced.matches&&!document.hidden)invalidate();
+    if((flight||(!exploring&&!reduced.matches))&&!document.hidden)invalidate();
   }
   function arrow(a,b,col,dashed,alpha,width=1){
     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
@@ -346,6 +366,7 @@
   function coords(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
   canvas.addEventListener("pointerdown",e=>{
     if(!exploring||e.button>2)return;
+    cancelFlight();
     if(!pointers.size){moved=false;prevPinch=0;const p=coords(e);dragNode=e.button===0&&!e.shiftKey?hit(p.x,p.y):null;}
     pointers.set(e.pointerId,coords(e));canvas.setPointerCapture(e.pointerId);canvas.classList.add("kg-dragging");
   });
@@ -383,6 +404,6 @@
     if(e.key==="Escape"){e.preventDefault();level!=="domain"?up():leave();}
   });
   new ResizeObserver(resize).observe(root);document.addEventListener("visibilitychange",invalidate);
-  reduced.addEventListener?.("change",()=>{if(reduced.matches)viewAnimation?.cancel();invalidate();});
+  reduced.addEventListener?.("change",()=>{if(reduced.matches)finishFlight();invalidate();});
   refreshView();resize();
 })();

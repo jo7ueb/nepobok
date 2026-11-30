@@ -38,6 +38,8 @@ $$
 
 HintonとSalakhutdinovは深層Autoencoderで次元削減を報告した [@hinton2006reducing]。Denoising Autoencoderは破損入力から元データを復元し、Sparse Autoencoderは潜在活性の疎性を誘導する。ボトルネック、ノイズ、正則化は恒等写像による自明な解を避けるための異なる制約である。
 
+Contractive Autoencoderは特徴写像の入力Jacobianを正則化し、局所的な変動方向を抽出する。その接方向を分類器の不変性学習に利用した研究は[Manifold Tangent Classifier](../manifold-tangent-classifier/index.md)を参照。
+
 ## 限界
 
 低い再構成誤差は分類に必要な意味的特徴や因果変数の獲得を保証しない。通常のAutoencoderは潜在空間の確率分布を直接規定しないため、任意の潜在値から自然なデータが生成できるとは限らない。[VAE](../vae-gan/index.md)、[自己教師あり学習](../self-supervised-contrastive-learning/index.md)を参照。

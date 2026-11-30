@@ -150,6 +150,18 @@ $$
 
 [最適化と暗黙的バイアス](../neural-network-optimization-implicit-bias/index.md)との関係は、損失の値が近くても最適化が異なる性質の解を選び得る点にある。[RiFT](../robust-critical-finetuning/index.md)は獲得後の重み変更に対する感度という別の問題を扱う。
 
+## 原著を読んで生じた疑問：標的型攻撃の比較
+
+特徴学習の違いを理論と実画像の双方から調べた点は本研究の重要な貢献である。一方、会議版の付録A.2（p.18、表2）について、結果の読み方に確認したい点がある。以下はNEPOBOKによる原著の読解であり、著者の説明や独立再現ではない。
+
+付録A.2では、通常学習済みの参照モデルの内部表現を使うNRF-PGD（非頑健特徴に基づく攻撃）と、敵対的学習済みの参照モデルの内部表現を使うRF-PGD（頑健特徴に基づく攻撃）を比較している。参照モデルとは別のWideResNet-34-10を攻撃対象とし、CIFAR-10、$\ell_\infty$ 半径 $8/255$、5つの乱数シードで標的クラスへの攻撃成功率を測定している。
+
+表2の通常学習済み攻撃対象モデルでは、猫から犬へのNRF-PGDの成功率が71.41%、RF-PGDが11.30%である。しかし同ページの結果説明でRF-PGDの例として挙げられる9.60%、15.16%、0.34%、0.40%は、表2では敵対的学習済み攻撃対象モデルに対するNRF-PGDの行に並んでいる。表と説明文の対応にずれがあるように見える。
+
+表2の行見出しが意図されたものだと仮定すれば、通常学習済みモデルに対するRF-PGDの成功率は、4種類の標的クラス変換についていずれもNRF-PGDより低い。従って、表をそのように読んでも著者の定性的な説明とは整合する。ただし、どちらの記載が意図された結果かはここでは確定できない。また、敵対的学習済みモデルではRF-PGDの成功率がNRF-PGDを上回る条件もあり、非頑健特徴に基づく攻撃が常に強いという一般化は避けたい。
+
+この点は記述上の取り違えかもしれず、理論や実験全体の誤りを意味するものではない。著者の補足や実験記録が得られれば、表の条件と数値の対応を改めて確認したい。確認日：2026-12-01。根拠は[会議版PDF](https://proceedings.iclr.cc/paper_files/paper/2025/file/b7032a9d960ebb6bcf1ce9d73b5861f0-Paper-Conference.pdf) 付録A.2、表2およびその直後の結果説明である。
+
 ## 根拠と検証範囲
 
 原著：Binghui Li, Yuanzhi Li, *Adversarial Training Can Provably Improve Robustness: Theoretical Analysis of Feature Learning Process Under Structured Data*, ICLR 2025 [@li2025adversarial-feature-learning]。[公式掲載ページ](https://proceedings.iclr.cc/paper_files/paper/2025/hash/b7032a9d960ebb6bcf1ce9d73b5861f0-Abstract-Conference.html)、[会議版PDF](https://proceedings.iclr.cc/paper_files/paper/2025/file/b7032a9d960ebb6bcf1ce9d73b5861f0-Paper-Conference.pdf)、[arXiv書誌](https://arxiv.org/abs/2410.08503)（初版2024-10-11）。

@@ -58,10 +58,14 @@ collections:
         articles:
           - self-supervised-contrastive-learning
           - autoencoder
+          - manifold-tangent-classifier
           - contrastive-learning
           - self-distillation-byol
           - masked-modeling
           - transfer-learning-domain-adaptation
+          - finetuning-feature-distortion
+          - adversarially-robust-transfer-learning
+          - robust-linear-initialization
           - continual-learning
       - code: B2
         title: 生成原理
@@ -150,6 +154,7 @@ collections:
           - adversarial-example-origins
           - adversarial-robustness
           - schott2019-analysis-by-synthesis
+          - tramer2020-invariance-sensitivity
           - early-layers-adversarial-robustness
           - robust-critical-finetuning
           - feature-learning-and-adversarial-robustness

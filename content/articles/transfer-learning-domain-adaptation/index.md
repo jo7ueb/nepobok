@@ -37,3 +37,7 @@ Domain-Adversarial Neural Networkでは特徴抽出器 $F$、分類器 $C$、領
 ## 調査範囲
 
 数式・例は独自解説。参照文献は既存書誌または今回確認した公開書誌・抄録に基づく。実験条件・定理の完全な精読と独立再現は未実施。
+
+## 関連する原著研究
+
+分類器と特徴抽出器の更新順序や初期値の影響については、[KumarらのLP-FT](../finetuning-feature-distortion/index.md)（分布外汎化）、[Shafahiらの特徴蒸留](../adversarially-robust-transfer-learning/index.md)（通常追加学習による敵対的頑健性の転移）、[HuaらのRoLI](../robust-linear-initialization/index.md)（敵対的追加学習）を参照。評価対象と最適化目的は区別する必要がある。

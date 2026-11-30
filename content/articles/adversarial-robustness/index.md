@@ -209,6 +209,9 @@ Athalyeらは、勾配が有用な探索方向を示さないことによる見�
 - [特徴学習と敵対的頑健性](../feature-learning-and-adversarial-robustness/index.md)
 - [Schott et al.：生成モデルによる頑健性と潜在空間探索](../schott2019-analysis-by-synthesis/index.md)
 - [認証付き頑健性・Randomized Smoothing](../certified-robustness/index.md)
+- [感度と不変性のトレードオフ（Tramèrら）](../tramer2020-invariance-sensitivity/index.md)：ノルム制約と意味保存が一致しない場合の評価の限界。
 - [形式検証・Reluplex](../neural-network-formal-verification/index.md)
 
 原著の本文について、FGSMの式と学習目的（Goodfellowら第4・6節）、頑健最適化と実験条件（Madryら第2・5節）、Square Attackの目的と候補探索・比較（第3・5節）、勾配難読化と診断（Athalyeら第3・4節）、AutoAttackの構成・予算（Croceら第4・5節）の該当箇所を確認した。全文の逐語的精読、全補足資料の検証、実験の独立再現、近年の全研究の網羅調査は行っていない。図表の転載はせず、数式・比較表・計算例は独自の説明として記載した。
+
+接空間に沿う分類出力の局所不変性を学ぶ方法と、ノルム制約付きの全方向の敵対的堅牢性との違いは、[Manifold Tangent Classifier](../manifold-tangent-classifier/index.md)を参照。

@@ -13,6 +13,12 @@ toc: false
 
 研究・教育・実務・日常の探究で得た知識を、根拠と原理に基づいて体系化する公開知識体系です。
 
+```{=html}
+<div id="nepobok-explore-actions" class="nepobok-explore-actions">
+  <button type="button" id="nepobok-random-article" class="btn btn-primary kg-explore" title="ランダムな公開記事を読む" lang="en" hidden disabled>Surprise me!</button>
+</div>
+```
+
 [知識体系をたどる](collections/index.qmd){.btn .btn-primary} [全記事一覧](articles/index.qmd){.btn .btn-outline-primary}
 
 用語・技術名から探すには、画面上部の検索を利用してください。

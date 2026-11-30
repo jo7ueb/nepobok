@@ -5,7 +5,7 @@ title: "Min & Vidal (ICML 2024)：暗黙的バイアスと敵対的頑健性"
 summary: "通常の勾配学習でも攻撃に強い分類器を獲得できるのか。クラス内部の複数の特徴方向を保持する多項式ReLUの設計と、その存在証明・学習初期の解析・実験の関係を解説する。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
-aliases: [Can Implicit Bias Imply Adversarial Robustness?, polynomial ReLU, pReLU]
+aliases: ["Can Implicit Bias Imply Adversarial Robustness?", "polynomial ReLU", "pReLU"]
 tags: [敵対的頑健性, 暗黙的バイアス, 特徴学習]
 reviewed_works: [min2024implicit-robustness]
 review:

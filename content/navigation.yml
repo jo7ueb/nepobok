@@ -157,6 +157,7 @@ collections:
           - schott2019-analysis-by-synthesis
           - tramer2020-invariance-sensitivity
           - early-layers-adversarial-robustness
+          - wang-2026-layerwise-robustness
           - robust-critical-finetuning
           - feature-learning-and-adversarial-robustness
           - adversarial-self-supervised-pretraining

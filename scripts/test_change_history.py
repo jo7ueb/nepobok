@@ -31,6 +31,15 @@ class HistoryTest(unittest.TestCase):
         self.git("commit", "-m", summary)
         return self.git("rev-parse", "HEAD")
 
+    def test_timeline_external_data_updates_article(self):
+        self.write("content/articles/timeline/index.md", "article")
+        self.commit("Initial article")
+        self.write("content/articles/timeline/events.yml", "- date: '2024'")
+        updated = self.commit("Timeline event")
+        events, active = collect(self.root, "trunk")
+        self.assertEqual(events[0]["sha"], updated)
+        self.assertEqual([r["action"] for r in active["timeline"]], ["modify", "add"])
+
     def test_mainline_rename_delete_and_unapproved_changes(self):
         old = "content/articles/old/index.md"
         new = "content/articles/new/index.md"

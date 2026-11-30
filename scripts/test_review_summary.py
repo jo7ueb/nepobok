@@ -7,7 +7,7 @@ from prepare_site import REVIEW_FIELDS, article_ast, check_review, nodes
 
 class ReviewTest(unittest.TestCase):
     def setUp(self):
-        self.meta = {"id": "sample", "kind": "work",
+        self.meta = {"id": "sample", "schema_version": 2, "kind": "work", "reviewed_works": ["example"],
                      "review": {key: "説明" for key, _ in REVIEW_FIELDS}}
 
     def test_required(self):
@@ -33,7 +33,7 @@ class ReviewTest(unittest.TestCase):
         ast = article_ast(self.meta, "## 本文\n\n説明")
         types = {node.get("t") for node in nodes(ast)}
         self.assertTrue({"Table", "Cite", "Math", "Link", "Strong"} <= types)
-        table = ast["blocks"][1]
+        table = next(n for n in ast["blocks"] if n["t"] == "Table")
         rows = table["c"][4][0][3]
         self.assertEqual([row[1][0][4][0]["c"][0]["c"] for row in rows],
                          [label for _, label in REVIEW_FIELDS])

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: kv-cache-serving
 title: "KV CacheとLLM推論サービング"
 summary: "自己回帰生成時の再計算削減と記憶容量・転送量を整理する。"
 kind: method
 domains: [artificial-intelligence, computer-engineering]
+method:
+  problem: |-
+    自己回帰生成で過去トークンの再計算を減らす。
+  principle: |-
+    因果Attentionの各層のkey・valueを保持して再利用する。
+  applicability: |-
+    逐次生成の推論サービスで、系列長・KV head数・バッチ・データ型を考慮。
+  limitations: |-
+    キャッシュ容量・転送が増え、近似や量子化で出力が変わり得る。
 provenance:
   initial_creation: ai
   human_contribution: false

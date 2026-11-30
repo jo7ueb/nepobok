@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: certified-robustness
 title: "認証付き頑健性とRandomized Smoothing"
 summary: "指定された摂動集合における保証と経験的な攻撃評価を区別する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    攻撃探索の失敗でなく、許容摂動全体での分類維持を保証する。
+  principle: |-
+    Gaussian noise下の多数決分類器のクラス確率差からL2認証半径を求める。
+  applicability: |-
+    Randomized Smoothingの分類器、指定L2脅威モデル、確率下限の統計推定。
+  limitations: |-
+    有限標本の認証コスト・棄権・通常精度との関係があり、物理的変換への保証ではない。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: rlhf-reward-model
 title: "RLHFと選好報酬モデル"
 summary: "人間の比較から報酬を推定し方策を更新する仕組みを理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    人間の選好を方策の学習信号に変換する。
+  principle: |-
+    応答比較から報酬モデルを学び、その報酬と参照方策への制約を用いて方策を更新する。
+  applicability: |-
+    選好ペア、評価者・文脈、方策と報酬の定義。
+  limitations: |-
+    選好のばらつき・報酬の外挿・過剰最適化があり、正確性や安全性とは別評価が必要。
 provenance:
   initial_creation: ai
   human_contribution: false

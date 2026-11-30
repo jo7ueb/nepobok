@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neural-network-expressivity
 title: ニューラルネットワークの表現能力と線形領域
 summary: 万能近似、区分アフィン性、深さと幅による表現効率、実際の学習で形成される領域の違いを整理する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [universal approximation, expressivity, linear regions]
 tags: [ニューラルネットワーク, ReLU, Sigmoid]
+survey:
+  question: |-
+    ネットワークが表現できる関数と実際に学習する関数をどう区別するか。
+  scope: |-
+    有限順伝播MLP、万能近似、ReLU区分アフィン性、深さと幅、領域数の代表研究。
+  organizing_principle: |-
+    近似解の存在、最大表現効率、典型的な領域形状、学習による到達を区別する。
+  synthesis: |-
+    表現可能性は学習可能性・頑健性を保証しない。ReLUとSigmoidの厳密な領域構造は異なる。
+  limitations: |-
+    理論の仮定・ランダム初期化と学習後の条件を区別し、領域境界を分類境界と混同しない。
+  open_questions: |-
+    実データ近傍の領域・Jacobian・マージンの比較と、滑らかなモデルの局所近似指標。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
     - tool: ChatGPT
       model: GPT-6.2
 ---
-## サマリー
+## 概説
 
 ニューラルネットワークの表現能力とは、重みを適切に選んだときに、どのような関数をどの程度の資源で実現できるかである。万能近似定理は連続関数の近似解の存在を保証するが、学習でその解が得られることは保証しない。ReLUを使う有限の全結合ネットワークは、出力層がアフィン写像であれば入力空間を有限個の区分に分け、それぞれで厳密なアフィン写像を計算する。Sigmoidの場合は一般に滑らかな非線形写像であり、ReLUのような有限個の区分アフィン写像による厳密な分割はできない（定数などの退化した例を除く）。
 

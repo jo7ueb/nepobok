@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: deep-belief-network
 title: "Deep Belief Networkと層別事前学習"
 summary: "RBMを用いた深層生成モデルの学習と、現代の事前学習との違いを整理する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    深い生成モデルの学習に先立ち有用な内部表現を得る。
+  principle: |-
+    RBMを層ごとに学習し、得た隠れ表現を次層のデータにする。
+  applicability: |-
+    層別事前学習による初期値・表現の獲得。
+  limitations: |-
+    近似学習、情報損失、層別目的と最終目的の差。勾配学習不要とは限らない。
 provenance:
   initial_creation: ai
   human_contribution: false

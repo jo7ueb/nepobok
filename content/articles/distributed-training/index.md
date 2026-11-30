@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: distributed-training
 title: "分散学習・Data Parallel・Tensor Parallel"
 summary: "勾配の集約、モデルの分割、計算と通信の関係を整理する。"
 kind: method
 domains: [artificial-intelligence, computer-engineering]
+method:
+  problem: |-
+    学習計算と記憶負荷を複数ワーカに分ける。
+  principle: |-
+    データ並列の勾配集約とモデル・状態の分割を組み合わせる。
+  applicability: |-
+    各ワーカの件数、通信帯域、分割対象、バッチ設定を考慮する。
+  limitations: |-
+    通信、同期、学習ダイナミクス、障害回復、演算順序、電力に依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

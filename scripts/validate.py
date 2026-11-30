@@ -10,7 +10,8 @@ from urllib.parse import unquote, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, check_review, article_ast
+from prepare_site import ROOT, FIXTURE, ID, KINDS, nodes, pandoc, article_ast, article_events, navigation_maps
+from article_contracts import check_contract
 
 
 def require(condition, message):
@@ -62,11 +63,10 @@ def metadata(path):
 
 
 def check_meta(m, aid, taxonomy):
-    require(type(m.get("schema_version")) is int and m["schema_version"] == 1, f"{aid}: schema_version")
+    require(type(m.get("schema_version")) is int and m["schema_version"] == 2, f"{aid}: schema_version")
     require(m.get("id") == aid and ID.fullmatch(aid), f"{aid}: invalid id")
     require(all(string(m.get(k)) for k in ("title", "summary")), f"{aid}: missing title/summary")
     require(m.get("kind") in KINDS, f"{aid}: invalid kind")
-    check_review(m)
     domains = m.get("domains")
     require(strings(domains) and domains and all(d in taxonomy for d in domains), f"{aid}: invalid domains")
     for k in ("aliases", "tags", "prerequisites"):
@@ -139,14 +139,20 @@ def source(root):
                 isinstance(obj, dict) and string(obj.get("title")), f"Invalid taxonomy: {key}")
         require("/" not in key or key.rsplit("/", 1)[0] in taxonomy, f"Missing taxonomy parent: {key}")
     keys = bibliography(root)
+    maps = navigation_maps(root)
     graph = {}
+    prepared = {}
     article_root = root / "content/articles"
     for path in sorted(article_root.glob("*/index.md")):
         aid = path.parent.name
         m, body = metadata(path)
         check_meta(m, aid, taxonomy)
         graph[aid] = m.get("prerequisites", [])
-        ast = article_ast(m, body)
+        events = article_events(m, path)
+        check_contract(m, events=events, bibliography=keys)
+        ast = article_ast(m, body, events=events,
+                          map_topics=maps.get(aid) if m['kind'] == 'map' else None)
+        prepared[aid] = (m, path, ast)
         for node in nodes(ast):
             if node.get("t") == "Cite":
                 for cite in node["c"][0]:
@@ -161,7 +167,8 @@ def source(root):
     for old, new in redirects.items():
         require(isinstance(old, str) and ID.fullmatch(old) and old not in graph and
                 isinstance(new, str) and new in graph, f"Invalid redirect: {old} -> {new}")
-    print(f"Validated {len(graph)} articles, {len(keys)} references: {root.name}")
+    print(f"Validated {len(graph)} articles, {len(keys)} references: {root.name}", flush=True)
+    return prepared
 
 
 class Page(HTMLParser):

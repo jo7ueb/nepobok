@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: retrieval-augmented-generation
 title: "Retrieval-Augmented Generation（RAG）"
 summary: "検索、根拠の選択、条件付き生成を異なる責務として設計する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    質問に関する外部知識を取得して生成に利用する。
+  principle: |-
+    質問・文書の表現で検索し、取得文書を条件とした生成を行う。
+  applicability: |-
+    索引、アクセス制御、根拠選択と生成を別々に設計・評価する。
+  limitations: |-
+    検索漏れ、古い索引、矛盾・悪意ある文書があり、引用表示だけでは主張の裏付けにならない。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: ai-accelerator-architecture
 title: "AIアクセラレータとデータフロー"
 summary: "積和演算器・オンチップメモリ・外部帯域から実効性能を評価する。"
 kind: method
 domains: [artificial-intelligence, computer-engineering, embedded-systems]
+method:
+  problem: |-
+    大量の積和演算を実機で効率よく実行する。
+  principle: |-
+    Systolic Arrayの規則的データ移動と再利用によって外部転送を抑える。
+  applicability: |-
+    行列積の演算強度、帯域、タイル化、メモリ階層を考慮する。
+  limitations: |-
+    ピーク性能は実効性能ではなく、利用率・温度・I/O・電力も影響する。
 provenance:
   initial_creation: ai
   human_contribution: false

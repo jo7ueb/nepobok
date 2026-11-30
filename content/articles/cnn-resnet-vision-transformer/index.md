@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: cnn-resnet-vision-transformer
 title: CNN・ResNet・Vision Transformerの画像表現原理
 summary: 画像の局所構造を利用する畳み込み、残差学習、画像パッチへのAttentionを比較し、構造と学習の関係を理解する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [CNN, ResNet, Vision Transformer, ViT]
 tags: [画像認識, 残差学習, 帰納バイアス]
+survey:
+  question: |-
+    画像モデルの空間構造と最適化設計をどう比較するか。
+  scope: |-
+    CNN、ResNet、ViTの原理と代表原著の実験概要。
+  organizing_principle: |-
+    局所性・重み共有、残差学習、パッチ間Attention、計算量の軸。
+  synthesis: |-
+    三者は単純な世代交代ではなく、異なる構造・最適化の設計判断である。
+  limitations: |-
+    訓練データ規模・計算条件が異なる原著精度は直接順位化できない。独立再現なし。
+  open_questions: |-
+    少量データでの帰納バイアス、解像度転移、頑健性・実機効率の比較。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 CNN（Convolutional Neural Network）は画像の近接した要素をまとめて処理し、同じ局所的な特徴検出器を画像の各位置で再利用する。ResNetは深いネットワークを学習しやすくする残差接続の設計である。Vision Transformer（ViT）は画像をパッチの系列として表し、Attentionによって離れた領域間の関係を計算する。これらは単なる世代交代ではなく、空間構造と最適化に関する異なる設計判断である。
 

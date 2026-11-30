@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: graph-neural-networks
 title: "GNN・Graph Convolution・Graph Attention"
 summary: "グラフ上のメッセージ伝播と置換同変性を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    グラフのノード間関係を利用して表現を学ぶ。
+  principle: |-
+    近傍からのメッセージ集約と更新を反復し、ノードの置換に同変な計算を構成する。
+  applicability: |-
+    グラフ構造、近傍、方向や時間依存性に応じた設計。
+  limitations: |-
+    深層化で均質化・情報ボトルネックが起こり得て、異なるグラフへの転移も要検証。
 provenance:
   initial_creation: ai
   human_contribution: false

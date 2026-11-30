@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: direct-preference-optimization
 title: "Direct Preference Optimization（DPO）"
 summary: "参照方策との対数確率比を使う選好学習とRLHFの関係を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    報酬モデルと方策最適化の分離を使わず選好から方策を学ぶ。
+  principle: |-
+    KL正則化目的と選好比較を参照方策に対する対数確率比で表す。
+  applicability: |-
+    固定参照方策・選好ペアデータ、適切な支持と選好モデルの仮定。
+  limitations: |-
+    すべてのRLHF目的と等価ではなく、選好品質、応答長、事実性に注意する。
 provenance:
   initial_creation: ai
   human_contribution: false

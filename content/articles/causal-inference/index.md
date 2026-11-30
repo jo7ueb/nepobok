@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: causal-inference
 title: "因果推論・構造的因果モデル"
 summary: "観測条件付き確率と介入の効果を区別する。"
 kind: method
 domains: [artificial-intelligence, mathematics, research-methodology]
+method:
+  problem: |-
+    観測相関と処置による効果を区別・推定する。
+  principle: |-
+    構造的因果モデルで変数の生成関係を表し、介入で構造方程式を置き換える。
+  applicability: |-
+    十分なback-door調整変数と支持・整合性などの仮定がある場合の効果推定。
+  limitations: |-
+    グラフ・未観測交絡の仮定は観測データのみから決まらない場合がある。
 provenance:
   initial_creation: ai
   human_contribution: false

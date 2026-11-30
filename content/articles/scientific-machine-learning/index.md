@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: scientific-machine-learning
 title: 科学・工学のための機械学習
 summary: データ駆動型モデルと科学的知識を組み合わせる設計を、構造予測と偏微分方程式の例で理解する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Scientific ML, AlphaFold, Neural Operator]
+survey:
+  question: |-
+    データと科学的知識をどう組み合わせて予測・探究するか。
+  scope: |-
+    AlphaFoldの構造予測とNeural Operatorの偏微分方程式の例。
+  organizing_principle: |-
+    データ適合、科学的制約、解の推定、実験検証を区別する。
+  synthesis: |-
+    科学的知識を組み込む方式は問題に依存し、データ適合は物理法則の保証ではない。
+  limitations: |-
+    測定誤差・境界条件・外挿に依存し、特定の精度・高速化を別分野へ一般化できない。
+  open_questions: |-
+    因果推論、物理制約、実験計画、科学的発見の自動化。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 科学AIは自然現象の構造、法則、未知パラメータ、解の推定や実験計画に機械学習を利用する。データに適合した近似器と物理法則を満たすモデルは同じではない。AlphaFoldとNeural Operatorは異なる問題に対する代表例である。
 

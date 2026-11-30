@@ -48,7 +48,7 @@ preview: setup
 	$(RUN) -p "127.0.0.1:$(PORT):4200" "$(IMAGE)" sh -ec 'python scripts/prepare_site.py && cd build/site && exec quarto preview --host 0.0.0.0 --port 4200 --no-browser'
 
 test: setup
-	$(RUN) "$(IMAGE)" sh -ec 'python -m unittest discover -s scripts -p 'test_change_history.py' && python -m unittest discover -s scripts -p 'test_review_summary.py' && python scripts/prepare_site.py --fixture && (cd build/fixture && quarto render) && python scripts/check_fixture.py'
+	$(RUN) "$(IMAGE)" sh -ec 'python -m unittest discover -s scripts -p 'test_change_history.py' && python -m unittest discover -s scripts -p 'test_review_summary.py' && python -m unittest discover -s scripts -p 'test_article_contracts.py' && python scripts/prepare_site.py --fixture && (cd build/fixture && quarto render) && python scripts/check_fixture.py'
 
 preview-fixture: setup
 	$(RUN) -p "127.0.0.1:$(PORT):4200" "$(IMAGE)" sh -ec 'python scripts/prepare_site.py --fixture && cd build/fixture && exec quarto preview --host 0.0.0.0 --port 4200 --no-browser'
@@ -56,8 +56,8 @@ preview-fixture: setup
 validate: setup
 	$(RUN) "$(IMAGE)" python scripts/validate.py source
 
-check: validate test build
-	$(RUN) "$(IMAGE)" python scripts/validate.py rendered
+check: setup
+	$(RUN) "$(IMAGE)" python scripts/check.py
 
 clean:
 	rm -rf build/

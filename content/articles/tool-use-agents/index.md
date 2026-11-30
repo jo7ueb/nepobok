@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: tool-use-agents
 title: "Tool Use・ReActとエージェントの設計"
 summary: "モデルの推論と外部操作を分離し、状態・検証・停止条件を設計する。"
 kind: method
 domains: [artificial-intelligence, software-engineering, information-security]
+method:
+  problem: |-
+    モデルが外部環境から情報取得や操作を行えるようにする。
+  principle: |-
+    履歴を条件に行動を選択し、観測を受けて次の判断へ反映する。
+  applicability: |-
+    ツールの権限、検証、停止、予算、人的承認、ログを設計する。
+  limitations: |-
+    外部文書の命令や自己申告を信頼せず、実際の操作を監査する必要がある。
 provenance:
   initial_creation: ai
   human_contribution: false

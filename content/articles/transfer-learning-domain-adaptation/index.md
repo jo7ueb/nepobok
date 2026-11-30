@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: transfer-learning-domain-adaptation
 title: "転移学習とDomain Adaptation"
 summary: "学習済み表現の再利用と分布の差に対する学習を区別する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    源領域の学習済み表現を対象領域で活用する。
+  principle: |-
+    特徴抽出器の固定・部分更新・全更新や、領域差を抑える学習を選ぶ。
+  applicability: |-
+    対象ラベルの有無、共有される特徴とラベル関係、分布の違いを明示する。
+  limitations: |-
+    負の転移や条件付き分布の変化があり、対象領域の独立データで評価する。
 provenance:
   initial_creation: ai
   human_contribution: false

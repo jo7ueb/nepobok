@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+from pandoc_session import pandoc, PANDOC_STATS
 from collections import defaultdict
 from html import escape
 from pathlib import Path
@@ -19,61 +20,167 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 FIXTURE = ROOT / "docs/examples/architecture-fixture"
 ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-KINDS = {"concept": "概念・原理", "method": "手法", "work": "文献解説・研究成果",
-         "survey": "総説・年表", "guide": "実践・手順"}
+from article_contracts import CONTRACTS, KINDS, REVIEW_FIELDS, check_review, check_contract
 
 
-REVIEW_FIELDS = (
-    ("motivation", "モチベーション"),
-    ("insight", "着想"),
-    ("proposed_method", "提案手法"),
-    ("validation", "実証"),
-    ("findings", "発見"),
-    ("limitations", "限界"),
-)
+def parse_fragments(values):
+    """Parse independent Markdown fragments in one Pandoc invocation.
+
+    Fenced Divs preserve block-level Markdown, unlike pipe-table escaping.
+    Choose a fence longer than all colon runs in the input, and verify that
+    Pandoc returned exactly the wrappers we supplied, in order.
+    """
+    if not values:
+        return []
+    fence = ":" * max(3, 1 + max(
+        (len(m.group()) for value in values for m in re.finditer(r":+", value)),
+        default=0))
+    parts = []
+    for i, value in enumerate(values):
+        if not value.strip():
+            raise ValueError("Empty Markdown fragment")
+        # Standalone document metadata is not part of a table cell.
+        if re.match(r"^\s*---[ \t]*\n", value):
+            raise ValueError("Embedded document metadata is not allowed")
+        parts.append(f"{fence} {{#nepobok-fragment-{i}}}\n\n{value}\n\n{fence}")
+    parsed = json.loads(pandoc(["-f", "markdown", "-t", "json"], "\n\n".join(parts)))
+    blocks = parsed["blocks"]
+    if parsed["meta"] or len(blocks) != len(values):
+        raise ValueError("Markdown fragment boundaries changed during parsing")
+    result = []
+    for i, block in enumerate(blocks):
+        if (block.get("t") != "Div" or block["c"][0][0] != f"nepobok-fragment-{i}"
+                or not block["c"][1]):
+            raise ValueError(f"Invalid Markdown fragment {i}")
+        result.append(block["c"][1])
+    return result
 
 
-def check_review(meta):
-    """Validate the conditional source contract, also when building without make validate."""
-    aid = meta["id"]
-    if "review" not in meta:
-        if meta["kind"] == "work":
-            raise ValueError(f"{aid}: missing review")
-        return
-    review = meta["review"]
-    expected = {key for key, _ in REVIEW_FIELDS}
-    if not isinstance(review, dict) or set(review) != expected:
-        raise ValueError(f"{aid}: review must contain exactly {', '.join(sorted(expected))}")
-    for key, _ in REVIEW_FIELDS:
-        value = review[key]
-        if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"{aid}: review.{key} must be a nonempty Markdown string")
-
-
-def article_ast(meta, body):
-    """Build one Pandoc AST so summary citations, links and math follow normal processing."""
-    check_review(meta)
+def article_ast(meta, body, *, events=None, map_topics=None):
+    """Build one AST so all generated Markdown follows normal link/citation processing."""
+    check_contract(meta, events=events)
     ast = json.loads(pandoc(["-f", "markdown", "-t", "json"], body))
-    if "review" not in meta:
-        return ast
-    if any(node.get("t") == "Header" and node["c"][0] == 2
-           and node["c"][2] == [{"t": "Str", "c": "サマリー"}]
-           for node in nodes(ast)):
-        raise ValueError(f"{meta['id']}: サマリー heading is generated from review")
-    # Generate a table skeleton in Pandoc rather than interpolating Markdown into
-    # pipe cells: literal pipes, multiline blocks, math and citations stay intact.
-    skeleton = "## サマリー\n\n| 観点 | 要点 |\n| --- | --- |\n"
-    skeleton += "".join(f"| {label} | placeholder |\n" for _, label in REVIEW_FIELDS)
-    summary = json.loads(pandoc(["-f", "markdown", "-t", "json"], skeleton))
-    table = next(block for block in summary["blocks"] if block["t"] == "Table")
-    rows = table["c"][4][0][3]
-    for (key, _), row in zip(REVIEW_FIELDS, rows, strict=True):
-        cell = json.loads(pandoc(["-f", "markdown", "-t", "json"], meta["review"][key]))
-        if cell["meta"] or not cell["blocks"]:
-            raise ValueError(f"{meta['id']}: review.{key} has no Markdown content or contains metadata")
-        row[1][1][4] = cell["blocks"]
-    ast["blocks"] = summary["blocks"] + ast["blocks"]
+    _, section, fields = CONTRACTS[meta["kind"]]
+    summaries = [("サマリー", [(label, meta[section][key]) for key, label in fields])]
+    if "review" in meta and meta["kind"] != "work":
+        summaries.append(("文献レビュー", [(label, meta["review"][key]) for key, label in REVIEW_FIELDS]))
+    fragments = []
+    def add(value):
+        i = len(fragments)
+        fragments.append(value)
+        return i
+
+    tables = []
+    def queue_table(heading, headers, rows):
+        if any(node.get("t") == "Header" and node["c"][0] == 2
+               and node["c"][2] == [{"t": "Str", "c": heading}]
+               for node in nodes(ast)):
+            raise ValueError(f"{meta['id']}: {heading} heading is generated")
+        skeleton = f"## {heading}\n\n| " + " | ".join(headers) + " |\n"
+        skeleton += "| " + " | ".join("---" for _ in headers) + " |\n"
+        skeleton += ("| " + " | ".join("placeholder" for _ in headers) + " |\n") * len(rows)
+        tables.append((add(skeleton),
+                       [[add(value) if value else None for value in values] for values in rows]))
+
+    work = add("対象文献：" + " ".join(f"[@{key}]" for key in meta["reviewed_works"])) if meta["kind"] == "work" else None
+    for heading, rows in summaries:
+        queue_table(heading, ("観点", "要点"), rows)
+    if meta["kind"] == "timeline":
+        rows = meta.get("events", events)
+        queue_table("年表", ("日付", "領域", "出来事", "出典", "公開形態", "意義"),
+            [(e["date"], e.get("area", ""), e["title"], "\n\n".join(e["sources"]),
+              e.get("publication", ""), e["significance"]) for e in sorted(rows, key=lambda e: e["date"])])
+
+    map_fragment = None
+    if map_topics is not None:
+        headings = [i for i, node in enumerate(ast["blocks"])
+                    if node.get("t") == "Header" and node["c"][0] == 2
+                    and node["c"][2] == [{"t": "Str", "c": "領域別の知識体系"}]]
+        if len(headings) != 1:
+            raise ValueError(f"{meta['id']}: map requires one 領域別の知識体系 heading")
+        begin = headings[0] + 1
+        end = next((i for i in range(begin, len(ast["blocks"]))
+                    if ast["blocks"][i].get("t") == "Header" and ast["blocks"][i]["c"][0] <= 2),
+                   len(ast["blocks"]))
+        if any(node.get("t") == "Header" for node in ast["blocks"][begin:end]):
+            raise ValueError(f"{meta['id']}: map topic headings are generated from navigation.yml")
+        content = []
+        for topic, members in map_topics:
+            title = (topic.get("code", "") + " " + topic["title"]).strip()
+            content.append("### " + md_text(title) + "\n\n" + md_text(topic["description"]) + "\n\n"
+                           + "\n".join("- " + link(name, f"../{aid}/index.md") for aid, name in members))
+        if content:
+            map_fragment = add("\n\n".join(content))
+
+    # One invocation for all generated sections, regardless of table dimensions.
+    parsed = parse_fragments(fragments)
+    generated = []
+    if work is not None:
+        generated.extend(parsed[work])
+    for skeleton, row_indices in tables:
+        blocks = parsed[skeleton]
+        table = next(block for block in blocks if block["t"] == "Table")
+        for values, row in zip(row_indices, table["c"][4][0][3], strict=True):
+            for index, cell in zip(values, row[1], strict=True):
+                cell[4] = parsed[index] if index is not None else []
+        generated.extend(blocks)
+    if map_fragment is not None:
+        ast["blocks"][end:end] = parsed[map_fragment]
+    ast["blocks"] = generated + ast["blocks"]
     return ast
+
+
+def article_events(meta, path):
+    if "events_file" not in meta:
+        return None
+    if meta["events_file"] != "events.yml":
+        raise ValueError(f"{meta['id']}: invalid events_file")
+    file = path.parent / "events.yml"
+    if not file.is_file() or file.is_symlink():
+        raise ValueError(f"{meta['id']}: missing or unsafe events.yml")
+    return read_yaml(file)
+
+
+def navigation_maps(root):
+    """Use navigation membership as the sole source of map topic lists."""
+    navigation = read_yaml(root / "content/navigation.yml") or {}
+    titles, map_ids = {}, set()
+    for path in sorted((root / "content/articles").glob("*/index.md")):
+        meta, _ = read_article(path)
+        titles[meta["id"]] = meta["title"]
+        if meta["kind"] == "map":
+            map_ids.add(meta["id"])
+    maps = {}
+    for collection in navigation.get("collections", []):
+        aid = collection.get("overview")
+        # Navigation also supports unpublished planning entries and ordinary overviews.
+        if aid not in map_ids:
+            continue
+        if aid in maps:
+            raise ValueError(f"Duplicate navigation map overview: {aid}")
+        topics = []
+        codes = set()
+        for topic in collection["topics"]:
+            code = topic.get("code")
+            if code is not None:
+                if not isinstance(code, str) or not re.fullmatch(r"[A-Z][0-9]+", code) or code in codes:
+                    raise ValueError(f"Invalid or duplicate topic code: {code}")
+                codes.add(code)
+            members = topic["articles"]
+            if not isinstance(members, list) or not all(isinstance(a, str) for a in members) or len(set(members)) != len(members):
+                raise ValueError(f"Invalid navigation members: {members}")
+            include = topic.get("include_in_map", True)
+            if type(include) is not bool:
+                raise ValueError("include_in_map must be boolean")
+            published = [(a, titles[a]) for a in members if a in titles]
+            if include and published:
+                topics.append((topic, published))
+        if not topics:
+            raise ValueError(f"{aid}: no published navigation topics")
+        maps[aid] = topics
+    if map_ids - maps.keys():
+        raise ValueError(f"Map articles require navigation overview: {sorted(map_ids - maps.keys())}")
+    return maps
 
 
 def read_yaml(path):
@@ -160,11 +267,6 @@ def stage_credits(out, website, credits):
     ]
     write_page(out / "about/index.qmd", {"title": "NEPOBOKについて", "toc": False},
                "\n".join(lines))
-
-
-def pandoc(args, value):
-    return subprocess.run(["quarto", "pandoc", *args], input=value, text=True,
-                          encoding="utf-8", capture_output=True, check=True).stdout
 
 
 def nodes(value):
@@ -333,7 +435,7 @@ def article_history(rows, articles, repo):
     return "\n".join(lines)
 
 
-def stage(source, out, fixture=False):
+def stage(source, out, fixture=False, *, prepared=None):
     # Only stage a fixed, disposable project directory; never write into sources.
     if out.exists():
         shutil.rmtree(out)
@@ -349,12 +451,17 @@ def stage(source, out, fixture=False):
     (out / "_quarto.yml").write_text(dump_yaml(config), encoding="utf-8")
     taxonomy = read_yaml(source / "content/taxonomy.yml") or {}
     redirects = read_yaml(source / "content/redirects.yml") or {}
+    if prepared is None:
+        maps = navigation_maps(source)
+        prepared = {}
+        for path in sorted((source / "content/articles").glob("*/index.md")):
+            meta, body = read_article(path)
+            prepared[meta["id"]] = (meta, path, article_ast(meta, body, events=article_events(meta, path),
+                                                           map_topics=maps.get(meta["id"])))
     articles = {}
     incoming = defaultdict(set)
     relationships = set()
-    for path in sorted((source / "content/articles").glob("*/index.md")):
-        meta, body = read_article(path)
-        ast = article_ast(meta, body)
+    for meta, path, ast in prepared.values():
         math, citations = set(), set()
         for node in nodes(ast):
             if node.get("t") in ("Link", "Image"):

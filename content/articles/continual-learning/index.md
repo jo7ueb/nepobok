@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: continual-learning
 title: 継続学習と破滅的忘却
 summary: 時系列で変化するタスクを学ぶ際の過去知識の保持と新規適応の関係を整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Continual Learning, Catastrophic Forgetting, EWC]
+survey:
+  question: |-
+    時間とともに変わるタスクへの適応と既存知識の保持をどう両立するか。
+  scope: |-
+    継続学習、破滅的忘却、代表的な保持・適応手法。
+  organizing_principle: |-
+    安定性と可塑性、メモリ・演算予算、タスク情報と評価時点。
+  synthesis: |-
+    旧知識保持、新規適応、資源は独立に評価すべきであり最終平均精度だけでは不十分。
+  limitations: |-
+    タスクIDやクラス集合などに依存し、後続研究の体系的比較は未実施。
+  open_questions: |-
+    有限資源での適応と保持、現実的なストリーム、実機の安全な更新。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 継続学習（Continual Learning）は、データやタスクが時間とともに到着する状況で知識を更新する研究領域である。新しい課題に適応すると、以前に学んだ課題の性能が低下することがある。これを破滅的忘却という。学習データを全て保持して再学習する方法、過去の知識を保存する方法、新旧のパラメータを分離する方法などは異なる資源と仮定を必要とする。
 

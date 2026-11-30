@@ -1,11 +1,18 @@
 ---
-schema_version: 1
+schema_version: 2
 id: derivative
 title: 導関数
 summary: 関数の局所的な変化率を表す。
 kind: concept
 domains: [mathematics]
 aliases: [微分係数, derivative]
+concept:
+  definition: |-
+    差分商の極限として定義される関数の局所的な変化率。
+  significance: |-
+    局所的な傾きを捉え、勾配降下法などで利用できる。
+  scope: |-
+    差分商の極限が存在する点で定義される。
 provenance:
   initial_creation: ai
   human_contribution: false

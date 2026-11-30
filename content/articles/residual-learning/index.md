@@ -1,10 +1,17 @@
 ---
-schema_version: 1
+schema_version: 2
 id: residual-learning
 title: "残差接続と深層ネットワーク"
 summary: "恒等経路の追加が表現と勾配に与える影響を理解する。"
 kind: concept
 domains: [artificial-intelligence, mathematics]
+concept:
+  definition: |-
+    入力に学習する残差写像を加える恒等経路付きの変換。
+  significance: |-
+    恒等写像の表現と勾配の経路を考えることで深層化の最適化を理解できる。
+  scope: |-
+    入力と出力の形状、正規化・初期化・スケーリングに依存し、任意深さの学習を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

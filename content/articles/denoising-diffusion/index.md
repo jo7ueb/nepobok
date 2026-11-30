@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: denoising-diffusion
 title: "Denoising Diffusion Probabilistic Model（DDPM）"
 summary: "ノイズ付加過程とノイズ予測による逆過程の学習を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    複雑な分布から標本を生成する。
+  principle: |-
+    既知のノイズ付加過程を定め、ノイズ予測により逆過程を学習する。
+  applicability: |-
+    データ・潜在空間での生成、条件付け、ノイズスケジュールの設定。
+  limitations: |-
+    予測誤差だけで知覚品質を保証せず、サンプラー・反復数が速度と品質に影響する。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: training-data-curation
 title: "学習データの選別・重複除去・混合比"
 summary: "学習データの分布を設計対象と捉え、重複除去、品質フィルタ、ドメイン混合を比較する。"
@@ -7,6 +7,19 @@ kind: survey
 domains: ["artificial-intelligence","research-methodology"]
 aliases: ["Data Curation","DataComp","DoReMi","Deduplication"]
 tags: ["データ品質","事前学習"]
+survey:
+  question: |-
+    学習データの選別・混合はモデル性能にどう影響するか。
+  scope: |-
+    重複除去、品質フィルタ、ドメイン混合、代表原著と評価方法。
+  organizing_principle: |-
+    データ内容・サンプリング頻度・計算予算・下流評価・権利を区別する。
+  synthesis: |-
+    同一計算予算でも学習分布を変えることで結果が変わり、単なるデータ増量とは異なる。
+  limitations: |-
+    評価条件依存、少数領域の喪失、権利やプライバシー。原著の改善幅は一般化できない。
+  open_questions: |-
+    最適混合比の再利用、質・多様性・費用の評価、少数言語・専門性の保持。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 ニューラルネットワークの性能は、構造・学習則だけでなく、どのデータを何回学習するかにも依存する。同一の計算予算でも、重複を除く、低品質なサンプルを選別する、データ領域ごとのサンプリング頻度を変える、といった操作によって学習する分布が変わる。これらは別の操作であり、データ量を単に増やすこととも異なる。品質の改善は用途、評価分布、権利・プライバシー、希少な情報の保持を考慮して判断する必要がある。
 

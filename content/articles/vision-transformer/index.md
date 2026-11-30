@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: vision-transformer
 title: "Vision Transformer（ViT）"
 summary: "画像のパッチ化と位置情報、自己Attentionの計算規模を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    画像を系列として処理し、パッチ間の関係を学ぶ。
+  principle: |-
+    画像を非重複パッチに分けて射影・位置埋め込みを加え、Transformerへ入力する。
+  applicability: |-
+    画像認識、大規模事前学習、パッチサイズ・解像度・位置表現の選択。
+  limitations: |-
+    密なAttentionはパッチ数の二乗に増え、少量データ・解像度転移・微細情報保持が課題。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -368,6 +368,31 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
   #knowledge-graph .kg-canvas, #knowledge-graph .kg-veil { transition: none; }
 }
 
+/* Semantic exploration: make the current location and next action legible. */
+#knowledge-graph .kg-controls:has(.kg-path) {
+  margin-top: .4rem; gap: .4rem;
+}
+#knowledge-graph .kg-path {
+  order: -1; flex: 0 0 100%; min-width: 0; width: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: #dce3ff; font-weight: 650; padding: .22rem .55rem;
+  border-left: 2px solid #a5b4fc; background: #111b31e8;
+}
+#knowledge-graph .kg-controls button:disabled { opacity: .5; cursor: default; }
+#knowledge-graph .kg-controls select[aria-label="階層を選択"] {
+  border-color: #a5b4fc; background: #252d50;
+}
+#knowledge-graph .kg-hint {
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: #e0e7ff; font-weight: 600;
+}
+#knowledge-graph .kg-panel { border-top-color: #a5b4fc; }
+@media (max-width: 640px) {
+  #knowledge-graph .kg-controls:has(.kg-path) { gap: .25rem; }
+  #knowledge-graph .kg-path { padding: .12rem .4rem; }
+  #knowledge-graph .kg-hint { max-width: 100%; }
+}
+
 /* Secondary knowledge and provenance stay visible but distinct from the explanation. */
 body:not(.kg-immersive) main.content .nepobok-article-meta {
   background: $nepo-surface;

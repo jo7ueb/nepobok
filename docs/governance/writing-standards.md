@@ -149,4 +149,4 @@ $$
 
 ## 6. 関連規約との境界
 
-記事の配置・識別子・文献データ形式・メタデータ・相互参照構文は [情報アーキテクチャ #4](https://github.com/nepo-lab/nepobok/issues/4) に従う。本規約はSSGや特定の引用記法を選定しない。自動検査の実装は [#10](https://github.com/nepo-lab/nepobok/issues/10)、外部貢献の具体的な手続きは [貢献ガイドライン](../../CONTRIBUTING.md) を参照する。
+記事の配置・識別子・文献データ形式・メタデータ・相互参照構文は [情報アーキテクチャ #4](https://github.com/jo7ueb/nepobok/issues/4) に従う。本規約はSSGや特定の引用記法を選定しない。自動検査の実装は [#10](https://github.com/jo7ueb/nepobok/issues/10)、外部貢献の具体的な手続きは [貢献ガイドライン](../../CONTRIBUTING.md) を参照する。

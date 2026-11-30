@@ -20,4 +20,4 @@ NEPOBOKの目的・基本理念は [README.md](README.md) を参照する。本�
 | AI利用、出典、公開可否、知識の編集 | [AI利用・安全規約](docs/governance/ai-use.md) |
 | ライセンス、帰属表示、第三者著作物 | [ライセンス規約](docs/governance/licensing.md) |
 
-執筆品質の詳細は [執筆規約・コンテンツ品質基準](docs/governance/writing-standards.md) を参照する。情報構造は [#4](https://github.com/nepo-lab/nepobok/issues/4) で整備する。規約が整備されたら対応する正本へ参照を更新する。
+執筆品質の詳細は [執筆規約・コンテンツ品質基準](docs/governance/writing-standards.md) を参照する。情報構造は [#4](https://github.com/jo7ueb/nepobok/issues/4) で整備する。規約が整備されたら対応する正本へ参照を更新する。

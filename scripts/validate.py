@@ -141,6 +141,7 @@ def source(root):
     keys = bibliography(root)
     maps = navigation_maps(root)
     graph = {}
+    prepared = {}
     article_root = root / "content/articles"
     for path in sorted(article_root.glob("*/index.md")):
         aid = path.parent.name
@@ -151,6 +152,7 @@ def source(root):
         check_contract(m, events=events, bibliography=keys)
         ast = article_ast(m, body, events=events,
                           map_topics=maps.get(aid) if m['kind'] == 'map' else None)
+        prepared[aid] = (m, path, ast)
         for node in nodes(ast):
             if node.get("t") == "Cite":
                 for cite in node["c"][0]:
@@ -165,7 +167,8 @@ def source(root):
     for old, new in redirects.items():
         require(isinstance(old, str) and ID.fullmatch(old) and old not in graph and
                 isinstance(new, str) and new in graph, f"Invalid redirect: {old} -> {new}")
-    print(f"Validated {len(graph)} articles, {len(keys)} references: {root.name}")
+    print(f"Validated {len(graph)} articles, {len(keys)} references: {root.name}", flush=True)
+    return prepared
 
 
 class Page(HTMLParser):

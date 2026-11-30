@@ -152,6 +152,7 @@ collections:
           - benchmark-contamination
           - adversarial-example-origins
           - adversarial-robustness
+          - early-layers-adversarial-robustness
           - robust-critical-finetuning
           - feature-learning-and-adversarial-robustness
           - neural-network-formal-verification

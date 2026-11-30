@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: bert-masked-language-model
 title: "BERTと双方向言語表現"
 summary: "マスク言語モデルの目的、encoder型Transformerと下流利用を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    双方向文脈から言語表現を学習する。
+  principle: |-
+    encoder型Transformerで一部を破損した入力から元トークンを予測する。
+  applicability: |-
+    文分類や系列ラベリングのための事前学習表現の利用。
+  limitations: |-
+    マスク条件付き分布が一貫した同時確率を与えるとは限らず、下流入力とのずれもある。
 provenance:
   initial_creation: ai
   human_contribution: false

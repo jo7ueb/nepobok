@@ -49,7 +49,7 @@ Issue、PR、fork、push、添付ファイルは公開され得る。公開可�
 
 ## 執筆・AI利用・レビュー
 
-知識記事は [執筆規約・コンテンツ品質基準](docs/governance/writing-standards.md) と [情報アーキテクチャ](docs/design/information-architecture.md) に従う。原著論文や公式仕様等の一次資料を優先し、確認箇所、主張との対応、未確認範囲を示す。AIの出力を出典として代用しない。
+知識記事は [執筆規約・コンテンツ品質基準](docs/governance/writing-standards.md) と [情報アーキテクチャ](docs/design/information-architecture.md) に従う。新規記事は [記事種別別テンプレート](templates/articles/README.md) をコピーして作成する。原著論文や公式仕様等の一次資料を優先し、確認箇所、主張との対応、未確認範囲を示す。AIの出力を出典として代用しない。
 
 AI利用は歓迎するが、投稿者が内容と公開可否を確認する。実質的な作成・編集へのAI関与は、記事の来歴メタデータ、GitHub投稿の署名、管理文書のGit・PR履歴を用いて、実際のツール名とモデル名を含めて明示する。管理文書の本文末尾にAI署名は付けない。詳細は [AI利用・安全規約](docs/governance/ai-use.md) を参照する。
 

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: video-spatiotemporal-learning
 title: "動画理解と時空間Attention"
 summary: "動画の時間・空間構造と計算量を、3D畳み込みと時空間Attentionから理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    動画の空間構造と時間的な変化を同時に学ぶ。
+  principle: |-
+    3D畳み込みや全時空間・分離Attentionでフレーム間とパッチ間の関係を計算する。
+  applicability: |-
+    フレーム間隔、パッチ、時間長、計算予算、必要な時空間情報を選ぶ。
+  limitations: |-
+    長期記憶、動き・カメラ変化・音声同期、計算量に依存する。分離Attentionは厳密な同一計算の高速化ではない。
 provenance:
   initial_creation: ai
   human_contribution: false

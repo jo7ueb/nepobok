@@ -1,10 +1,17 @@
 ---
-schema_version: 1
+schema_version: 2
 id: neural-tangent-kernel
 title: "Neural Tangent Kernel（NTK）"
 summary: "パラメータ勾配の内積から関数空間の学習ダイナミクスを理解する。"
 kind: concept
 domains: [artificial-intelligence, mathematics]
+concept:
+  definition: |-
+    入力ごとのパラメータ勾配の内積で定義されるカーネル。
+  significance: |-
+    関数空間で訓練点間の干渉と誤差伝播・学習速度を記述できる。
+  scope: |-
+    特定のパラメータ化と無限幅・活性化等の条件で固定カーネル極限が成立し、有限幅や入力線形性・頑健性の保証ではない。
 provenance:
   initial_creation: ai
   human_contribution: false

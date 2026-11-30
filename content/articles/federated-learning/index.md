@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: federated-learning
 title: "Federated LearningとFederated Averaging"
 summary: "分散したデータを直接集約せずにモデル更新を共有する仕組みを整理する。"
 kind: method
 domains: [artificial-intelligence, information-security, computer-engineering]
+method:
+  problem: |-
+    分散した生データを直接集約せず学習する。
+  principle: |-
+    中央モデルを局所学習し、クライアントの更新を件数等で重み付け集約する。
+  applicability: |-
+    複数端末の局所データ、通信・参加条件・集約方法の設計。
+  limitations: |-
+    非IID性、通信断、参加偏り、更新からの情報推定。差分プライバシー等は別の機構。
 provenance:
   initial_creation: ai
   human_contribution: false

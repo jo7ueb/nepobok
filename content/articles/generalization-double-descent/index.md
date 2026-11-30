@@ -1,10 +1,17 @@
 ---
-schema_version: 1
+schema_version: 2
 id: generalization-double-descent
 title: "汎化・補間・Double Descent"
 summary: "経験リスクと期待リスクの差および過剰パラメータ領域を整理する。"
 kind: concept
 domains: [artificial-intelligence, mathematics]
+concept:
+  definition: |-
+    期待リスクと経験リスクの差、および補間付近で誤差が変化するDouble Descent。
+  significance: |-
+    訓練誤差や容量だけでは未知データの性能を判断できないことを示す。
+  scope: |-
+    分布・標本抽出・モデル選択・最適化条件に依存し、分布内汎化と分布外頑健性を区別する。
 provenance:
   initial_creation: ai
   human_contribution: false

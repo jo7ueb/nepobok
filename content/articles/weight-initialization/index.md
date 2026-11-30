@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: weight-initialization
 title: "重み初期化と信号・勾配の分散"
 summary: "Xavier初期化とHe初期化の導出に必要な仮定を整理する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    深層モデルの初期信号・勾配の尺度を適切に設定し対称性を破る。
+  principle: |-
+    入力・出力数と活性化の二次モーメントを考慮してXavier・He等の分散を選ぶ。
+  applicability: |-
+    独立・平均ゼロ・分布対称等の初期化時の近似に基づき、層構成に応じて設定する。
+  limitations: |-
+    学習後には仮定が崩れ得て、分散保存は全Jacobian特異値の制御を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

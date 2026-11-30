@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: evolution-strategies
 title: 進化戦略によるブラックボックス最適化
 summary: パラメータの摂動と評価から更新方向を推定する進化戦略を、BPや強化学習との違いから理解する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Evolution Strategies, ES, ブラックボックス最適化]
+survey:
+  question: |-
+    摂動評価を使うESはBPやRLとどう関係するか。
+  scope: |-
+    ESの原理、2017年のRL適用、LLM事後学習の代表研究。
+  organizing_principle: |-
+    目的、微分の必要性、推定分散、候補の並列評価・総費用を比較する。
+  synthesis: |-
+    ESはRL目的にも使える最適化法で、内部BPを必須としない。
+  limitations: |-
+    並列化できても総演算量が少ないとは限らない。後続原著の条件精査・独立再現は未実施。
+  open_questions: |-
+    同条件でのBP・局所学習・ESの性能、電力、通信、頑健性比較。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 進化戦略（Evolution Strategies、ES）は候補解の摂動と評価を通じてパラメータを探索する最適化の系統である。微分可能な損失やネットワーク内部へのBPを必須としない一方、多数の候補の評価が必要になる。強化学習の目的を解くためにも使えるので、RLとESは必ずしも排他的ではない。
 

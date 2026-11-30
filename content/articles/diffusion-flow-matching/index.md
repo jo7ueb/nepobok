@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: diffusion-flow-matching
 title: 拡散モデルとFlow Matchingの生成原理
 summary: ノイズからデータ分布へ変換する二つの生成原理を、確率的な逆過程と連続時間の速度場として比較する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [Diffusion Model, DDPM, Flow Matching, CFM]
 tags: [生成モデル, 確率過程, 常微分方程式]
+survey:
+  question: |-
+    ノイズからデータ分布へ移る生成原理はどう異なるか。
+  scope: |-
+    DDPMとConditional Flow Matchingの原著を中心とする。
+  organizing_principle: |-
+    確率的な逆過程、連続時間速度場、時間規約と数値計算を比較する。
+  synthesis: |-
+    両者は時間変化する分布を使うが、学習対象と生成計算は異なる。
+  limitations: |-
+    原著のモデル規模、経路、ソルバ、指標に依存し、高速化手法全般は範囲外。
+  open_questions: |-
+    経路選択、低予算の生成品質、条件付けの信頼性、分布被覆。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 拡散モデルはデータを徐々にノイズ化する過程を定義し、逆向きにデータを生成するモデルを学ぶ。Flow Matchingは簡単な分布からデータ分布へ連続的に移動する速度場を学ぶ。両者は確率分布の時間変化を利用するが、学習対象、時間方向の規約、生成時の数値計算を区別する必要がある。
 

@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: clip-vision-language
 title: "CLIPと画像言語の対照事前学習"
 summary: "異種モダリティの埋め込みとzero-shot分類の仕組みを理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    画像とテキストの表現を共通空間で対応付ける。
+  principle: |-
+    画像・文エンコーダの正規化表現を、ペアの双方向対照目的で学習する。
+  applicability: |-
+    テキストのクラス記述を利用したzero-shot分類、画像検索、転移。
+  limitations: |-
+    記述・プロンプトの偏り、空間関係、複数対象や属性の組合せに弱さがあり得る。
 provenance:
   initial_creation: ai
   human_contribution: false

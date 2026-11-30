@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: robust-linear-initialization
 title: "Huaら：敵対的転移学習における分類器の初期化（RoLI）"
 summary: "頑健な事前学習表現を利用し、敵対的線形プロービングで分類器を初期化してから追加学習する意味を検討する。"
@@ -7,6 +7,7 @@ kind: work
 domains: [artificial-intelligence, information-security, mathematics]
 aliases: [RoLI, Robust Linear Initialization, adversarial linear probing]
 tags: [敵対的頑健性, 転移学習, fine-tuning]
+reviewed_works: [hua2024initialization]
 review:
   motivation: |-
     転移先の敵対的頑健性が事前学習モデルと新しい分類器のどちらの初期化に依存するかを知りたい

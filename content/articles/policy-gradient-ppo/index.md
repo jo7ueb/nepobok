@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: policy-gradient-ppo
 title: "方策勾配とPPO"
 summary: "確率的方策の直接最適化と更新幅を制限する目的を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    確率的方策を直接最適化し、過大な更新を抑える。
+  principle: |-
+    Advantageで方策勾配を重み付けし、PPOでは旧方策との確率比をクリップする目的を利用する。
+  applicability: |-
+    逐次意思決定、報酬・Advantage推定・サンプル再利用の設定。
+  limitations: |-
+    推定誤差、報酬尺度、探索、予算に依存し、大域最適性を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

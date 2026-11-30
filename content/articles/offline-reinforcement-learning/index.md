@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: offline-reinforcement-learning
 title: "オフライン強化学習と分布外行動"
 summary: "固定された経験データから方策を学ぶ際の識別可能性と評価の問題を整理する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    環境を新たに探索せず、固定経験データから方策を学ぶ。
+  principle: |-
+    観測された遷移・報酬を利用し、行動方策の支持外での価値推定を制約する。
+  applicability: |-
+    固定データの支持、報酬・方策履歴、オフライン評価の条件を明示する。
+  limitations: |-
+    支持外の行動、交絡、環境変化により推定や評価が難しい。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,10 +1,17 @@
 ---
-schema_version: 1
+schema_version: 2
 id: language-model-scaling-laws
 title: "言語モデルのScaling Lawと計算最適性"
 summary: "モデル規模・データ量・計算予算の経験則と外挿の限界を整理する。"
-kind: method
+kind: concept
 domains: [artificial-intelligence, mathematics]
+concept:
+  definition: |-
+    モデル規模、データ量、計算予算と損失の経験的関係。
+  significance: |-
+    固定予算の計算配分を検討し、学習資源と性能の関係を理解する。
+  scope: |-
+    測定範囲・データ・訓練手順に依存し、外挿・全タスク能力・安全性・推論費用を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: tree-ensemble-learning
 title: 決定木・アンサンブル・勾配ブースティング
 summary: 深層学習以外の主要な機械学習の系統として決定木の加法モデルと勾配ブースティングを整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [Decision Tree, Ensemble, Gradient Boosting, XGBoost]
+survey:
+  question: |-
+    決定木を組み合わせて予測を改善する原理は何か。
+  scope: |-
+    決定木、bagging、boosting、勾配ブースティング、XGBoost。
+  organizing_principle: |-
+    弱学習器の構造、平均化と逐次追加、損失と計算効率を区別する。
+  synthesis: |-
+    勾配ブースティングは損失を改善する木を順に加える方式であり、深層学習とは異なる設計である。
+  limitations: |-
+    特徴・データ量・欠損・調整・分布変化に依存し、多数の木の統合は単純に説明可能とは限らない。
+  open_questions: |-
+    同一評価分割・調整予算・資源での木モデルとニューラルモデルの比較、後続手法の精査。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 第三次AIブーム以降の研究は深層学習だけではない。表形式データを扱う決定木のアンサンブルも実用的な機械学習の重要な系統である。勾配ブースティングは損失を改善する弱学習器を順に追加する。XGBoostは木ブースティングの学習を大規模化する実装とアルゴリズムを提案した。
 

@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: adversarially-robust-transfer-learning
 title: "Shafahiら：敵対的頑健性の転移と特徴表現の蒸留"
 summary: "敵対的学習済み特徴の固定と通常入力による追加学習を比較し、頑健性の喪失を抑える特徴蒸留の意味を理解する。"
@@ -7,6 +7,7 @@ kind: work
 domains: [artificial-intelligence, information-security, mathematics]
 aliases: [Adversarially Robust Transfer Learning, LwF]
 tags: [敵対的頑健性, 転移学習, fine-tuning]
+reviewed_works: [shafahi2020adversarially]
 review:
   motivation: |-
     転移先で高コストの敵対的学習を繰り返さずに頑健な分類器を作りたい

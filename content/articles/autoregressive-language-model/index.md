@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: autoregressive-language-model
 title: "自己回帰言語モデルとGPT"
 summary: "次トークン予測と生成時の標本化・文脈内学習を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    系列の確率をモデル化し、未知のトークンを生成する。
+  principle: |-
+    同時確率を過去トークンに条件付けた次トークン確率の積へ分解する。
+  applicability: |-
+    因果マスクによる学習と逐次生成、温度・top-k・top-pによる標本化。
+  limitations: |-
+    言語確率は真偽と異なる。tokenizer、汚染、文脈長、事後学習などの条件に依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

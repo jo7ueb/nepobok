@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: self-distillation-byol
 title: "自己蒸留とBYOL"
 summary: "負例に依存しない二つのネットワーク間の予測学習を解説する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    明示的な負例を使わず有用な表現を学ぶ。
+  principle: |-
+    異なるビューからonlineの予測をtarget表現に合わせ、targetを移動平均で更新する。
+  applicability: |-
+    意味を保持する拡張、online・target構成と線形プローブ等の評価。
+  limitations: |-
+    低い学習損失だけでは表現崩壊の回避・転移性能を保証しない。
 provenance:
   initial_creation: ai
   human_contribution: false

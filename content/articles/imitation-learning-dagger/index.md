@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: imitation-learning-dagger
 title: "模倣学習とDAgger"
 summary: "実演からの行動学習における分布のずれと逐次的なデータ収集を理解する。"
 kind: method
 domains: [artificial-intelligence, embedded-systems]
+method:
+  problem: |-
+    実演時と学習方策の実行時の状態分布のずれを抑える。
+  principle: |-
+    学習方策が訪れる状態に対して専門家の行動ラベルを収集し、データを集約して更新する。
+  applicability: |-
+    専門家への問い合わせと安全な状態探索が可能な模倣学習。
+  limitations: |-
+    問い合わせ費用、専門家の誤り、危険状態、行動の多峰性。理論境界は仮定付き。
 provenance:
   initial_creation: ai
   human_contribution: false

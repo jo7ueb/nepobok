@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: masked-modeling
 title: "マスク予測とMasked Autoencoder"
 summary: "入力の一部を隠して復元する自己教師あり学習を、言語と画像で比較する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    ラベルのない入力から再利用可能な表現を学ぶ。
+  principle: |-
+    一部を隠し、可視部分からトークンや画素を復元する。
+  applicability: |-
+    言語のBERT、画像のMAE等でマスク率・粒度・復元対象を選ぶ。
+  limitations: |-
+    復元精度は意味的な転移性能を保証せず、局所相関や構成に依存する。
 provenance:
   initial_creation: ai
   human_contribution: false

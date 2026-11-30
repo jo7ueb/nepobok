@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: soft-actor-critic
 title: "Soft Actor-Critic（SAC）"
 summary: "報酬と方策エントロピーを同時に最適化するoff-policy強化学習を理解する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    経験を再利用しつつ報酬と探索の多様性を両立する。
+  principle: |-
+    方策エントロピーを報酬に加えた目的をactorとcriticで最適化する。
+  applicability: |-
+    off-policyの経験データ、温度、報酬尺度と行動範囲を設定する。
+  limitations: |-
+    高いエントロピーは安全を意味せず、critic誤差や支持外行動の過大評価が起こり得る。
 provenance:
   initial_creation: ai
   human_contribution: false

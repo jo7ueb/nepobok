@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: spiking-neural-networks
 title: "Spiking Neural Networkと時間離散化"
 summary: "発火・膜電位・surrogate gradientとイベント駆動計算の関係を整理する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    離散的な発火イベントを使って情報処理する。
+  principle: |-
+    膜電位を更新し閾値で発火させ、必要に応じsurrogate gradientで学習する。
+  applicability: |-
+    時間符号化と発火率の区別、イベント駆動実装・時間ステップの設計。
+  limitations: |-
+    疎な発火だけでは計算・電力利得を保証せず、実機での精度・遅延評価が必要。
 provenance:
   initial_creation: ai
   human_contribution: false

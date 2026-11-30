@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: finetuning-feature-distortion
 title: "Kumarら：追加学習による学習済み特徴表現の変容とLP-FT"
 summary: "二層線形モデルの学習ダイナミクスを通じて、分類器と特徴抽出器の同時更新が分布外性能を損なう条件を理解する。"
@@ -7,6 +7,7 @@ kind: work
 domains: [artificial-intelligence, mathematics]
 aliases: [LP-FT, feature distortion]
 tags: [転移学習, fine-tuning, 分布外汎化]
+reviewed_works: [kumar2022finetuning]
 review:
   motivation: |-
     転移先の訓練分布に適応する全層更新が、未知の分布で不利になるのはなぜか

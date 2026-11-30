@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: adversarial-robustness
 title: 敵対的攻撃・防御・頑健性評価
 summary: 脅威モデルを起点に敵対的攻撃を制約付き最適化、防御を頑健最適化として整理し、経験的評価で何を保証できるかを明らかにする。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, information-security]
 aliases: [adversarial robustness, adversarial attack, adversarial training]
 tags: [敵対的サンプル, 頑健性評価]
+survey:
+  question: |-
+    入力摂動に対する頑健性をどう測り、防御するか。
+  scope: |-
+    脅威モデル、代表攻撃、敵対的学習、経験的評価と認証。
+  organizing_principle: |-
+    制約付き探索と頑健最適化、反例探索と保証を区別する。
+  synthesis: |-
+    FGSM・PGD・Square Attack等の探索を相補的に使い、評価の偏りを減らす。
+  limitations: |-
+    攻撃失敗は保証ではなく、勾配マスキングなどに注意する。原著結果の独立再現は未実施。
+  open_questions: |-
+    計算予算下での評価と保証の接近、知覚・物理・意味に沿う脅威モデル。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 敵対的頑健性（adversarial robustness）は、意図的に選ばれた入力変化に対して、モデルが正しい判断を維持する性質である。攻撃は許容された変化の中から誤分類を探す探索問題、防御はそのような誤分類が生じないようにする問題である。通常のテスト精度だけではこの性質を測れない。
 

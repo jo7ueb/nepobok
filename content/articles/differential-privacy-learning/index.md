@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: differential-privacy-learning
 title: "差分プライバシーとDP-SGD"
 summary: "個別学習データの影響を抑える確率的保証と勾配学習を理解する。"
 kind: method
 domains: [artificial-intelligence, information-security, mathematics]
+method:
+  problem: |-
+    個別学習データの有無がモデル出力に与える影響を抑える。
+  principle: |-
+    隣接データ集合間の出力確率を制約し、DP-SGDでは勾配クリップとノイズを使う。
+  applicability: |-
+    隣接関係、標本化、反復、ノイズ、公開対象を定義してプライバシー会計する。
+  limitations: |-
+    クリップ・ノイズのみでは保証にならず、ログ漏えい防止やアクセス制御は別に必要。
 provenance:
   initial_creation: ai
   human_contribution: false

@@ -1,11 +1,24 @@
 ---
-schema_version: 1
+schema_version: 2
 id: language-foundation-models
 title: 言語モデル・基盤モデル・事後学習
 summary: 事前学習、文脈内学習、スケーリング、指示追従、選好最適化、検索拡張の原理を整理する。
 kind: survey
 domains: [artificial-intelligence]
 tags: [LLM, BERT, GPT, RLHF, DPO, RAG]
+survey:
+  question: |-
+    言語モデルが多様な課題に再利用される仕組みは何か。
+  scope: |-
+    事前学習、文脈内学習、スケーリング、指示・選好学習、検索拡張。
+  organizing_principle: |-
+    学習段階、データ・計算配分、推論時の情報利用を区別する。
+  synthesis: |-
+    事前学習・事後学習・検索は相互に補完するが、規模だけで事実性や指示適合は保証されない。
+  limitations: |-
+    データ汚染・権利、評価過適合、長文脈などの制約があり、機序の精査は今後の対象。
+  open_questions: |-
+    知識更新、事実性、少数言語、事後学習の効果と評価方法。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -14,7 +27,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 大規模言語モデル（LLM）は、言語の確率モデルを大規模なデータから学び、同じモデルを多様な課題に再利用する。事前学習、事後学習、推論時の外部情報利用は役割が異なる。モデルの規模を増やすだけでは、事実性や指示への適合を保証しない。
 

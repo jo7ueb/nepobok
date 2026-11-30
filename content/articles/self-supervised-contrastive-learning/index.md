@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: self-supervised-contrastive-learning
 title: 自己教師あり学習・対照学習・自己蒸留
 summary: ラベルを使わずに表現を学習する方法をSimCLRとBYOLの学習信号と表現崩壊の問題から理解する。
@@ -7,6 +7,19 @@ kind: survey
 domains: [artificial-intelligence, mathematics]
 aliases: [Self-supervised Learning, Contrastive Learning, SimCLR, BYOL]
 tags: [表現学習, 対照学習, 自己教師あり学習]
+survey:
+  question: |-
+    人手ラベルなしで意味ある表現をどう獲得するか。
+  scope: |-
+    SimCLRとBYOLの学習信号、ImageNetでの代表的実証、表現崩壊。
+  organizing_principle: |-
+    正負例の識別と別ビュー予測、不変性、表現の情報保持を比較する。
+  synthesis: |-
+    負例がある方式とない方式の双方で、何を不変とするかが重要になる。
+  limitations: |-
+    変換・次元・正規化・計算量が異なる最高精度は直接比較できず、後続理論は範囲外。
+  open_questions: |-
+    崩壊の条件と回避、意味ある不変性の定義、下流転移の予測。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 自己教師あり学習（Self-supervised Learning）は、人手で付けたタスクラベルの代わりにデータ自身から学習信号を構成する。SimCLRは同じ画像の異なる変換を近付け、別画像に由来する表現と識別する対照学習を行う。BYOLは明示的な負例を用いず、別の変換から得られたターゲット表現を予測する。いずれも何を不変とみなすか、表現の情報をどう保持するかという設計問題を持つ。
 

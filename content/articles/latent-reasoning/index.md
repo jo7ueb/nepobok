@@ -1,10 +1,19 @@
 ---
-schema_version: 1
+schema_version: 2
 id: latent-reasoning
 title: "潜在空間での推論とCoconut"
 summary: "言語トークンを出力する推論と連続潜在状態を反復する推論を区別する。"
 kind: method
 domains: [artificial-intelligence, mathematics]
+method:
+  problem: |-
+    推論中の計算を離散トークンの出力だけに限定しない。
+  principle: |-
+    Coconut等では連続隠れ状態を次の入力表現として反復利用する。
+  applicability: |-
+    潜在状態の次元と入力が対応する設計、停止条件・計算予算の設定。
+  limitations: |-
+    潜在状態の解釈・忠実性、長さ外挿、停止条件、学習信号が課題。
 provenance:
   initial_creation: ai
   human_contribution: false

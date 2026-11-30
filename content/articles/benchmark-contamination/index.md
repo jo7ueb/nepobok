@@ -1,5 +1,5 @@
 ---
-schema_version: 1
+schema_version: 2
 id: benchmark-contamination
 title: "評価データ汚染と学習データ所属の推定"
 summary: "評価集合の漏洩と記憶を区別し、LLMの所属推定や順序に基づく検定の条件と限界を整理する。"
@@ -7,6 +7,19 @@ kind: survey
 domains: ["artificial-intelligence","research-methodology"]
 aliases: ["Benchmark Contamination","Data Leakage","Membership Inference"]
 tags: ["評価","再現性","データ品質"]
+survey:
+  question: |-
+    評価問題の学習利用が未知問題への能力推定をどう損なうか。
+  scope: |-
+    LLMの評価データ汚染、所属推定、重複と評価プロトコル。
+  organizing_principle: |-
+    学習集合への所属、記憶、得点向上、分布差を区別する。
+  synthesis: |-
+    所属推定の成功は分布シフトによる場合もあり、汚染による性能向上の証明ではない。
+  limitations: |-
+    非公開データ・モデル版・対数確率の不足、検出器の偽陽性。
+  open_questions: |-
+    意味的な言い換えの検出、汚染の因果効果、継続評価。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -15,7 +28,7 @@ provenance:
       model: GPT-6.2
 ---
 
-## サマリー
+## 概説
 
 評価データ汚染（benchmark contamination）は、評価対象の問題・解答等が学習やモデル選択に利用され、本来測りたい未知の問題に対する能力の推定が損なわれる問題である。LLMでは事前学習集合が非公開である場合があり、モデル出力だけから汚染を推定する研究がある。ただし、データを学習したこと、記憶していること、評価得点が上がったことは同値ではない。検出器自身も分布の違いを学習済みか否かと誤認し得る。
 

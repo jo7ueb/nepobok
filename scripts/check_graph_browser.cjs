@@ -162,6 +162,37 @@ async function main(){
       await checkArticleScene(true);
       assert.equal(await panel.locator("a.kg-primary").getAttribute("href"),node.url);
       assert.ok(await panel.locator("li").count()>0);
+      const filters=panel.getByRole("group",{name:"直接関係の絞り込み"});
+      const relationTypes=[
+        ["前提知識",e=>e.source===node.id&&e.type==="prerequisite"],
+        ["前提とする記事",e=>e.target===node.id&&e.type==="prerequisite"],
+        ["参照先",e=>e.source===node.id&&e.type==="reference"],
+        ["参照元",e=>e.target===node.id&&e.type==="reference"]
+      ];
+      for(const [label,predicate] of relationTypes){
+        const matching=data.edges.filter(predicate);
+        const control=filters.getByRole("button",{name:label+" "+matching.length,exact:true});
+        if(!matching.length){assert.ok(await control.isDisabled());continue;}
+        await control.click();
+        assert.equal(await control.getAttribute("aria-pressed"),"true");
+        const neighbors=new Set(matching.map(e=>e.source===node.id?e.target:e.source));
+        const expected=Math.min(150,neighbors.size+1);
+        await page.waitForFunction(n=>document.querySelector(".kg-counter").textContent.startsWith(n+" articles"),expected);
+        assert.equal(await panel.locator("button.kg-related-link").count(),Math.min(30,matching.length));
+        await visitBack.click();
+        assert.ok(await filters.getByRole("button",{name:/^すべて /}).getAttribute("aria-pressed")==="true");
+      }
+      const memberships=panel.locator(".kg-membership");
+      assert.ok(await memberships.count()>0);
+      if(await memberships.count()>1){
+        const original=await breadcrumb.textContent();
+        const other=panel.locator(".kg-membership[aria-pressed=false]").first();
+        await other.click();
+        assert.notEqual(await breadcrumb.textContent(),original);
+        assert.equal(await panel.locator("h2").textContent(),node.title);
+        await visitBack.click();
+        assert.equal(await breadcrumb.textContent(),original);
+      }
       await page.screenshot({path:"build/graph-review/"+key+"-selected.png"});
       await breadcrumb.getByRole("button",{name:"全分野 に戻る"}).click();
       assert.equal(await breadcrumb.textContent(),"全分野");

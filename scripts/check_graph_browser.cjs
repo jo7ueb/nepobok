@@ -224,9 +224,17 @@ async function main(){
       }
       await page.getByRole("button",{name:"← Home"}).click();
       assert.ok(await stage.locator(".kg-hero").isVisible());
+      // Follow a real article link, not just inspect its href.
+      await page.getByRole("button",{name:/Explore/}).click();
+      await page.getByRole("searchbox",{name:"記事名を探す"}).fill(node.title);
+      await page.getByRole("combobox",{name:"記事を選択"}).selectOption(node.id);
+      const articleLink=panel.locator("a.kg-primary");
+      const expectedURL=await articleLink.evaluate(a=>a.href);
+      await Promise.all([page.waitForURL(expectedURL),articleLink.click()]);
+      await page.locator("main.content").waitFor({state:"visible"});
       assert.deepEqual(errors,[]);
       await context.close();
-      console.log("PASS rendered "+key+" viewport: landing, explore, 3D rotation, selection, home");
+      console.log("PASS rendered "+key+" viewport: landing, explore, 3D rotation, selection, home, article navigation");
     }
 
     // Use an unambiguous two-domain fixture to exercise actual Canvas pointer
@@ -299,6 +307,44 @@ async function main(){
       await page.waitForFunction(()=>document.querySelector(".kg-path").textContent==="全分野");
       assert.deepEqual(errors,[]);await context.close();
       console.log("PASS mobile touch pinch and reverse semantic zoom");
+    }
+
+    // Hub with more neighbors than a page: keep the selected article pinned,
+    // preserve the exact page on history traversal, and never omit a neighbor.
+    {
+      const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+      const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));
+      const data=synthetic(310);
+      data.edges=data.nodes.slice(1).map(n=>({source:"n0",target:n.id,type:"prerequisite"}));
+      const payload=JSON.stringify(data).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const html=fs.readFileSync(path.join(roots.site,"index.html"),"utf8").replace(/data-graph="[^"]*"/,()=> 'data-graph="'+payload+'"');
+      await page.route(url+"/site/index.html",route=>route.fulfill({contentType:"text/html",body:html}));
+      await page.goto(url+"/site/index.html",{waitUntil:"load"});
+      await page.getByRole("button",{name:/Explore/}).click();
+      const search=page.getByRole("searchbox",{name:"記事名を探す"}),chooser=page.getByRole("combobox",{name:"記事を選択"});
+      await search.fill("Ａｒｔｉｃｌｅ ０");
+      assert.equal(await chooser.locator("option").nth(1).getAttribute("value"),"n0");
+      await search.press("Enter");
+      const stage=page.locator("#knowledge-graph"),counter=stage.locator(".kg-counter"),breadcrumb=stage.locator(".kg-path");
+      const choices=page.getByRole("combobox",{name:"表示中の記事から探索"});
+      const next=page.getByRole("button",{name:"次のページ"}),prev=page.getByRole("button",{name:"前のページ"}),back=page.getByRole("button",{name:"直前の探索地点に戻る"});
+      const collected=[];
+      const collect=async(count)=>{
+        await page.waitForFunction(n=>document.querySelector(".kg-counter").textContent.startsWith(n+" articles"),count);
+        const ids=await choices.locator("option").evaluateAll(options=>options.map(o=>o.value).filter(Boolean));
+        assert.equal(ids.length,count-1);
+        collected.push(...ids);
+      };
+      await collect(150);assert.match(await breadcrumb.textContent(),/\(1\/3\)$/);
+      await next.click();await collect(150);assert.match(await breadcrumb.textContent(),/\(2\/3\)$/);
+      await next.click();await collect(12);assert.match(await breadcrumb.textContent(),/\(3\/3\)$/);
+      assert.equal(new Set(collected).size,309);assert.ok(!collected.includes("n0"));assert.ok(await next.isDisabled());
+      await back.click();assert.match(await breadcrumb.textContent(),/\(2\/3\)$/);assert.ok(await prev.isEnabled());
+      await search.fill("no match 000000");
+      assert.equal(await chooser.locator("option").count(),1);
+      await search.press("Enter");assert.match(await breadcrumb.textContent(),/\(2\/3\)$/);
+      assert.deepEqual(errors,[]);await context.close();
+      console.log("PASS hub pagination, history and normalized exact search");
     }
 
     // Measure the rendered Canvas with synthetic source payloads. No pass/fail

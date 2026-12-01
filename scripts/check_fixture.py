@@ -78,12 +78,12 @@ def main():
     repo, branch = website["repo-url"], website["repo-branch"]
     expected = f"{repo}/blob/{branch}/docs/examples/architecture-fixture/README.md"
     require(expected in gp.links, "repository document resolved without copying")
-    article = FIXTURE / "content/articles/gradient-descent/index.md"
-    target, aid = resolve_link("../../../README.md#example", article, FIXTURE,
+    article = FIXTURE / "content/articles/mathematics/optimization/gradient-descent/gradient-descent.md"
+    target, aid = resolve_link("../../../../../README.md#example", article, FIXTURE,
                                "https://example.org/other/repository", "other-branch")
     require(target == "https://example.org/other/repository/blob/other-branch/docs/examples/architecture-fixture/README.md#example"
             and aid is None, "repository relocation preserves source and fragment")
-    target, aid = resolve_link("../derivative/index.md#definition", article, FIXTURE,
+    target, aid = resolve_link("../../calculus/derivative.md#definition", article, FIXTURE,
                                "https://example.org/other/repository", "other-branch")
     require(target == "../derivative/index.qmd#definition" and aid == "derivative",
             "article URL independent of repository host")

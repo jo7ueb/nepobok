@@ -66,6 +66,54 @@ const KG3D = (() => {
     const scale=Math.min(w,h)/760*cam.zoom*perspective;
     return {x:w/2+cam.panX+rx*scale,y:h/2+cam.panY+ry*scale,depth,scale};
   }
-  return {layout,project};
+  function hierarchy(data) {
+    const byId=new Map(data.nodes.map(n=>[n.id,n]));
+    const incident=new Map(data.nodes.map(n=>[n.id,[]]));
+    const edges=data.edges.filter(e=>byId.has(e.source)&&byId.has(e.target));
+    edges.forEach(e=>{incident.get(e.source).push(e);incident.get(e.target).push(e);});
+    const domains=new Map(), themes=new Map();
+    const groups=data.groups||[];
+    for(const n of data.nodes) for(const d of new Set(n.domains)) {
+      if(!domains.has(d))domains.set(d,new Set());
+      domains.get(d).add(n.id);
+    }
+    for(const [d,ids] of domains) {
+      const assigned=new Set(), list=[];
+      groups.forEach((g,i)=>{
+        const members=new Set(g.members.filter(id=>ids.has(id)));
+        if(members.size){members.forEach(id=>assigned.add(id));list.push({id:String(i),title:g.title,members});}
+      });
+      const rest=new Set([...ids].filter(id=>!assigned.has(id)));
+      if(rest.size)list.push({id:"other",title:"その他の知識",members:rest});
+      themes.set(d,list);
+    }
+    function clusters(level,domain) {
+      const list=level==="domain"?[...domains].map(([id,members])=>({id,title:data.domains[id]||id,members})):themes.get(domain)||[];
+      return list.map(c=>({...c,count:c.members.size}));
+    }
+    function aggregate(list) {
+      const membership=new Map();
+      for(const c of list)for(const id of c.members){
+        if(!membership.has(id))membership.set(id,[]);
+        membership.get(id).push(c.id);
+      }
+      const links=new Map();
+      for(const e of edges)for(const a of membership.get(e.source)||[])for(const b of membership.get(e.target)||[]){
+        if(a===b)continue;
+        const key=JSON.stringify([a,b,e.type]);
+        if(!links.has(key))links.set(key,{source:a,target:b,type:e.type,relations:[]});
+        links.get(key).relations.push(e);
+      }
+      return [...links.values()].map(e=>({...e,count:e.relations.length}));
+    }
+    function articleIds(domain,theme) {
+      return [...(themes.get(domain)?.find(c=>c.id===theme)?.members||[])];
+    }
+    function neighborhood(id) {
+      return byId.has(id)?[...new Set([id,...incident.get(id).map(e=>e.source===id?e.target:e.source)])]:[];
+    }
+    return {byId,incident,clusters,aggregate,articleIds,neighborhood};
+  }
+  return {layout,project,hierarchy};
 })();
 if(typeof module!=="undefined")module.exports=KG3D;

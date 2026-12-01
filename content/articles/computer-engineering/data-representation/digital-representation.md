@@ -38,4 +38,4 @@ $$
 
 ## 関連知識
 
-[整数表現](binary-integers.md)、[文字符号化](character-encoding.md)、[標本化と量子化](sampling-quantization.md)は意味の異なる符号化である。[CMOS論理ゲート](../digital-logic/cmos-logic.md)は論理値を物理的に処理する仕組みを与える。
+[整数表現](binary-integers.md)、[文字符号化](character-encoding.md)、[標本化と量子化](sampling-quantization.md)は意味の異なる符号化である。[CMOS論理ゲート](../digital-logic/cmos-logic/cmos-logic.md)は論理値を物理的に処理する仕組みを与える。

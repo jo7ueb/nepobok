@@ -24,7 +24,7 @@ provenance:
 
 | 層 | 上位へ提供するもの | 隠されるが残る制約 |
 | --- | --- | --- |
-| [物理・論理ゲート](../digital-logic/cmos-logic.md) | 論理演算 | 電圧、容量、遅延、電力 |
+| [物理・論理ゲート](../digital-logic/cmos-logic/cmos-logic.md) | 論理演算 | 電圧、容量、遅延、電力 |
 | [ビットと符号](../data-representation/digital-representation.md) | 離散的な値 | 表現容量、符号の解釈 |
 | [演算器](../digital-logic/binary-adder.md) | 数値演算 | ビット幅、キャリー遅延 |
 | [記憶階層](memory-hierarchy.md) | データ保持とアクセス | 容量、帯域、アクセス時間 |

@@ -245,10 +245,18 @@ async function main(){
         return KG3D.project([280*h*Math.cos(a),280*h*Math.sin(a),280*z],{center:[0,0,0],yaw:.35,pitch:-.19,zoom:1,panX:0,panY:0},box.width,box.height);
       });
       const position=t=>({x:box.x+pts[0].x*(1-t)+pts[1].x*t,y:box.y+pts[0].y*(1-t)+pts[1].y*t});
-      const midpoint=position(.5);
-      await page.mouse.move(midpoint.x,midpoint.y);
-      await page.waitForFunction(()=>document.querySelector(".kg-hint").textContent.includes("件の根拠を見る"));
-      await page.mouse.click(midpoint.x,midpoint.y);
+      // A label or overlay can cover part of an otherwise visible edge.
+      // Probe interior points with the real pointer and fail with diagnostics
+      // if the relation is not reachable on the Canvas at all.
+      let target=null;const observed=[];
+      for(const t of [.5,.4,.6,.3,.7]){
+        const p=position(t);await page.mouse.move(p.x,p.y);
+        const state=await page.evaluate(({x,y})=>({hint:document.querySelector(".kg-hint").textContent,element:document.elementFromPoint(x,y)?.className}),p);
+        observed.push({t,...state});
+        if(state.hint.includes("件の根拠を見る")){target=p;break;}
+      }
+      assert.ok(target,"aggregate edge must be reachable: "+JSON.stringify(observed));
+      await page.mouse.click(target.x,target.y);
       const evidence=stage.getByRole("complementary",{name:"集約関係の根拠"});
       assert.ok(await evidence.isVisible());
       assert.match(await evidence.locator("h2").textContent(),/A .* → B /);

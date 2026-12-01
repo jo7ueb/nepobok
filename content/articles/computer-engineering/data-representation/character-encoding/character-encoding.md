@@ -31,7 +31,7 @@ Shift_JIS、EUC-JP、ISO-2022-JPなど既存の符号化方式もあり、誤っ
 
 ## 関連知識
 
-[ビットとディジタル表現](digital-representation.md)の具体例である。[サブワードトークン化](../../artificial-intelligence/foundation-models/language/subword-tokenization.md)はモデルへの入力単位への変換であり、文字コードそのものとは役割が異なる。
+[ビットとディジタル表現](../digital-representation/digital-representation.md)の具体例である。[サブワードトークン化](../../../artificial-intelligence/foundation-models/language/subword-tokenization.md)はモデルへの入力単位への変換であり、文字コードそのものとは役割が異なる。
 
 ## 文字を機械に伝えるには二つの対応が必要になる
 
@@ -44,6 +44,10 @@ Shift_JIS、EUC-JP、ISO-2022-JPなど既存の符号化方式もあり、誤っ
 | 😀 | U+1F600 | F0 9F 98 80 | 4 |
 
 UTF-8の各バイトは、1バイト文字では0xxxxxxx、複数バイト文字の先頭は110xxxxx・1110xxxx・11110xxx、後続は10xxxxxxという構造を持つ。例えばU+3042の値を3バイト形式の各xへ上位から分配すると11100011 10000001 10000010となる。復号側は先頭バイトから長さを判断し、後続バイトの形も検査する。Unicodeのサロゲート領域などはUTF-8の有効な符号化対象ではない [@unicode-utf-faq]。
+
+![U+3042の16ビットの値をUTF-8の3バイトのペイロードへ分配する。](figures/utf8-payload.svg)
+
+図：U+3042の16ビットを4・6・6ビットに分けて、先頭1110と後続10の接頭ビットを付加する（独自模式図）。
 
 ## 何を1文字として数えるか
 

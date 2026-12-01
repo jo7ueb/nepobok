@@ -38,7 +38,7 @@ $$
 
 ## 関連知識
 
-[整数表現](binary-integers.md)、[文字符号化](character-encoding.md)、[標本化と量子化](sampling-quantization.md)は意味の異なる符号化である。[CMOS論理ゲート](../digital-logic/cmos-logic/cmos-logic.md)は論理値を物理的に処理する仕組みを与える。
+[整数表現](../binary-integers/binary-integers.md)、[文字符号化](../character-encoding/character-encoding.md)、[標本化と量子化](../sampling-quantization/sampling-quantization.md)は意味の異なる符号化である。[CMOS論理ゲート](../../digital-logic/cmos-logic/cmos-logic.md)は論理値を物理的に処理する仕組みを与える。
 
 ## なぜ連続的な電圧を二つの値に抽象化するのか
 
@@ -51,6 +51,10 @@ $$
 | 0.7〜1.0 V | 1 |
 
 これは実製品の規格値ではない。出力側はさらに狭い保証範囲を持ち、例えばLow最大0.1 V、High最小0.9 Vなら双方のノイズマージンは0.2 Vである。次段のゲートが許容範囲内の電圧を再び確実な出力範囲へ戻すことで、多段接続しても誤差が単純に累積しない。論理値の抽象化はこの再生作用と電圧・負荷・時間の契約に依存する [@ward-digital-abstraction]。
+
+![例示した1 V論理の入力許容範囲と、出力保証値から入力境界までのノイズマージン。](figures/voltage-ranges.svg)
+
+図：Lowの入力上限0.3 V、Highの入力下限0.7 V。出力Low上限0.1 Vと出力High下限0.9 Vを仮定すると、両側のノイズマージンは0.2 Vとなる（独自模式図）。
 
 ## ビット数と情報量は何が違うのか
 

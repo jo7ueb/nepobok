@@ -41,7 +41,7 @@ $$
 
 ## 関連知識
 
-[整数表現](binary-integers.md)は固定幅整数の解釈を説明する。[ニューラルネットワークの量子化](../../artificial-intelligence/efficient-computing/neural-network-quantization.md)と浮動小数点の低精度化は関連するが同一ではない。例えば整数量子化では尺度やゼロ点の選択も必要となる。
+[整数表現](../binary-integers/binary-integers.md)は固定幅整数の解釈を説明する。[ニューラルネットワークの量子化](../../../artificial-intelligence/efficient-computing/neural-network-quantization.md)と浮動小数点の低精度化は関連するが同一ではない。例えば整数量子化では尺度やゼロ点の選択も必要となる。
 
 ## 固定小数点ではなぜ表現範囲と精度が競合するか
 
@@ -68,6 +68,10 @@ $$
 | 255 | 非ゼロ | NaN |
 
 非正規化数では $(-1)^s2^{-126}f$ となり、最小正の値は $2^{-149}$ である。正規化数の最小正の値 $2^{-126}$ より小さい値を段階的に表現できる [@oracle-ieee-arithmetic]。
+
+![5.25のbinary32表現の符号・指数・小数部と復元式。](figures/binary32-fields.svg)
+
+図：5.25を正規化した1.0101×2²のbinary32表現。図の区画幅はビット数に厳密には比例していない（独自模式図）。
 
 ## 加算時に何が起きて丸め誤差が生じるか
 

@@ -60,4 +60,4 @@ $$
 
 ## 関連知識
 
-[CMOS論理ゲート](cmos-logic/cmos-logic.md)は物理実装の基礎、[CPUと命令セット](../architecture/processor-isa.md)は加算器の利用先である。[AIアクセラレータとデータフロー](../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)では多数の積和演算器を配置するため、幅・蓄積精度・配線・データ供給が重要となる。
+[CMOS論理ゲート](cmos-logic/cmos-logic.md)は物理実装の基礎、[CPUと命令セット](../architecture/processor-isa/processor-isa.md)は加算器の利用先である。[AIアクセラレータとデータフロー](../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)では多数の積和演算器を配置するため、幅・蓄積精度・配線・データ供給が重要となる。

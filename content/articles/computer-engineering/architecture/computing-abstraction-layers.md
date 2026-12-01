@@ -28,7 +28,7 @@ provenance:
 | [ビットと符号](../data-representation/digital-representation.md) | 離散的な値 | 表現容量、符号の解釈 |
 | [演算器](../digital-logic/binary-adder.md) | 数値演算 | ビット幅、キャリー遅延 |
 | [記憶階層](memory-hierarchy.md) | データ保持とアクセス | 容量、帯域、アクセス時間 |
-| [命令セット](processor-isa.md) | プログラムから見える状態更新 | 命令形式、資源制約 |
+| [命令セット](processor-isa/processor-isa.md) | プログラムから見える状態更新 | 命令形式、資源制約 |
 | AIモデル | 推論・学習の数学的演算 | 数値精度、実装効率、入力品質 |
 
 ## 具体例：AIモデルの積和演算

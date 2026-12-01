@@ -223,6 +223,48 @@ async function main(){
       console.log("PASS rendered "+key+" viewport: landing, explore, 3D rotation, selection, home");
     }
 
+    // Use an unambiguous two-domain fixture to exercise actual Canvas pointer
+    // targets (not just the accessible select controls).
+    {
+      const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+      const page=await context.newPage(),errors=[];
+      page.on("pageerror",e=>errors.push(String(e)));
+      const small={domains:{a:"A",b:"B"},groups:[],overviews:[],
+        nodes:[{id:"a1",title:"Article A",summary:"A summary",kind:"concept",domains:["a"],url:"a.html"},{id:"b1",title:"Article B",summary:"B summary",kind:"concept",domains:["b"],url:"b.html"}],
+        edges:[{source:"a1",target:"b1",type:"prerequisite"}]};
+      const payload=JSON.stringify(small).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const html=fs.readFileSync(path.join(roots.site,"index.html"),"utf8").replace(/data-graph="[^"]*"/,()=> 'data-graph="'+payload+'"');
+      await page.route(url+"/site/index.html",route=>route.fulfill({contentType:"text/html",body:html}));
+      await page.goto(url+"/site/index.html",{waitUntil:"load"});
+      await page.getByRole("button",{name:/Explore/}).click();
+      await page.waitForFunction(()=>document.querySelector(".kg-counter").textContent.includes("2 clusters"));
+      const stage=page.locator("#knowledge-graph"),canvas=stage.locator("canvas");
+      const box=await canvas.boundingBox();
+      const pts=[0,1].map(i=>{
+        const z=1-2*(i+.5)/2,a=i*Math.PI*(3-Math.sqrt(5)),h=Math.sqrt(1-z*z);
+        return KG3D.project([280*h*Math.cos(a),280*h*Math.sin(a),280*z],{center:[0,0,0],yaw:.35,pitch:-.19,zoom:1,panX:0,panY:0},box.width,box.height);
+      });
+      const position=t=>({x:box.x+pts[0].x*(1-t)+pts[1].x*t,y:box.y+pts[0].y*(1-t)+pts[1].y*t});
+      const midpoint=position(.5);
+      await page.mouse.move(midpoint.x,midpoint.y);
+      await page.waitForFunction(()=>document.querySelector(".kg-hint").textContent.includes("件の根拠を見る"));
+      await page.mouse.click(midpoint.x,midpoint.y);
+      const evidence=stage.getByRole("complementary",{name:"集約関係の根拠"});
+      assert.ok(await evidence.isVisible());
+      assert.match(await evidence.locator("h2").textContent(),/A .* → B /);
+      await evidence.getByRole("button",{name:"× 閉じる"}).click();
+      const point=position(0);
+      await page.mouse.move(point.x,point.y);
+      const preview=stage.locator(".kg-hover-preview");
+      await preview.waitFor({state:"visible"});
+      assert.match(await preview.textContent(),/A .*クリックまたは拡大して探索/s);
+      await canvas.dispatchEvent("wheel",{deltaY:-800,clientX:point.x,clientY:point.y});
+      assert.match(await stage.locator(".kg-path").textContent(),/^全分野 \/ A$/);
+      assert.deepEqual(errors,[]);
+      await context.close();
+      console.log("PASS direct Canvas edge, node preview and semantic zoom");
+    }
+
     // Measure the rendered Canvas with synthetic source payloads. No pass/fail
     // latency threshold is imposed before a baseline is reviewed.
     const measurements=[];

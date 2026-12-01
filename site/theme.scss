@@ -408,6 +408,14 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
 @media (max-width: 800px), (hover: none) {
   #knowledge-graph .kg-hover-preview { display: none; }
 }
+#knowledge-graph .kg-density-status { color: #c7d2fe; font-size: .75rem; font-variant-numeric: tabular-nums; }
+#knowledge-graph .kg-density { max-width: 100%; }
+#knowledge-graph .kg-tools { max-width: min(100%, 48rem); }
+@media (max-width: 640px) {
+  #knowledge-graph .kg-tools { gap: 4px; font-size: .75rem; }
+  #knowledge-graph .kg-tools button, #knowledge-graph .kg-tools select { padding: .35rem .5rem; min-height: 34px; }
+  #knowledge-graph .kg-density-status { font-size: .68rem; }
+}
 #knowledge-graph .kg-memberships { margin-top: 1rem; border-top: 1px solid #36445f; padding-top: .3rem; }
 #knowledge-graph .kg-memberships h3 { margin-top: .55rem; }
 #knowledge-graph .kg-membership-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem; margin: .35rem 0; }

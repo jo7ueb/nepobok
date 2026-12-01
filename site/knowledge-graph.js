@@ -9,7 +9,7 @@
   const {items,edges,groups,byId}=KG3D.layout(data);
   if(!items.length)return;
   const hierarchy=KG3D.hierarchy(data);
-  let level='domain', theme='', page=0, viewItems=[], viewEdges=[], clusterLinks=[], localPositions=new Map(), edgeOffsets=new Map(), labelTargets=[];
+  let level='domain', theme='', page=0, viewItems=[], viewEdges=[], clusterLinks=[], localPositions=new Map(), edgeOffsets=new Map(), labelTargets=[], rankedEdges=[], densityMode="auto";
   const PAGE=150;
   // Preserve the blurred article-level landing scene, bounded for large sites.
   const landingItems=items.slice(0,PAGE),landingIds=new Set(landingItems.map(n=>n.id));
@@ -38,6 +38,7 @@
   const home=button("← Home",leave,top);
   const title=el("span","Knowledge Graph",top);title.className="kg-title";
   const counter=el("span","",top);counter.className="kg-counter";
+  const densityStatus=el("span","",top);densityStatus.className="kg-density-status";densityStatus.hidden=true;
   const controls=el("div","",hud);controls.className="kg-controls";
   const search=el("input","",controls);search.type="search";search.placeholder="記事名を探す";search.setAttribute("aria-label","記事名を探す");
   const chooser=el("select","",controls);chooser.setAttribute("aria-label","記事を選択");
@@ -93,13 +94,13 @@
     if(before){const after=originFor(target);cam.panX+=before.x-after.x;cam.panY+=before.y-after.y;}
     invalidate();return false;
   }
-  function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage,relationMode,relatedPage};}
+  function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage,relationMode,relatedPage,densityMode};}
   function remember(){
     trail.push(snapshot());if(trail.length>50)trail.shift();previousVisit.disabled=false;
   }
   function returnVisit(){
     const entry=trail.pop();if(!entry)return;
-    ({level,domain,theme,page,focus}=entry);selected=byId.get(entry.selected)||null;relatedPage=entry.relatedPage;relationMode=entry.relationMode;search.value=entry.search;cam=entry.cam;
+    ({level,domain,theme,page,focus}=entry);selected=byId.get(entry.selected)||null;relatedPage=entry.relatedPage;relationMode=entry.relationMode;densityMode=entry.densityMode;density.value=densityMode;search.value=entry.search;cam=entry.cam;
     refreshView();paintPanel();
     if(entry.relation!==""&&clusterLinks[Number(entry.relation)]){relations.value=entry.relation;relationPage=entry.relationPage;showRelation();}
     previousVisit.disabled=!trail.length;transitionView(null,true);
@@ -213,6 +214,12 @@
     edgeOffsets=new Map();const pairs=new Map();
     for(const e of viewEdges){const key=JSON.stringify([e.source,e.target].sort());if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(e);}
     for(const list of pairs.values())list.forEach((e,i)=>edgeOffsets.set(e,(i-(list.length-1)/2)*8*(e.source<e.target?1:-1)));
+    // Rank only for the optional display budget; never alter graph membership or evidence.
+    // Interleave relation sources so one highly connected node cannot consume the entire budget.
+    const buckets=new Map();
+    for(const e of viewEdges){if(!buckets.has(e.source))buckets.set(e.source,[]);buckets.get(e.source).push(e);}
+    const queues=[...buckets.values()];for(const q of queues)q.sort((a,b)=>(b.count||1)-(a.count||1)||Number(b.type==="prerequisite")-Number(a.type==="prerequisite"));
+    rankedEdges=[];for(let round=0,remaining=queues;remaining.length;round++){const next=[];for(const q of remaining){rankedEdges.push(q[round]);if(q.length>round+1)next.push(q);}remaining=next;}
     const currentTheme=hierarchy.clusters("theme",domain).find(c=>c.id===theme);
     const parts=[["domain","全分野"]];
     if(level!=="domain")parts.push(["theme",data.domains[domain]||domain||"分野未分類"]);
@@ -231,7 +238,11 @@
   }
   button("＋",()=>zoom(1.24,hover||null),tools).setAttribute("aria-label","拡大");
   button("−",()=>zoom(1/1.24),tools).setAttribute("aria-label","縮小");
+  button("画面に収める",()=>{cancelFlight();cam=initial();invalidate();},tools);
   button("↺ Reset",reset,tools);
+  const density=el("select","",tools);density.className="kg-density";density.setAttribute("aria-label","関係線の表示密度");
+  option(density,"auto","関係線：自動");option(density,"all","関係線：すべて");option(density,"focus","関係線：注目のみ");
+  density.addEventListener("change",()=>{densityMode=density.value;hoverEdge=null;updateHint();invalidate();});
   const orbit=el("div","",tools);orbit.className="kg-orbit";
   for(const [label,dy,dp] of [["←",-.2,0],["→",.2,0],["↑",0,-.2],["↓",0,.2]]){
     button(label,()=>rotate(dy,dp),orbit).setAttribute("aria-label",label+"方向へ回転");
@@ -337,7 +348,7 @@
     if((relatedPage+1)*30<list.length)button("次の直接関係",()=>{relatedPage++;paintPanel();},el("li","",related));
     accessible.textContent=selected.title+"、直接の関係 "+list.length+" 件（全 "+all.length+" 件）";
   }
-  function reset(){cancelFlight();trail.length=0;previousVisit.disabled=true;cam=initial();domain="";theme="";level="domain";page=0;filter.value="";search.value="";select(null);refreshView();}
+  function reset(){cancelFlight();densityMode="auto";density.value=densityMode;trail.length=0;previousVisit.disabled=true;cam=initial();domain="";theme="";level="domain";page=0;filter.value="";search.value="";select(null);refreshView();}
   function rotate(y,p){cancelFlight();cam.yaw+=y;cam.pitch=Math.max(-Math.PI/2+.02,Math.min(Math.PI/2-.02,cam.pitch+p));invalidate();}
   function enter(){
     exploring=true;root.classList.add("kg-exploring");hero.hidden=true;hud.hidden=false;
@@ -402,6 +413,19 @@
     const chosenEdge=hoverEdge||(!relationBox.hidden?clusterLinks[Number(relations.value)]:null);
     const connected=new Set(highlighted?[highlighted.id]:chosenEdge?[chosenEdge.source,chosenEdge.target]:[]);
     if(highlighted)for(const e of activeEdges){if(e.source===highlighted.id)connected.add(e.target);if(e.target===highlighted.id)connected.add(e.source);}
+    const priority=e=>e===chosenEdge||!!highlighted&&(e.source===highlighted.id||e.target===highlighted.id);
+    let displayEdges=activeEdges;
+    if(exploring&&densityMode!=="all"){
+      const budget=Math.max(80,Math.min(450,Math.floor(w*h/3500)));
+      if(densityMode==="focus")displayEdges=activeEdges.filter(priority);
+      else if(activeEdges.length>budget){
+        const keep=new Set(activeEdges.filter(priority));
+        for(const e of rankedEdges){if(keep.size>=budget)break;keep.add(e);}
+        displayEdges=[...keep];
+      }
+    }
+    densityStatus.hidden=!exploring||displayEdges.length===activeEdges.length;
+    if(!densityStatus.hidden)densityStatus.textContent="関係線 "+displayEdges.length+" / "+activeEdges.length+" 本";
     const maxCount=Math.max(1,...active.map(n=>n.count||0));
     const articleScale=Math.min(1,Math.sqrt(32/Math.max(1,active.length)));
     for(const n of active){
@@ -415,7 +439,7 @@
     drawn=[...projections.values()].sort((a,b)=>a.depth-b.depth);
     edgeTargets=[];
     const offsets=exploring?edgeOffsets:null;
-    for(const e of activeEdges){
+    for(const e of displayEdges){
       const a=projections.get(e.source),b=projections.get(e.target);if(!a||!b)continue;
       const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
       const geometry=edgeGeometry(a,b,offsets?.get(e)||0);
@@ -452,7 +476,7 @@
     const occupied=[];labelTargets=[];
     const rank=p=>(p.n===hover?1e6:p.n===selected?9e5:near.has(p.n.id)?1e4:p.n.hub?5000:0)+p.n.degree*12+p.depth*.02;
     const candidates=[...drawn].sort((a,b)=>rank(b)-rank(a));
-    const maxLabels=focus?40:Math.min(26,Math.max(8,Math.floor(w*h/29000)));
+    const maxLabels=focus?Math.min(40,Math.max(8,Math.floor(w*h/23000))):Math.min(26,Math.max(8,Math.floor(w*h/29000)));
     for(const p of candidates){
       const hot=p.n===selected||p.n===hover;
       if(!hot&&occupied.length>=maxLabels)continue;

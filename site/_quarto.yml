@@ -8,6 +8,7 @@ project:
     - random-articles.json
 website:
   title: NEPOBOK
+  site-url: https://nepobok.yendo.info
   repo-url: https://github.com/jo7ueb/nepobok
   repo-branch: trunk
   search: true
@@ -23,7 +24,7 @@ website:
   page-footer:
     left: "NEPOBOK · CC BY-NC-SA 4.0（第三者資料を除く）"
     right:
-      - text: 訂正・提案
+      - text: サイト全般の訂正・提案
 lang: ja
 execute:
   enabled: false

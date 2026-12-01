@@ -41,4 +41,4 @@ $k$ はクロック周期の番号、$q_k$ は現在の状態、$x_k$ は入力�
 
 ## 関連知識
 
-[ラッチ](digital-latch.md)と[Dフリップフロップ](d-flip-flop.md)は状態の保存を担う。[有限状態機械](finite-state-machine.md)は状態遷移と出力を抽象的に設計するためのモデルである。[AIアクセラレータとデータフロー](../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)のような計算機構造にもデータ保持と組合せ計算の分離が関係する。
+[ラッチ](digital-latch/digital-latch.md)と[Dフリップフロップ](d-flip-flop.md)は状態の保存を担う。[有限状態機械](finite-state-machine.md)は状態遷移と出力を抽象的に設計するためのモデルである。[AIアクセラレータとデータフロー](../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)のような計算機構造にもデータ保持と組合せ計算の分離が関係する。

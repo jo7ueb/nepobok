@@ -62,4 +62,4 @@ $$
 
 ## 関連知識
 
-[Dラッチ](digital-latch.md)との違いは更新可能なタイミングにある。[順序論理回路](sequential-logic.md)や[有限状態機械](finite-state-machine.md)では複数のD-FFを組み合わせて状態を実装する。
+[Dラッチ](digital-latch/digital-latch.md)との違いは更新可能なタイミングにある。[順序論理回路](sequential-logic.md)や[有限状態機械](finite-state-machine.md)では複数のD-FFを組み合わせて状態を実装する。

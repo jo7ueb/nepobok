@@ -50,4 +50,4 @@ MUXの一方の入力に新データ、もう一方に保持中の値を与え�
 
 ## 関連知識
 
-[デコーダとエンコーダ](decoder-encoder.md)は符号と選択線の変換を担い、MUXは実際のデータを選択する。[ラッチ](digital-latch.md)や[順序論理回路](sequential-logic.md)では選択を状態保持・更新に利用できる。
+[デコーダとエンコーダ](decoder-encoder.md)は符号と選択線の変換を担い、MUXは実際のデータを選択する。[ラッチ](digital-latch/digital-latch.md)や[順序論理回路](sequential-logic.md)では選択を状態保持・更新に利用できる。

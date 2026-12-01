@@ -70,4 +70,4 @@ $$
 
 ## 異なる分野での状態
 
-[再帰型ニューラルネットワーク](../../artificial-intelligence/neural-architectures/sequence-models/lstm-recurrent-networks.md)や[状態空間モデル](../../artificial-intelligence/neural-architectures/sequence-models/recurrent-state-space-models.md)にも過去の入力の影響を状態に保存して更新する形式がある。ただし、論理回路の有限なビット状態とモデルの実数ベクトル・学習された更新則は同一ではない。共通する抽象化は「入力と現在状態から次状態を計算する」ことであって、物理実装や学習能力ではない。
+[再帰型ニューラルネットワーク](../../../artificial-intelligence/neural-architectures/sequence-models/lstm-recurrent-networks.md)や[状態空間モデル](../../../artificial-intelligence/neural-architectures/sequence-models/recurrent-state-space-models.md)にも過去の入力の影響を状態に保存して更新する形式がある。ただし、論理回路の有限なビット状態とモデルの実数ベクトル・学習された更新則は同一ではない。共通する抽象化は「入力と現在状態から次状態を計算する」ことであって、物理実装や学習能力ではない。

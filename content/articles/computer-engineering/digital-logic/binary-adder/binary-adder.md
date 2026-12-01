@@ -36,7 +36,7 @@ $$
 
 最下位桁のキャリー入力を0とし、全加算器を下位から上位へ接続するリップルキャリー方式では、最悪時にキャリーが全桁を通る。幅 $n$ の加算結果の下位 $n$ ビットは法 $2^n$ の和である。
 
-減算選択信号 $m$ を使い、各桁の第2入力を $b_i\oplus m$、初期キャリーを $c_0=m$ とすれば、$m=0$ で加算、$m=1$ で $A+\overline B+1$ すなわち減算となる。ここで $A,B$ はビット列全体であり、上線は全ビット反転を意味する。[2の補数](../data-representation/binary-integers.md)の数学と回路構造を結び付ける例である。
+減算選択信号 $m$ を使い、各桁の第2入力を $b_i\oplus m$、初期キャリーを $c_0=m$ とすれば、$m=0$ で加算、$m=1$ で $A+\overline B+1$ すなわち減算となる。ここで $A,B$ はビット列全体であり、上線は全ビット反転を意味する。[2の補数](../../data-representation/binary-integers/binary-integers.md)の数学と回路構造を結び付ける例である。
 
 符号付き加算・減算のオーバーフローは、最上位桁へのキャリーと最上位桁からのキャリーが異なることで検出できる。符号なし加算の最終キャリーとは区別する。
 
@@ -77,6 +77,10 @@ A, B ── HA1 ── P ── HA2 (Cinを加える) ── S
          G            H
          └──── OR ────┘ ── Cout
 ~~~
+
+![二つの半加算器とORによる全加算器。](figures/full-adder.svg)
+
+図：HA1の和PをHA2へ渡し、HA1の桁上がりGとHA2の桁上がりHをORしてCoutを得る（独自の論理ブロック図）。
 
 G=AB、H=P・Cinである。両半加算器のキャリーをORするとCoutになる。三つの入力に含まれる1の個数を、2×Cout+Sとして表現できる。
 
@@ -124,4 +128,4 @@ $
 
 ## 関連知識
 
-[CMOS論理ゲート](cmos-logic/cmos-logic.md)は物理実装の基礎、[CPUと命令セット](../architecture/processor-isa/processor-isa.md)は加算器の利用先である。[AIアクセラレータとデータフロー](../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)では多数の積和演算器を配置するため、幅・蓄積精度・配線・データ供給が重要となる。
+[CMOS論理ゲート](../cmos-logic/cmos-logic.md)は物理実装の基礎、[CPUと命令セット](../../architecture/processor-isa/processor-isa.md)は加算器の利用先である。[AIアクセラレータとデータフロー](../../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)では多数の積和演算器を配置するため、幅・蓄積精度・配線・データ供給が重要となる。

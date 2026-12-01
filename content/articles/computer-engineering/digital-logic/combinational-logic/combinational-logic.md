@@ -70,6 +70,10 @@ Aの否定, Bの否定 ── AND ──┐
 A, B ───────────── AND ──┘
 ~~~
 
+![入力の否定同士と入力そのものをANDしORで一致を検出する接続。](figures/xnor-synthesis.svg)
+
+図：二つの積項が00と11を検出する。not A、not Bは反転器で生成済みの信号（独自の論理ブロック図）。
+
 上はゲート間の論理的な接続を表す模式図である。4ビット同士の一致なら各桁をXNORで比較し、その4出力をANDする。比較結果はCPUの条件分岐、キャッシュタグ比較などへ利用できる。
 
 ### NAND・NORのみで構成できる理由
@@ -98,4 +102,4 @@ $y=ab+\overline a c$ でb=c=1とすると、aが0でも1でも定常出力は1�
 
 ## 関連知識
 
-[デコーダ・エンコーダ](decoder-encoder.md)は情報表現の変換、[マルチプレクサ](multiplexer.md)は入力経路の選択を行う。[順序論理回路](sequential-logic/sequential-logic.md)では組合せ論理と記憶素子を組み合わせて、過去に依存する機能を実現する。
+[デコーダ・エンコーダ](../decoder-encoder/decoder-encoder.md)は情報表現の変換、[マルチプレクサ](../multiplexer/multiplexer.md)は入力経路の選択を行う。[順序論理回路](../sequential-logic/sequential-logic.md)では組合せ論理と記憶素子を組み合わせて、過去に依存する機能を実現する。

@@ -77,6 +77,10 @@ a1,       a0の否定 ── AND ── y2
 a1,       a0       ── AND ── y3
 ~~~
 
+![2入力4出力のデコーダの四つの積項とone-hotエンコーダのOR接続。](figures/decoder-encoder.svg)
+
+図：左側ではアドレスの組合せを判定し、右側では選択線を番号へ変換する。同名ラベルは同一ネットで、x0は00に対応する（独自の論理ブロック図）。
+
 この構造は全出力に対しNOTで生成した相補信号を共用できる。出力を有効にする条件を追加するなら各積項にイネーブルEをANDする。E=0では出力すべてが0となるため、one-hotという性質はE=1かつ有効な入力という条件付きになる。
 
 ## 入力が競合するときのエンコーダ
@@ -99,4 +103,4 @@ a1,       a0       ── AND ── y3
 
 ## 関連知識
 
-[組合せ論理回路](combinational-logic.md)の一種であり、[マルチプレクサ](multiplexer.md)の選択制御や[有限状態機械](finite-state-machine/finite-state-machine.md)の出力の復号にも用いられる。
+[組合せ論理回路](../combinational-logic/combinational-logic.md)の一種であり、[マルチプレクサ](../multiplexer/multiplexer.md)の選択制御や[有限状態機械](../finite-state-machine/finite-state-machine.md)の出力の復号にも用いられる。

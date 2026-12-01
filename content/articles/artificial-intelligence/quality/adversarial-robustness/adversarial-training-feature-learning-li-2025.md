@@ -99,6 +99,12 @@ $$
 
 定理は十分大きい $d$ と所定の反復数・学習率等の条件に依存し、有限の特定ネットワークの認証結果ではない。命題の「大域最小」は重みの倍率を無限に大きくする損失の極限として記述されている点にも注意する。
 
+### 証明で用いる具体的な条件
+
+会議版の[付録B.3、p.19](https://proceedings.iclr.cc/paper_files/paper/2025/file/b7032a9d960ebb6bcf1ce9d73b5861f0-Paper-Conference.pdf#page=19)では、特徴数に対する十分大きな次元 $d=\operatorname{poly}(k)\gg 2k$、パッチ数 $P=\Theta(1)$、初期重みと雑音の標準偏差 $\sigma_0=\sigma_n=1/\sqrt d$ を置く。さらに強い信号・弱い信号・半径について $\alpha\gg\epsilon>\beta$、いずれも定数オーダー、幅 $m=\operatorname{polylog}(d)$、標本数 $N=\operatorname{poly}(d)$、$q=\tau=3$、平滑化の閾値 $\varrho=1/\operatorname{polylog}(d)$、学習率 $\eta=1/\operatorname{poly}(d)$、内側更新の係数 $\tilde\eta=d^{c_0}$（$0<c_0<1$）を指定する。
+
+これは単に強弱の特徴が存在するという仮定ではない。微小初期化、初期段階の多項式型の活性化、内外の更新尺度が揃って初めて証明が成立する。例えば幅や初期分散を固定した小規模MLPでは同じ漸近条件を満たすとは限らない。
+
 ### なぜ学習の初期が重要なのか
 
 原著 §5.1–5.2 の説明は、雑音のない母集団リスクに簡略化している。クラスに対応する特徴方向への射影を
@@ -150,6 +156,10 @@ $$
 
 [最適化と暗黙的バイアス](../../machine-learning/optimization/neural-network-optimization-implicit-bias.md)との関係は、損失の値が近くても最適化が異なる性質の解を選び得る点にある。[RiFT](robust-critical-finetuning.md)は獲得後の重み変更に対する感度という別の問題を扱う。
 
+### 攻撃評価の成立範囲
+
+付録A.1はMNISTにResNet18とL∞半径0.3、30反復、CIFAR-10・SVHNにはWideResNet-34-10と半径8/255、200反復を指定する。この反復数は学習手順についての記載であり、評価PGDの反復数や再開始回数と読み替えない。理論の敵対的学習は所定の内側更新に限定され、著者自身も第7節で多ステップPGDへの理論拡張を課題としている。実画像の数値は同一の攻撃強度・損失・再開始条件を用いて再評価し、通常学習と敵対的学習の特徴の再構成精度と攻撃下精度を並べて追跡するのが次の検証になる。
+
 ## 原著を読んで生じた疑問：標的型攻撃の比較
 
 特徴学習の違いを理論と実画像の双方から調べた点は本研究の重要な貢献である。一方、会議版の付録A.2（p.18、表2）について、結果の読み方に確認したい点がある。以下はNEPOBOKによる原著の読解であり、著者の説明や独立再現ではない。
@@ -166,4 +176,4 @@ $$
 
 原著：Binghui Li, Yuanzhi Li, *Adversarial Training Can Provably Improve Robustness: Theoretical Analysis of Feature Learning Process Under Structured Data*, ICLR 2025 [@li2025adversarial-feature-learning]。[公式掲載ページ](https://proceedings.iclr.cc/paper_files/paper/2025/hash/b7032a9d960ebb6bcf1ce9d73b5861f0-Abstract-Conference.html)、[会議版PDF](https://proceedings.iclr.cc/paper_files/paper/2025/file/b7032a9d960ebb6bcf1ce9d73b5861f0-Paper-Conference.pdf)、[arXiv書誌](https://arxiv.org/abs/2410.08503)（初版2024-10-11）。
 
-調査基準日2026-11-30。会議版本文 §2–7（pp.4–10）の定義、命題・定理、補題の説明、図3–4と付録A.1の表1（p.17）を照合した。付録Bの詳細仮定、C–Eの証明全体の独立監査、実験コード・乱数シード・攻撃設定の完全な検証、独立再現、後続研究の網羅調査は未実施である。実画像実験の数値は付録A.1の表1から引用し、グラフからの推定値ではない。原著図表は転載せず、説明・比較表を独自に作成した。
+調査基準日2026-11-30。会議版本文 §2–7（pp.4–10）の定義、命題・定理、補題の説明、図3–4と付録A.1の表1（p.17）を照合した。付録B.3の具体的条件と付録A.1–2の攻撃・実験設定も照合した。理論と実画像の実験は別の根拠として扱う。実画像実験の数値は付録A.1の表1から引用し、グラフからの推定値ではない。原著図表は転載せず、説明・比較表を独自に作成した。

@@ -11,7 +11,7 @@ from pandoc_session import pandoc, PANDOC_STATS
 from collections import defaultdict
 from html import escape
 from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit, urlunsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit, urlunsplit
 
 import yaml
 
@@ -538,6 +538,17 @@ def article_history(rows, articles, repo):
     return "\n".join(lines)
 
 
+def article_feedback_url(repository_url, site_url, aid, title):
+    """Prefill the GitHub form using stable published article identity."""
+    params = {
+        "template": "article-feedback.yml",
+        "title": ("訂正・提案：" + title)[:240],
+        "article_name": title,
+        "article_url": f"{site_url.rstrip('/')}/knowledge/{quote(aid, safe='')}/index.html",
+    }
+    return repository_url.rstrip("/") + "/issues/new?" + urlencode(params)
+
+
 def stage(source, out, fixture=False, *, prepared=None):
     # Only stage a fixed, disposable project directory; never write into sources.
     if out.exists():
@@ -547,6 +558,7 @@ def stage(source, out, fixture=False, *, prepared=None):
     website = config["website"]
     repository_url = website["repo-url"]
     repository_branch = website["repo-branch"]
+    site_url = website["site-url"]
     website["navbar"]["right"][0]["href"] = repository_url
     website["page-footer"]["right"][0]["href"] = repository_url.rstrip("/") + "/issues"
     stage_credits(out, website, read_credits(ROOT / "credits.yml"))
@@ -724,7 +736,12 @@ def stage(source, out, fixture=False, *, prepared=None):
             f'<button type="button" id="nepobok-random-article" class="btn btn-outline-primary nepobok-random-nav" '
             f'data-current-article="{escape(aid, quote=True)}" title="別の公開記事をランダムに読む" lang="en" hidden disabled>Surprise me!</button>\n'
             "<script src='../../random-article.js' defer></script>\n```")
-        sections = [article_classification(meta, taxonomy), "", random_button, "", body.rstrip(), "",
+        feedback_url = article_feedback_url(repository_url, site_url, aid, meta["title"])
+        feedback_link = (
+            "```{=html}\n"
+            f'<a class="btn btn-outline-primary nepobok-article-feedback" href="{escape(feedback_url, quote=True)}">'
+            '訂正・提案</a>\n```')
+        sections = [article_classification(meta, taxonomy), "", random_button, "", feedback_link, "", body.rstrip(), "",
                     "::: {.nepobok-article-meta}", ""]
         if meta.get("prerequisites"):
             sections.extend(["", "## 前提知識", ""] +

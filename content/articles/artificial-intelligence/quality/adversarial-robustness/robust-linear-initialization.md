@@ -76,14 +76,14 @@ $$
 
 補足AではRoLIのLoRAの二つの行列をゼロ初期化すると述べている。[Swinの公開実装](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/src/models/vit_lora/swin_transformer.py#L135-L177)と[設定](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/configs/lora/cifar10_roli.yaml)も両方をゼロとする分岐を持つ。
 
-LoRAの更新を $BA$、損失を $L$、$G=\partial L/\partial(BA)$ とすると、連鎖律により
+LoRAの更新を $\Delta W=sBA$（$s=\alpha/r$）、損失を $L$、$G=\partial L/\partial(\Delta W)$ とすると、連鎖律により
 
-$
-\frac{\partial L}{\partial A}=B^\top G,\qquad
-\frac{\partial L}{\partial B}=GA^\top .
-$
+$$
+\frac{\partial L}{\partial A}=sB^\top G,\qquad
+\frac{\partial L}{\partial B}=sGA^\top .
+$$
 
-$A=B=0$ なら両方の勾配はゼロであり、通常の勾配法ではこの分岐が更新を開始できない。出力を初期状態と同じにするには、片方だけゼロにして他方を非ゼロにする方法もある。分類器など他のパラメータは更新できるため、この数学的帰結は表2の性能を直ちに否定するものではない。[Adapter実装](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/src/models/vit_adapter/swin_transformer.py#L84-L100)は後段バイアスを含むため同一の議論をそのまま適用できない。
+原著補足Aの設定は $r=\alpha=16$ なので $s=1$ である。$A=B=0$ なら両方の勾配はゼロであり、通常の勾配法ではこの分岐が更新を開始できない。出力を初期状態と同じにするには、片方だけゼロにして他方を非ゼロにする方法もある。分類器など他のパラメータは更新できるため、この数学的帰結は表2の性能を直ちに否定するものではない。[Adapter実装](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/src/models/vit_adapter/swin_transformer.py#L84-L100)は後段バイアスを含むため同一の議論をそのまま適用できない。
 
 補足AではRoLI側の学習率探索にさらに小さい値を追加し、VPTはゼロのpromptでもattentionに影響するため対象外とする。表4のStanford DogsではAutoAttackの半径8/255と4/255でRoLI Full-FTは30.9%と73.5%、Adapterは37.0%と75.2%。半径の違いを無視して平均値を比較することはできない。
 
@@ -96,7 +96,7 @@ $A=B=0$ なら両方の勾配はゼロであり、通常の勾配法ではこの
 
 ## 次にできること
 
-同じ頑健な事前学習モデルと分類器で、LoRAの両側ゼロ・片側ゼロ・通常初期化を比較する。初回更新の勾配ノルム、各行列のノルム、実際に更新されたパラメータ、通常精度と攻撃下精度を追跡する。学習率の探索集合を揃えれば、初期化そのものの効果と最適化条件の効果を分離できる。
+同じ頑健な事前学習モデルと分類器で、LoRAの両側ゼロ・片側ゼロ・通常初期化を比較する。初回更新の勾配ノルム、各行列のノルム、実際に更新されたパラメータ、通常精度と攻撃下精度を追跡する。学習率の探索集合を揃えれば、初期化そのものの効果と最適化条件の効果を分離できる。[公開trainer L230–285](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/src/engine/trainer.py#L230-L285) では検証指標で選択した重みをテスト集合で評価するため、その分離も実験条件として維持する。
 
 ## 調査範囲
 

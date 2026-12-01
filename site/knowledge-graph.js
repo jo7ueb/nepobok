@@ -52,8 +52,9 @@
   const clusterChooser=el("select","",navigation);clusterChooser.setAttribute("aria-label","階層を選択");
   const visibleChooser=el("select","",navigation);visibleChooser.setAttribute("aria-label","表示中の記事から探索");visibleChooser.hidden=true;
   visibleChooser.addEventListener("change",()=>{const n=viewItems.find(n=>n.id===visibleChooser.value);if(n)openArticle(n);});
-  const previous=button("前のページ",()=>{page--;refreshView();},navigation);
-  const next=button("次のページ",()=>{page++;refreshView();},navigation);
+  const previous=button("前のページ",()=>changePage(-1),navigation);
+  const next=button("次のページ",()=>changePage(1),navigation);
+  function changePage(delta){remember();page+=delta;cam=initial();refreshView();}
   const relations=el("select","",navigation);relations.setAttribute("aria-label","集約関係を選択");
   const relationBox=el("aside");relationBox.className="kg-panel";relationBox.hidden=true;
   relationBox.setAttribute("aria-label","集約関係の根拠");
@@ -94,14 +95,17 @@
     if(before){const after=originFor(target);cam.panX+=before.x-after.x;cam.panY+=before.y-after.y;}
     invalidate();return false;
   }
-  function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage,relationMode,relatedPage,densityMode,compact:detailBody.hidden};}
+  function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage,relationMode,relatedPage,densityMode,compact:detailBody.hidden,positions:viewItems.map(n=>[n.id,[...scenePosition(n)]])};}
   function remember(){
     trail.push(snapshot());if(trail.length>50)trail.shift();previousVisit.disabled=false;
   }
   function returnVisit(){
     const entry=trail.pop();if(!entry)return;
     ({level,domain,theme,page,focus}=entry);selected=byId.get(entry.selected)||null;relatedPage=entry.relatedPage;relationMode=entry.relationMode;densityMode=entry.densityMode;density.value=densityMode;search.value=entry.search;cam=entry.cam;
-    refreshView();paintPanel();setCompact(entry.compact);
+    refreshView();
+    const savedPositions=new Map(entry.positions);
+    for(const n of viewItems){const p=savedPositions.get(n.id);if(p){if(n.cluster)n.p=[...p];else localPositions.set(n.id,[...p]);}}
+    paintPanel();setCompact(entry.compact);
     if(entry.relation!==""&&clusterLinks[Number(entry.relation)]){relations.value=entry.relation;relationPage=entry.relationPage;showRelation();}
     previousVisit.disabled=!trail.length;transitionView(null,true);
   }
@@ -200,9 +204,12 @@
       viewItems.forEach(n=>option(clusterChooser,n.id,n.title));
     }else{
       const ids=level==="neighborhood"&&selected?[...new Set([selected.id,...relatedEdges(selected).map(e=>e.source===selected.id?e.target:e.source)])]:hierarchy.articleIds(domain,theme);
-      total=ids.length;page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(total/PAGE)-1)));
-      const visible=ids.slice(page*PAGE,(page+1)*PAGE);
-      if(level==="neighborhood"&&selected&&!visible.includes(selected.id))visible.unshift(selected.id);
+      const pinned=level==="neighborhood"&&selected;
+      const pageSize=pinned?PAGE-1:PAGE;
+      const candidates=pinned?ids.filter(id=>id!==selected.id):ids;
+      total=candidates.length;page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(total/pageSize)-1)));
+      const visible=candidates.slice(page*pageSize,(page+1)*pageSize);
+      if(pinned)visible.unshift(selected.id);
       viewItems=visible.map(id=>byId.get(id)).filter(Boolean);
       arrangeArticles();
       const set=new Set(visible), seen=new Set();viewEdges=[];
@@ -225,9 +232,11 @@
     if(level!=="domain")parts.push(["theme",data.domains[domain]||domain||"分野未分類"]);
     if(["articles","neighborhood"].includes(level))parts.push(["articles",currentTheme?.title||"記事"]);
     if(level==="neighborhood"&&selected)parts.push(["neighborhood",selected.title]);
-    paintPath(parts,total>PAGE?" ("+(page+1)+"/"+Math.ceil(total/PAGE)+")":"");
+    const pageSize=level==="neighborhood"&&selected?PAGE-1:PAGE;
+    const pages=Math.max(1,Math.ceil(total/pageSize));
+    paintPath(parts,pages>1?" ("+(page+1)+"/"+pages+")":"");
     back.disabled=level==="domain";clusterChooser.hidden=!isCluster;relations.hidden=!clusterLinks.length;
-    previous.hidden=next.hidden=total<=PAGE;previous.disabled=page===0;next.disabled=(page+1)*PAGE>=total;
+    previous.hidden=next.hidden=pages===1;previous.disabled=page===0;next.disabled=page+1>=pages;
     visibleChooser.hidden=isCluster;visibleChooser.replaceChildren();option(visibleChooser,"","表示中の記事から探索");
     if(!isCluster){const localDegree=new Map();for(const e of viewEdges){localDegree.set(e.source,(localDegree.get(e.source)||0)+1);localDegree.set(e.target,(localDegree.get(e.target)||0)+1);}
       for(const n of [...viewItems].sort((a,b)=>(localDegree.get(b.id)||0)-(localDegree.get(a.id)||0)||a.title.localeCompare(b.title)))if(n!==selected)option(visibleChooser,n.id,n.title+" · "+(localDegree.get(n.id)||0)+" 関係");
@@ -477,7 +486,7 @@
     // Keep labels readable, not scaled to illegible microtext. Prioritize the
     // selected and hovered nodes, then their neighbors and overview articles.
     const occupied=[];labelTargets=[];
-    const rank=p=>(p.n===hover?1e6:p.n===selected?9e5:near.has(p.n.id)?1e4:p.n.hub?5000:0)+p.n.degree*12+p.depth*.02;
+    const rank=p=>(p.n===selected?2e6:p.n===hover?1e6:near.has(p.n.id)?1e4:p.n.hub?5000:0)+Math.min(p.n.degree,10000)*12+p.depth*.02;
     const candidates=[...drawn].sort((a,b)=>rank(b)-rank(a));
     const maxLabels=focus?Math.min(40,Math.max(8,Math.floor(w*h/23000))):Math.min(26,Math.max(8,Math.floor(w*h/29000)));
     for(const p of candidates){

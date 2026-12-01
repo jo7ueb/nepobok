@@ -129,6 +129,10 @@ collections:
           - grpo-reasoning-reinforcement-learning
           - latent-reasoning
           - tool-use-agents
+          - multi-agent-delegation
+          - agent-execution-performance
+          - agent-runtime-governance
+          - agent-artifact-quality-assurance
       - code: C4
         title: フィジカルAI
         description: 物理環境の予測、模倣・制御、実機転移、ロボット行動生成。

@@ -1,0 +1,34 @@
+name: 記事の訂正・提案
+description: 記事の誤り、説明不足、新しい知識の提案などを受け付けます。
+title: "記事の訂正・提案"
+labels:
+  - "type: quality"
+  - "requirement: SHOULD"
+assignees:
+  - jo7ueb
+body:
+  - type: markdown
+    attributes:
+      value: |
+        気づいたことを教えてください。根拠資料や具体的な修正案は任意です。
+        投稿内容は公開されます。個人情報・未発表研究・機密情報は記載しないでください。
+  - type: input
+    id: article_name
+    attributes:
+      label: 記事名
+    validations:
+      required: true
+  - type: input
+    id: article_url
+    attributes:
+      label: 記事URL
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: 訂正・提案
+      description: 誤字、説明不足、学術的な誤り、知識の追加提案など、気づいたことを自由に記入してください。
+      placeholder: 気づいたこと（根拠や修正案があれば併記してください）
+    validations:
+      required: true

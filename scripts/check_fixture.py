@@ -6,11 +6,11 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 import yaml
 
-from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history, tag_id, article_classification
+from prepare_site import ROOT, FIXTURE, resolve_link, read_credits, stage_credits, dump_yaml, stage_history, article_history, tag_id, article_classification, article_feedback_url
 
 SITE = Path(__file__).resolve().parents[1] / "build/fixture/_site"
 
@@ -76,6 +76,32 @@ def main():
     require(has_link(d, "/knowledge/gradient-descent/"), "reverse link")
     website = yaml.safe_load((ROOT / "site/_quarto.yml").read_text(encoding="utf-8"))["website"]
     repo, branch = website["repo-url"], website["repo-branch"]
+    site_url = website["site-url"].rstrip("/")
+    template = yaml.safe_load((ROOT / ".github/ISSUE_TEMPLATE/article-feedback.yml").read_text(encoding="utf-8"))
+    fields = {field["id"]: field for field in template["body"] if "id" in field}
+    require(set(fields) == {"article_name", "article_url", "feedback"} and
+            fields["feedback"]["type"] == "textarea" and
+            fields["feedback"]["validations"]["required"], "feedback form has one free-text contribution field")
+    require(set(template["labels"]) == {"type: quality", "requirement: SHOULD"} and
+            template["assignees"] == ["jo7ueb"], "feedback template sets triage metadata")
+    for aid in ("gradient-descent", "derivative", "optimization-work"):
+        article = page(f"knowledge/{aid}/index.html")
+        urls = [href for href in article.links if href.startswith(repo + "/issues/new?")]
+        require(len(urls) == 1, f"one direct feedback link: {aid}")
+        params = parse_qs(urlsplit(urls[0]).query)
+        expected_meta = yaml.safe_load(
+            (ROOT / "build/fixture/knowledge" / aid / "index.qmd").read_text(encoding="utf-8").split("---", 2)[1])
+        title = expected_meta["title"]
+        require(params == {"template": ["article-feedback.yml"], "title": [("訂正・提案：" + title)[:240]],
+                           "article_name": [title], "article_url": [f"{site_url}/knowledge/{aid}/index.html"]},
+                f"feedback link targets correct article and form: {aid}")
+        require("nepobok-article-feedback" in article.classes, "visible article feedback link")
+    special = '日本語 & # + / ? " < >'
+    params = parse_qs(urlsplit(article_feedback_url(repo, site_url, "example", special)).query)
+    require(params["article_name"] == [special] and params["title"] == ["訂正・提案：" + special],
+            "feedback parameters preserve reserved characters")
+    require(not any(href.startswith(repo + "/issues/new?") for href in page("index.html").links),
+            "non-article pages do not link to article-specific feedback")
     expected = f"{repo}/blob/{branch}/docs/examples/architecture-fixture/README.md"
     require(expected in gp.links, "repository document resolved without copying")
     article = FIXTURE / "content/articles/mathematics/optimization/gradient-descent/gradient-descent.md"

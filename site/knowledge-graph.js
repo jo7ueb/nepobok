@@ -9,7 +9,7 @@
   const {items,edges,groups,byId}=KG3D.layout(data);
   if(!items.length)return;
   const hierarchy=KG3D.hierarchy(data);
-  let level='domain', theme='', page=0, viewItems=[], viewEdges=[], clusterLinks=[], localPositions=new Map();
+  let level='domain', theme='', page=0, viewItems=[], viewEdges=[], clusterLinks=[], localPositions=new Map(), edgeOffsets=new Map(), labelTargets=[];
   const PAGE=150;
   // Preserve the blurred article-level landing scene, bounded for large sites.
   const landingItems=items.slice(0,PAGE),landingIds=new Set(landingItems.map(n=>n.id));
@@ -178,7 +178,7 @@
     if(suffix)path.append(document.createTextNode(suffix));path.title=path.textContent;
   }
   function refreshView(){
-    cancelFlight();drawn=[];edgeTargets=[];hover=null;hoverEdge=null;canvas.style.cursor="grab";filter.value=domain;
+    cancelFlight();drawn=[];edgeTargets=[];labelTargets=[];hover=null;hoverEdge=null;canvas.style.cursor="grab";filter.value=domain;
     clusterChooser.replaceChildren();option(clusterChooser,"","階層を選択して探索");
     relations.replaceChildren();option(relations,"","集約関係の根拠を表示");
     relationBox.hidden=true;clusterLinks=[];
@@ -191,7 +191,7 @@
       const shown=clusters.slice(page*PAGE,(page+1)*PAGE);
       viewItems=shown.map((c,i)=>{
         const z=1-2*(i+.5)/shown.length,a=i*Math.PI*(3-Math.sqrt(5)),h=Math.sqrt(1-z*z);
-        return {id:c.id,key:c.id,title:c.title+" ("+c.count+")",cluster:true,count:c.count,p:shown.length===1?[0,0,0]:[280*h*Math.cos(a),280*h*Math.sin(a),280*z],g:page*PAGE+i,degree:0,hub:true};
+        return {id:c.id,key:c.id,title:c.title+" ("+c.count+")",cluster:true,count:c.count,members:c.members,p:shown.length===1?[0,0,0]:[280*h*Math.cos(a),280*h*Math.sin(a),280*z],g:page*PAGE+i,degree:0,hub:true};
       });
       clusterLinks=hierarchy.aggregate(shown);viewEdges=clusterLinks;
       const names=new Map(shown.map(c=>[c.id,c.title]));
@@ -210,6 +210,9 @@
         if(set.has(e.source)&&set.has(e.target)&&!seen.has(e)&&(!allowed||allowed.has(e))){seen.add(e);viewEdges.push(e);}
       }
     }
+    edgeOffsets=new Map();const pairs=new Map();
+    for(const e of viewEdges){const key=JSON.stringify([e.source,e.target].sort());if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(e);}
+    for(const list of pairs.values())list.forEach((e,i)=>edgeOffsets.set(e,(i-(list.length-1)/2)*8*(e.source<e.target?1:-1)));
     const currentTheme=hierarchy.clusters("theme",domain).find(c=>c.id===theme);
     const parts=[["domain","全分野"]];
     if(level!=="domain")parts.push(["theme",data.domains[domain]||domain||"分野未分類"]);
@@ -237,10 +240,27 @@
   hint.title="背景ドラッグ：回転　ノードドラッグ：移動　Shift＋ドラッグ：パン　ホイール／ピンチ：拡大縮小";
   const guidance={domain:"分野を選んで知識の世界へ。",theme:"テーマを選んで深掘りする。",articles:"記事を選んでつながりをたどる。",neighborhood:"関係する記事を選んで探索を続ける。"};
   function updateHint(){
+    paintHoverPreview();
     if(hoverEdge){const a=viewItems.find(n=>n.id===hoverEdge.source),b=viewItems.find(n=>n.id===hoverEdge.target);hint.textContent=a.title+" → "+b.title+" · "+hoverEdge.count+"件の根拠を見る";return;}
     hint.textContent=hover?hover.title+" — "+(hover.cluster?"選択・拡大して探索":"選択・拡大して関連記事へ"):guidance[level]+"　｜　縮小で上の階層へ";
   }
   const legend=el("div","実線：参照　破線：前提知識　矢印：参照元 → 参照先",hud);legend.className="kg-legend";
+  const hoverPreview=el("div","",hud);hoverPreview.className="kg-hover-preview";hoverPreview.hidden=true;hoverPreview.setAttribute("aria-hidden","true");
+  function paintHoverPreview(){
+    hoverPreview.hidden=!exploring||!hover||!panel.hidden||!relationBox.hidden;
+    if(hoverPreview.hidden)return;
+    hoverPreview.replaceChildren();
+    el("div",hover.cluster?(level==="domain"?"分野":"テーマ"):"記事",hoverPreview).className="kg-category";
+    el("strong",hover.title,hoverPreview);
+    if(hover.cluster){
+      const ids=hover.members||new Set();
+      const examples=level==="domain"?hierarchy.clusters("theme",hover.key).slice(0,3).map(c=>c.title+" · "+c.count+"件"):[...ids].slice(0,3).map(id=>byId.get(id)?.title).filter(Boolean);
+      if(examples.length){const list=el("ul","",hoverPreview);for(const example of examples)el("li",example,list);}
+      const links=clusterLinks.filter(e=>e.source===hover.id||e.target===hover.id);
+      el("p","表示中の集約関係 "+links.length+" 本",hoverPreview);
+    }else if(hover.summary){el("p",hover.summary,hoverPreview);}
+    el("small","クリックまたは拡大して探索",hoverPreview);
+  }
   const panel=el("aside");panel.className="kg-panel";panel.hidden=true;panel.setAttribute("aria-label","選択した知識");
   const close=button("×",()=>{if(level==="neighborhood")up();select(null);},panel);close.className="kg-close";close.setAttribute("aria-label","詳細を閉じる");
   const category=el("div","",panel);category.className="kg-category";
@@ -283,6 +303,7 @@
   }
   function paintPanel(){
     panel.hidden=!selected||!exploring;
+    paintHoverPreview();
     if(!selected)return;
     category.textContent=[selected.kind,groups[selected.g]?.title||"全体像"].filter(Boolean).join(" / ");
     name.textContent=selected.title;summary.textContent=selected.summary;open.href=selected.url;
@@ -393,13 +414,11 @@
     }
     drawn=[...projections.values()].sort((a,b)=>a.depth-b.depth);
     edgeTargets=[];
-    const pairs=new Map(),offsets=new Map();
-    if(exploring)for(const e of activeEdges){const key=JSON.stringify([e.source,e.target].sort());if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(e);}
-    for(const list of pairs.values())list.forEach((e,i)=>offsets.set(e,(i-(list.length-1)/2)*8*(e.source<e.target?1:-1)));
+    const offsets=exploring?edgeOffsets:null;
     for(const e of activeEdges){
       const a=projections.get(e.source),b=projections.get(e.target);if(!a||!b)continue;
       const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-      const geometry=edgeGeometry(a,b,offsets.get(e)||0);
+      const geometry=edgeGeometry(a,b,offsets?.get(e)||0);
       if(exploring&&e.count&&geometry&&len>a.r+b.r+18)edgeTargets.push({e,...geometry});
       const emphasized=highlighted?(e.source===highlighted.id||e.target===highlighted.id):e===chosenEdge;
       const weight=e.count?Math.min(3,1+Math.log2(e.count)*.35):1;
@@ -430,7 +449,7 @@
     }
     // Keep labels readable, not scaled to illegible microtext. Prioritize the
     // selected and hovered nodes, then their neighbors and overview articles.
-    const occupied=[];
+    const occupied=[];labelTargets=[];
     const rank=p=>(p.n===hover?1e6:p.n===selected?9e5:near.has(p.n.id)?1e4:p.n.hub?5000:0)+p.n.degree*12+p.depth*.02;
     const candidates=[...drawn].sort((a,b)=>rank(b)-rank(a));
     const maxLabels=focus?40:Math.min(26,Math.max(8,Math.floor(w*h/29000)));
@@ -444,8 +463,8 @@
       const tw=Math.max(...lines.map(l=>ctx.measureText(l).width))+12,th=lines.length*(font+3)+8;
       const options=[[p.x+p.r+7,p.y-th/2],[p.x-p.r-tw-7,p.y-th/2],[p.x-tw/2,p.y+p.r+7],[p.x-tw/2,p.y-p.r-th-7]].map(([x,y])=>({x:Math.max(4,Math.min(w-tw-4,x)),y:Math.max(4,Math.min(h-th-4,y)),w:tw,h:th}));
       const overlaps=r=>occupied.some(o=>r.x<o.x+o.w+4&&r.x+r.w+4>o.x&&r.y<o.y+o.h+3&&r.y+r.h+3>o.y);
-      const rect=options.find(r=>!overlaps(r))||(hot?options[0]:null);if(!rect)continue;
-      const {x,y}=rect;occupied.push(rect);p.label=rect;
+      const rect=options.find(r=>!overlaps(r))||((p.n===hover||p.n===selected)&&!occupied.length?options[0]:null);if(!rect)continue;
+      const {x,y}=rect;occupied.push(rect);p.label=rect;labelTargets.push(p);
       ctx.globalAlpha=hot?1:(highlighted||chosenEdge)&&!connected.has(p.n.id)?.30:.94;
       ctx.fillStyle=hot?"#252746":"#101929";ctx.fillRect(x,y,tw,th);
       if(exploring||hot){ctx.fillStyle=color(p.n);ctx.fillRect(x,y,2,th);}
@@ -456,10 +475,9 @@
   }
   const pointers=new Map();let moved=false,prevPinch=0,dragNode=null,pinchTransition=false,wheelUntil=0,downAt=null;
   function hit(x,y){
-    for(const p of [...drawn].reverse()){
-      if(p.label&&x>=p.label.x&&x<=p.label.x+p.label.w&&y>=p.label.y&&y<=p.label.y+p.label.h)return p.n;
-      if(Math.hypot(p.x-x,p.y-y)<=Math.max(12,p.r+6))return p.n;
-    }return null;
+    for(let i=labelTargets.length-1;i>=0;i--){const p=labelTargets[i],r=p.label;if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)return p.n;}
+    for(let i=drawn.length-1;i>=0;i--){const p=drawn[i];if(Math.hypot(p.x-x,p.y-y)<=Math.max(12,p.r+6))return p.n;}
+    return null;
   }
   function hitRelation(x,y){
     let best=null,distance=9;

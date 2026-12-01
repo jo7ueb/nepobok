@@ -23,7 +23,7 @@ provenance:
 
 ## タスク依存関係と最短時間
 
-[委譲契約](../multi-agent-delegation.md) により、タスクの入力・成果物・依存先を表現する。依存関係を有向非巡回グラフ（DAG）にすると、前提が成立するまで後続を起動しない一方、独立タスクを並列化できる。循環があれば互いに開始できないため、計画段階で拒否するか反復を明示的な別手順にする。
+[委譲契約](../multi-agent-delegation/multi-agent-delegation.md) により、タスクの入力・成果物・依存先を表現する。依存関係を有向非巡回グラフ（DAG）にすると、前提が成立するまで後続を起動しない一方、独立タスクを並列化できる。循環があれば互いに開始できないため、計画段階で拒否するか反復を明示的な別手順にする。
 
 図1は架空の作業例である。調査A（90秒）と調査B（30秒）は独立で、実装C（60秒）は両方の受理後、レビューD（20秒）はCの後に実行できる。
 
@@ -108,4 +108,4 @@ $$
 
 事例の数値は公開PR・Issueの開発者報告を参照した。元ログの全件再解析、同条件の反復試験、請求照合は実施していない。ここで示す式は理想化または説明用であり、特定の実装の予測精度は未検証である。
 
-関連知識：[委譲契約](../multi-agent-delegation.md)、[推論時の計算量](../reasoning-agents-test-time-compute.md)、[KVキャッシュ](../../../efficient-computing/kv-cache-serving.md)。
+関連知識：[委譲契約](../multi-agent-delegation/multi-agent-delegation.md)、[推論時の計算量](../reasoning-agents-test-time-compute.md)、[KVキャッシュ](../../../efficient-computing/kv-cache-serving.md)。

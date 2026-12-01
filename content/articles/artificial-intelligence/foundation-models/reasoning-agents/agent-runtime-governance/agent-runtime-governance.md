@@ -31,15 +31,7 @@ SaltzerとSchroederの 原著 [@saltzer1975-protection, sec. I.A.3] は、最小
 
 図1は管理下の実行を想定した模式図である。
 
-~~~text
- 人間の承認・権限設定 ─────┐
-                          v
- LLM ── 操作の提案 ──> 実行ゲート ── 許可 ──> ツール/API
-                          |                       |
-                        拒否                  実行・結果
-                          |                       |
-                          └────── 監査記録 <──────┘
-~~~
+![図1：LLMの提案を実行ゲートで検査し、許可操作のみ実行する。管理外経路は別の対策が必要。](figures/execution-boundary.svg)
 
 ゲートは操作主体、対象、操作、引数、承認状態、予算を信頼済みの情報に基づき検査する。LLMが送った「承認済み」という自己申告を承認記録として扱わない。編集範囲、ファイル版、依存関係も必要なら照合する。ログを読み取ることとログを操作できることを区別し、制御系の変更権限を担当エージェントから分離する。
 
@@ -57,7 +49,7 @@ SaltzerとSchroederの 原著 [@saltzer1975-protection, sec. I.A.3] は、最小
 
 ## 予算の予約と停止
 
-[実行性能と費用計測](agent-execution-performance/agent-execution-performance.md) で述べた使用量は、実行後の情報である。事後の合算だけでは、次の要求を既定予算内に抑えられない。
+[実行性能と費用計測](../agent-execution-performance/agent-execution-performance.md) で述べた使用量は、実行後の情報である。事後の合算だけでは、次の要求を既定予算内に抑えられない。
 
 予算 $B$、確定済み費用 $C$、未確定要求について確保した最大費用の合計 $R$、次の要求の最大費用 $r$ を同一通貨単位で表す。新規要求は
 
@@ -96,4 +88,4 @@ Nepoforgeの公開記録は、計画の検査、停止要求の実装、実際�
 
 判断をLLMに委ねないという主張ではない。意味の判断は依然として必要で、決定的に検査可能な制約だけを信頼できるプログラムで強制する。その制約の正しさや完全性も別途レビューする。
 
-関連知識：[委譲契約](multi-agent-delegation.md)、[並列実行と費用計測](agent-execution-performance/agent-execution-performance.md)、[有限状態機械](../../../computer-engineering/digital-logic/finite-state-machine.md)。
+関連知識：[委譲契約](../multi-agent-delegation/multi-agent-delegation.md)、[並列実行と費用計測](../agent-execution-performance/agent-execution-performance.md)、[有限状態機械](../../../../computer-engineering/digital-logic/finite-state-machine.md)。

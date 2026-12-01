@@ -301,18 +301,27 @@
   function matchesMode(e,n,mode){const outgoing=e.source===n.id;return mode==="all"||(mode==="prerequisite"&&outgoing&&e.type==="prerequisite")||(mode==="dependent"&&!outgoing&&e.type==="prerequisite")||(mode==="reference"&&outgoing&&e.type==="reference")||(mode==="referenced"&&!outgoing&&e.type==="reference");}
   function relatedEdges(n,mode=relationMode){return incident.get(n.id).filter(e=>matchesMode(e,n,mode));}
   const accessible=el("p","",hud);accessible.className="visually-hidden";accessible.setAttribute("aria-live","polite");
+  const normalize=value=>String(value).normalize("NFKC").toLocaleLowerCase().trim();
+  const searchIndex=items.map(n=>({n,title:normalize(n.title),id:normalize(n.id)}));
+  let lastQuery=null,matches=[];
   function refreshOptions(){
-    const q=search.value.trim().toLocaleLowerCase();
+    const q=normalize(search.value);
+    if(q!==lastQuery){
+      lastQuery=q;
+      const terms=q.split(/\s+/).filter(Boolean);
+      const score=entry=>entry.title===q?0:entry.id===q?1:entry.title.startsWith(q)?2:entry.title.includes(q)?3:4;
+      matches=searchIndex.filter(entry=>terms.every(term=>entry.title.includes(term)||entry.id.includes(term)));
+      if(q)matches.sort((a,b)=>score(a)-score(b));
+    }
     chooser.replaceChildren();option(chooser,"","記事を選択して探索");
-    const matches=items.filter(n=>(!q||n.title.toLocaleLowerCase().includes(q)||n.id.includes(q)));
-    for(const n of matches.slice(0,100))option(chooser,n.id,n.title);
-    chooser.title=matches.length>100?"先頭100件を表示。記事名で絞り込んでください。":matches.length+"件";
-    chooser.options[0].textContent=matches.length>100?"先頭100件 / "+matches.length+"件":"記事を選択して探索";
-    if(selected&&![...chooser.options].some(o=>o.value===selected.id))option(chooser,selected.id,selected.title);
-    chooser.value=selected?.id||"";
+    for(const {n} of matches.slice(0,100))option(chooser,n.id,n.title);
+    chooser.title=matches.length>100?"上位100件を表示。記事名で絞り込んでください。":matches.length+"件";
+    chooser.options[0].textContent=!matches.length?"該当する記事なし":matches.length>100?"上位100件 / "+matches.length+"件":"記事を選択して探索 ("+matches.length+"件)";
+    if(selected&&!q&&![...chooser.options].some(o=>o.value===selected.id))option(chooser,selected.id,selected.title);
+    chooser.value=selected&&[...chooser.options].some(o=>o.value===selected.id)?selected.id:"";
   }
   search.addEventListener("input",refreshOptions);
-  search.addEventListener("keydown",e=>{if(e.key==="Enter"&&chooser.options.length>1){openArticle(byId.get(chooser.options[1].value));}});
+  search.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&matches.length){e.preventDefault();openArticle(matches[0].n);}});
   chooser.addEventListener("change",()=>{if(chooser.value)openArticle(byId.get(chooser.value));});
   filter.addEventListener("change",()=>{remember();domain=filter.value;level=domain?"theme":"domain";theme="";page=0;cam=initial();select(null);refreshView();transitionView();});
   function centerOn(n){if(n){cam.center=[0,0,0];cam.panX=0;cam.panY=0;cam.zoom=1;}else cam=initial();}

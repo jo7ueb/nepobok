@@ -15,7 +15,7 @@ review:
   insight: |-
     意味を保つ拡張の範囲では訓練損失がほとんど増えず、意味を変える拡張では増えるなら、その境界を利用して有効な変換範囲を選べる。
   proposed_method: |-
-    微分可能な変換族からサンプルする分布の幅とネットワークの重みを、訓練損失と幅を広げる正則化項で同時に最適化する。推論時は複数変換の予測を平均する。
+    微分可能な変換族からサンプルする分布の幅とネットワークの重みを、訓練損失と幅を広げる正則化項で同時に最適化する。原著の定式化は変換後の予測の期待値を取る。公開分類コードは訓練時に1変換、推論時に複数変換の対数確率の平均を用いる。
   validation: |-
     rotMNISTで通常テスト精度98.9%、Mario/Iggyで許容回転半幅を約0.2 rad以内で回復、Olivettiの角度回帰では回転分布の全幅0.003 rad。CIFAR-10では4コピー条件93.81%、固定拡張92.64%（第4・6節、図2〜4、表1）。分子物性と画像分割も評価した。
   findings: |-
@@ -120,10 +120,10 @@ $$
 
 [AugAveragedModel](https://github.com/g-benton/learning-invariances/blob/fd542eb90ac6b1c0959156c1f6ad2ba8719d8572/augerino/models/aug_modules.py#L36-L50)は訓練時に一つの変換のlogitsを返し、推論時は複数変換の対数確率を平均する。各変換のクラス確率を $p_j(y)$ とすれば、推論スコアは
 
-$
+$$
 s_y=\frac1m\sum_{j=1}^m\log p_j(y)
 =\log\left(\prod_{j=1}^m p_j(y)\right)^{1/m}.
-$
+$$
 
 すなわち確率の算術平均ではなく、幾何平均の対数に対応する。これを確率分布にするなら指数を取って全クラスで規格化する必要がある。最大スコアで分類する場合には規格化は順位を変えない。CIFARの[訓練スクリプト](https://github.com/g-benton/learning-invariances/blob/fd542eb90ac6b1c0959156c1f6ad2ba8719d8572/experiments/cifar10/train_augerino.py#L10-L13)のコピー数は、この実装では推論時の平均回数を指定する。
 

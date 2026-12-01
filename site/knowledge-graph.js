@@ -471,7 +471,7 @@
       ctx.fillStyle=hot?"#fff":"#e2e8f0";ctx.textBaseline="top";
       lines.forEach((l,i)=>ctx.fillText(l,x+6,y+4+i*(font+3)));
     }
-    ctx.globalAlpha=1;counter.textContent=active.length+(level==="domain"||level==="theme"?" clusters":" articles")+" · "+viewEdges.length+" links";
+    ctx.globalAlpha=1;counter.textContent=active.length+(exploring&&(level==="domain"||level==="theme")?" clusters":" articles")+" · "+activeEdges.length+" links";
   }
   const pointers=new Map();let moved=false,prevPinch=0,dragNode=null,pinchTransition=false,wheelUntil=0,downAt=null;
   function hit(x,y){

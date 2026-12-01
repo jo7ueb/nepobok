@@ -47,4 +47,4 @@ AND、OR、NOTの組合せから任意の有限入力のブール関数を構成
 
 ## 関連知識
 
-[デコーダ・エンコーダ](decoder-encoder.md)は情報表現の変換、[マルチプレクサ](multiplexer.md)は入力経路の選択を行う。[順序論理回路](sequential-logic.md)では組合せ論理と記憶素子を組み合わせて、過去に依存する機能を実現する。
+[デコーダ・エンコーダ](decoder-encoder.md)は情報表現の変換、[マルチプレクサ](multiplexer.md)は入力経路の選択を行う。[順序論理回路](sequential-logic/sequential-logic.md)では組合せ論理と記憶素子を組み合わせて、過去に依存する機能を実現する。

@@ -59,4 +59,4 @@ $$
 
 ## 関連知識
 
-[組合せ論理回路](combinational-logic.md)の一種であり、[マルチプレクサ](multiplexer.md)の選択制御や[有限状態機械](finite-state-machine.md)の出力の復号にも用いられる。
+[組合せ論理回路](combinational-logic.md)の一種であり、[マルチプレクサ](multiplexer.md)の選択制御や[有限状態機械](finite-state-machine/finite-state-machine.md)の出力の復号にも用いられる。

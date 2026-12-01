@@ -35,7 +35,7 @@ ENIACの当初のプログラム設定ではケーブル接続やスイッチ設
 
 図1：CPUから見える主記憶上の番地とデータを概念的に示す。現実のバス・キャッシュ・DMA・I/Oコントローラの具体的な接続は実装によって異なる。
 
-主記憶に読み出し要求を出すには、どの位置かを示すアドレス、読み書きの区別、書込みの場合のデータが必要である。例えば8ビット幅のデータを番地ごとに保存する記憶装置なら、12ビットのアドレスで4096番地を区別でき、全番地が実装されていれば4 KiBを格納できる。アドレス幅と転送データ幅は異なる。実際には共有バス、要求・応答型のインターコネクト、メモリコントローラなどを介し、CPU内部のキャッシュでアクセスが完了する場合もある。[記憶素子とメモリ階層](../memory-hierarchy.md)を参照。
+主記憶に読み出し要求を出すには、どの位置かを示すアドレス、読み書きの区別、書込みの場合のデータが必要である。例えば8ビット幅のデータを番地ごとに保存する記憶装置なら、12ビットのアドレスで4096番地を区別でき、全番地が実装されていれば4 KiBを格納できる。アドレス幅と転送データ幅は異なる。実際には共有バス、要求・応答型のインターコネクト、メモリコントローラなどを介し、CPU内部のキャッシュでアクセスが完了する場合もある。[記憶素子とメモリ階層](../memory-hierarchy/memory-hierarchy.md)を参照。
 
 ## 命令を実行する小さな計算機を作る
 
@@ -152,4 +152,4 @@ $$
 
 ## 関連知識
 
-[二進加減算器](../../digital-logic/binary-adder.md)、[マルチプレクサ](../../digital-logic/multiplexer.md)、[デコーダ](../../digital-logic/decoder-encoder.md)、[Dフリップフロップ](../../digital-logic/d-flip-flop/d-flip-flop.md)、[有限状態機械](../../digital-logic/finite-state-machine/finite-state-machine.md)が上の計算機を構成する。[記憶階層](../memory-hierarchy.md)と[AIアクセラレータ](../../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)は命令実行やデータ供給の制約を異なる設計点から扱う。
+[二進加減算器](../../digital-logic/binary-adder/binary-adder.md)、[マルチプレクサ](../../digital-logic/multiplexer/multiplexer.md)、[デコーダ](../../digital-logic/decoder-encoder/decoder-encoder.md)、[Dフリップフロップ](../../digital-logic/d-flip-flop/d-flip-flop.md)、[有限状態機械](../../digital-logic/finite-state-machine/finite-state-machine.md)が上の計算機を構成する。[記憶階層](../memory-hierarchy/memory-hierarchy.md)と[AIアクセラレータ](../../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)は命令実行やデータ供給の制約を異なる設計点から扱う。

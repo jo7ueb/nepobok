@@ -92,7 +92,7 @@ $$
 q_{\mathrm{next}}=ed+\overline e q
 $$
 
-となる。$q$ は現在の保持値、$d,e$ はD/Eの論理値、$q_{\mathrm{next}}$ は十分に安定した後の値である。加算記号はORを意味する。これは更新時にはD、保持時にはQを選ぶ[マルチプレクサ](../multiplexer.md)のフィードバックとしても解釈できる [@ward-sequential, sec. 8.2]。
+となる。$q$ は現在の保持値、$d,e$ はD/Eの論理値、$q_{\mathrm{next}}$ は十分に安定した後の値である。加算記号はORを意味する。これは更新時にはD、保持時にはQを選ぶ[マルチプレクサ](../multiplexer/multiplexer.md)のフィードバックとしても解釈できる [@ward-sequential, sec. 8.2]。
 
 ## タイミング図で確認する
 

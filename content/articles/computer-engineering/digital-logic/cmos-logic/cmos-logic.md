@@ -114,7 +114,7 @@ $$
 
 ## 関連知識
 
-[ビットとディジタル表現](../../data-representation/digital-representation.md)が電圧を論理値へ抽象化し、[加減算器](../binary-adder.md)が論理演算を数値計算へ組み上げる。[効率的ニューラル計算](../../../artificial-intelligence/efficient-computing/efficient-neural-computing.md)では、演算回数だけでなく実装・データ移動の電力を考慮する。
+[ビットとディジタル表現](../../data-representation/digital-representation/digital-representation.md)が電圧を論理値へ抽象化し、[加減算器](../binary-adder/binary-adder.md)が論理演算を数値計算へ組み上げる。[効率的ニューラル計算](../../../artificial-intelligence/efficient-computing/efficient-neural-computing.md)では、演算回数だけでなく実装・データ移動の電力を考慮する。
 
 ## 相補性からCMOSの回路を導く
 

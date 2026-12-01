@@ -24,22 +24,22 @@ provenance:
 
 | 層 | 上位へ提供するもの | 隠されるが残る制約 |
 | --- | --- | --- |
-| [物理・論理ゲート](../digital-logic/cmos-logic/cmos-logic.md) | 論理演算 | 電圧、容量、遅延、電力 |
-| [ビットと符号](../data-representation/digital-representation.md) | 離散的な値 | 表現容量、符号の解釈 |
-| [演算器](../digital-logic/binary-adder.md) | 数値演算 | ビット幅、キャリー遅延 |
-| [記憶階層](memory-hierarchy.md) | データ保持とアクセス | 容量、帯域、アクセス時間 |
-| [命令セット](processor-isa/processor-isa.md) | プログラムから見える状態更新 | 命令形式、資源制約 |
+| [物理・論理ゲート](../../digital-logic/cmos-logic/cmos-logic.md) | 論理演算 | 電圧、容量、遅延、電力 |
+| [ビットと符号](../../data-representation/digital-representation/digital-representation.md) | 離散的な値 | 表現容量、符号の解釈 |
+| [演算器](../../digital-logic/binary-adder/binary-adder.md) | 数値演算 | ビット幅、キャリー遅延 |
+| [記憶階層](../memory-hierarchy/memory-hierarchy.md) | データ保持とアクセス | 容量、帯域、アクセス時間 |
+| [命令セット](../processor-isa/processor-isa.md) | プログラムから見える状態更新 | 命令形式、資源制約 |
 | AIモデル | 推論・学習の数学的演算 | 数値精度、実装効率、入力品質 |
 
 ## 具体例：AIモデルの積和演算
 
-行列積は積と和の列として定義される。しかし実機で実行するには、数値を[固定幅整数](../data-representation/binary-integers.md)または[浮動小数点](../data-representation/floating-point.md)で表現し、演算器に入力し、結果を保持する。量子化によって必要な記憶容量や演算幅を減らせる場合がある一方、丸めや飽和の誤差、蓄積器の幅を管理する必要がある。[ニューラルネットワークの量子化](../../artificial-intelligence/efficient-computing/neural-network-quantization.md)を参照。
+行列積は積と和の列として定義される。しかし実機で実行するには、数値を[固定幅整数](../../data-representation/binary-integers/binary-integers.md)または[浮動小数点](../../data-representation/floating-point/floating-point.md)で表現し、演算器に入力し、結果を保持する。量子化によって必要な記憶容量や演算幅を減らせる場合がある一方、丸めや飽和の誤差、蓄積器の幅を管理する必要がある。[ニューラルネットワークの量子化](../../../artificial-intelligence/efficient-computing/neural-network-quantization.md)を参照。
 
-同じ演算数でも記憶階層間の転送が多ければ実行時間と消費エネルギーは増え得る。[AIアクセラレータとデータフロー](../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)および[AttentionのメモリI/O](../../artificial-intelligence/efficient-computing/attention-memory-io.md)は、数学的な演算とそのデータ移動の実現方法を区別する例である。
+同じ演算数でも記憶階層間の転送が多ければ実行時間と消費エネルギーは増え得る。[AIアクセラレータとデータフロー](../../../artificial-intelligence/efficient-computing/ai-accelerator-architecture.md)および[AttentionのメモリI/O](../../../artificial-intelligence/efficient-computing/attention-memory-io.md)は、数学的な演算とそのデータ移動の実現方法を区別する例である。
 
 ## 分野を横断する概念の比較
 
-観測信号の[標本化と量子化](../data-representation/sampling-quantization.md)とAIモデルの量子化はともに連続値や高精度の値を離散的な表現へ対応付けるが、観測段階と計算段階という異なる制約を扱う。[文字符号化](../data-representation/character-encoding.md)と[サブワードトークン化](../../artificial-intelligence/foundation-models/language/subword-tokenization.md)も、同じ「符号化」という言葉で呼ばれても文字の交換形式とモデルの入力単位という役割が異なる。
+観測信号の[標本化と量子化](../../data-representation/sampling-quantization/sampling-quantization.md)とAIモデルの量子化はともに連続値や高精度の値を離散的な表現へ対応付けるが、観測段階と計算段階という異なる制約を扱う。[文字符号化](../../data-representation/character-encoding/character-encoding.md)と[サブワードトークン化](../../../artificial-intelligence/foundation-models/language/subword-tokenization.md)も、同じ「符号化」という言葉で呼ばれても文字の交換形式とモデルの入力単位という役割が異なる。
 
 この比較は設計上の着眼点であり、抽象化階層を設ければ自動的に性能や学習能力が改善するという主張ではない。各層の実際の効果は仕様・入力・実装条件を固定して測定する必要がある。
 
@@ -56,6 +56,10 @@ provenance:
 | 順序論理 | エッジで結果を記憶 | 次状態の計算と更新時刻 |
 | 組合せ論理 | 各桁の和とキャリーを計算 | 真理値表、伝搬遅延 |
 | 電気回路 | MOSFETの導通と充放電 | 論理電圧、負荷、ノイズ、タイミング |
+
+![3+5の加算をプログラム、命令セット、CPU、順序論理、組合せ論理、電気回路の各層からたどる模式図。](figures/addition-layers.svg)
+
+図：各層が上位層へ提供する機能と、それを下位層で実装する過程。実際のコンパイラやCPUの処理を固定する図ではない（独自模式図）。
 
 この表は典型的なディジタル実装の説明であり、あらゆるソフトウェアの加算が単一のCPU命令になるという意味ではない。型が多倍長整数であれば複数命令による処理が必要になる場合もある。逆に同一ISAを異なる回路で実装しても規定された結果は一致する必要がある。抽象化は異なる実装を比較可能にする一方、実装依存の性能や資源使用を同一にするものではない。
 

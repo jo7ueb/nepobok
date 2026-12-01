@@ -86,7 +86,7 @@ $N$ 個の状態を区別するための最小ビット数は $\lceil\log_2 N\rc
 
 ## 関連知識
 
-[順序論理回路](../sequential-logic/sequential-logic.md)は実装の一般モデル、[Dフリップフロップ](../d-flip-flop/d-flip-flop.md)は状態記憶の基本素子、[デコーダとエンコーダ](../decoder-encoder.md)は状態符号と出力の変換を担う。
+[順序論理回路](../sequential-logic/sequential-logic.md)は実装の一般モデル、[Dフリップフロップ](../d-flip-flop/d-flip-flop.md)は状態記憶の基本素子、[デコーダとエンコーダ](../decoder-encoder/decoder-encoder.md)は状態符号と出力の変換を担う。
 
 ## 入力に応じて遷移する制御回路
 

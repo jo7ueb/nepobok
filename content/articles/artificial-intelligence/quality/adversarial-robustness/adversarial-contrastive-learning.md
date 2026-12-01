@@ -167,9 +167,9 @@ CIFAR-10からSTL-10への転移でもSLFの通常精度はACLより高いが、
 
 ### 計算費用と評価の独立性
 
-付録表A1のSLFは1エポック5.58秒、AFFは136.08秒で、ともに25エポック。表A2ではAdvCLの事前学習は377.89秒×1000エポック、ACLは126.8秒×1000、教師あり敵対的学習は69.55秒×200である。事前学習の再利用回数や計算設備が同じでなければ総費用の優劣は決まらない。表A3のTinyImageNetでは通常精度42.50%対教師あり42.73%、攻撃下精度19.39%対16.03%であり、通常精度の改善は一律ではない。
+付録表A1のSLFは1エポック5.58秒、AFFは136.08秒で、ともに25エポック。表A2ではAdvCLの事前学習は377.89秒×1000エポック、ACLは126.8秒×1000、教師あり敵対的学習は69.55秒×200である。事前学習の再利用回数や計算設備が同じでなければ総費用の優劣は決まらない。表A3のTinyImageNetでは通常精度42.50%対教師あり42.73%、攻撃下精度19.39%対16.03%であり、通常精度の改善は一律ではない。付録表A4ではSVHN→STL-10のRAがAdvCL 20.51%、教師あり敵対的学習13.81%、TinyImageNet→STL-10では32.95%対24.31%。図A2の100反復PGDではSLF約50.0%、ALF約51.5%であり、攻撃反復数を増した条件でも比較している。
 
-[公開SLFコード](https://github.com/LijieFan/AdvCL/blob/24cb7a613a4c58410e09cb0f799640475650d26f/finetuning_advCL_SLF.py#L24-L49)ではCIFAR-10の `train=False` を検証集合と呼び、[各エポックの攻撃下精度で最良重みを保存](https://github.com/LijieFan/AdvCL/blob/24cb7a613a4c58410e09cb0f799640475650d26f/finetuning_advCL_SLF.py#L296-L331)する。公開版ではテスト集合から独立したモデル選択になっていない。これは論文の報告値がすべて同じ選択を経たという証明ではない。
+[公開SLFコード](https://github.com/LijieFan/AdvCL/blob/24cb7a613a4c58410e09cb0f799640475650d26f/finetuning_advCL_SLF.py#L24-L49)ではCIFAR-10の `train=False` を検証集合と呼び、[各エポックの攻撃下精度で最良重みを保存](https://github.com/LijieFan/AdvCL/blob/24cb7a613a4c58410e09cb0f799640475650d26f/finetuning_advCL_SLF.py#L296-L331)する。[同コード L166–195](https://github.com/LijieFan/AdvCL/blob/24cb7a613a4c58410e09cb0f799640475650d26f/finetuning_advCL_SLF.py#L166-L195) は特徴抽出器をevalモードに置き、no_gradとdetachを使って分類器だけを更新する。公開版ではテスト集合から独立したモデル選択になっていない。これは論文の報告値がすべて同じ選択を経たという証明ではない。
 
 ## 次にできること
 

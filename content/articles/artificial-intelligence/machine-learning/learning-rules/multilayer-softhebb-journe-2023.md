@@ -69,13 +69,13 @@ $$
 
 平均より弱い応答を0にし、強い応答をべき乗で変換する（TriangleとRePUの組合せ）。$p=1$ なら平均を差し引いたReLUである。例えば応答 $(1,2,3)$ なら平均2、$p=2$ の出力は $(0,0,1)$ となる。この出力は総和1の事後確率ではない。Appendix B.3のCIFAR-10比較ではRePU+Triangleが80.31%、softmax伝播が54.05%、ReLUが70.68%と報告された。可塑性と伝播の選択が異なること自体が性能に関わる。
 
-ノルムに応じた学習率も用いる（Appendix A.2, eq. 5）。$r$ をニューロンの重みノルム、$q$ を調整する指数、$\eta_0$ を基準学習率とした場合、原著の表記は $\eta_0(r-1)^q$ であり、$r>1$ から1に近づくほど更新を小さくする。$r<1$ で非整数指数を使う場合はこの表記だけから実数値の実装を決められないため、絶対値等の処理は公式コードの版を固定して確認する必要がある。Fig. B.3の速い収束・初期化への耐性は、敵対的な入力への耐性ではない。
+ノルムに応じた学習率も用いる（Appendix A.2, eq. 5）。$r$ をニューロンの重みノルム、$q$ を調整する指数、$\eta_0$ を基準学習率とした場合、原著の表記は $\eta_0(r-1)^q$ であり、$r>1$ から1に近づくほど更新を小さくする。$r<1$ で非整数指数を使う場合はこの表記だけから実数値の実装を決められないため、絶対値等の処理は次節の固定公開版で確認できる。Fig. B.3の速い収束・初期化への耐性は、敵対的な入力への耐性ではない。
 
 ### 公開実装における有限ステップの更新
 
 [公開実装の固定版](https://github.com/NeuromorphicComputing/SoftHebb/blob/f4252307633ba38a26ab52504f5fd40352f5a6fd/hebbconv.py#L404-L415)では、ノルムを $r$ とすると学習率を $|r-1|+10^{-10}$ のべき乗に比例させる。原著式(5)の表記をそのまま実装する場合に生じる $r<1$ での非整数べきの問題を回避している。また同ファイルL313–316では重み更新を全体の最大絶対値で正規化する。したがって連続的な可塑性則とコードの一回の更新量は区別する必要がある。
 
-[公開CIFAR設定](https://github.com/NeuromorphicComputing/SoftHebb/blob/f4252307633ba38a26ab52504f5fd40352f5a6fd/presets.json#L325-L354)の3層のチャネル数は96、384、1536、逆温度は1、0.65、0.25、Triangleの指数は0.7、1.4、1である。arXiv版表4はMNIST/CIFAR・STL10の初段を96、ImageNetを48とする。データセットと版を混同しない。また[activation.py](https://github.com/NeuromorphicComputing/SoftHebb/blob/f4252307633ba38a26ab52504f5fd40352f5a6fd/activation.py#L94)はチャネル平均を `input.data` から計算する。平均を定数として扱う自動微分と、平均の入力依存性を含む数学的な微分は異なるため、白箱攻撃の際は後者による勾配や非勾配攻撃で補完する。
+[公開CIFAR設定](https://github.com/NeuromorphicComputing/SoftHebb/blob/f4252307633ba38a26ab52504f5fd40352f5a6fd/presets.json#L325-L354)の3層のチャネル数は96、384、1536、逆温度は1、0.65、0.25、Triangleの指数は0.7、1.4、1である。arXiv版表4はMNIST/CIFAR・STL10の初段を96、ImageNetを48とする。データセットと版を混同しない。[layer.py L149–168,177–192](https://github.com/NeuromorphicComputing/SoftHebb/blob/f4252307633ba38a26ab52504f5fd40352f5a6fd/layer.py#L149-L192) では前処理→学習層→活性化→追加BN（有効時）→poolの順に処理する。CIFAR設定では前処理にBNを置き、追加BNは無効なのでBN→畳み込み→Triangle→poolとなる。原著付録A.3のpoolと活性化の順序の記述とは異なり、表4の順序に整合する。また[activation.py](https://github.com/NeuromorphicComputing/SoftHebb/blob/f4252307633ba38a26ab52504f5fd40352f5a6fd/activation.py#L94)はチャネル平均を `input.data` から計算する。平均を定数として扱う自動微分と、平均の入力依存性を含む数学的な微分は異なるため、白箱攻撃の際は後者による勾配や非勾配攻撃で補完する。
 
 ## 層別学習の流れ
 

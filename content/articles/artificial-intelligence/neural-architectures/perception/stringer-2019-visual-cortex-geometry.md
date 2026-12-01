@@ -21,7 +21,7 @@ review:
   findings: |-
     原著は、視覚表現の高い線形次元と滑らかさの両立を示唆する結果として解釈した。理論と有限標本の観測は区別すべきである。
   limitations: |-
-    cvPCAの固有方向推定や回帰区間には制約があり、PospisilとPillow（2025）は同じデータの単一べき則への適合性を再検討した。漸近的な必要条件は有限ネットワークの分類堅牢性を保証しない。補遺の完全な証明監査・実験再現は未実施。
+    cvPCAの固有方向推定や回帰区間には制約があり、PospisilとPillow（2025）は同じデータの単一べき則への適合性を再検討した。漸近的な必要条件は有限ネットワークの分類堅牢性を保証しない。同一記録の有限標本で推定法と回帰区間を変えると指数も変化し得る。
 provenance:
   initial_creation: ai
   human_contribution: false
@@ -95,6 +95,8 @@ $$
 
 重要なのは、先ほどの固定方向についての導出を、そのままデータから選んだ $\hat u_n$ についての不偏性の証明にしてはいけないことである。推定方向は第1反復の雑音にも依存し、真の信号共分散の固有方向とは異なり得る。原著も信号部分空間に含まれる加法雑音による過小評価の可能性を認め、特定の雑音モデルでのシミュレーションを根拠に推定を支持している（Methods、Extended Data Fig. 5）。有限データでは交差積が負になることもあり、それを真の負の分散とはみなさない。対数回帰での扱いも明示すべき再現条件である。
 
+[公開解析コード](https://github.com/MouseLand/stringer-pachitariu-et-al-2018b/blob/58443d1461830315fb35ddfd49c1078228590c4a/powerlaws/statsShuffledPCA.m#L45-L60)は10回のshuffle spectrumを平均し、総和1に規格化した後、11位からmin(500,成分数−2)まで回帰する。また同ファイルL30–38では反復間の応答差の分散を2で割ってノイズ分散を推定する。独立かつ等分散の試行ノイズであれば差の分散は個々の分散の2倍になる。回帰区間の選択と有限標本の推定バイアスを分離して考える必要がある。
+
 ## 観測結果
 
 原著の定量値を実験条件と対応付ける。数値は著者報告であり、本レビューで再計算した値ではない。
@@ -150,7 +152,7 @@ $d$ 次元へ拡張する直感は、周波数の大きさ $K$ 以下にある�
 
 ## 2025年の再解析：単一のべき則か
 
-PospisilとPillowの[再検討論文（2025、PNAS）](https://pmc.ncbi.nlm.nih.gov/articles/PMC12625980/)は、信号共分散の固有値モーメントを推定して分布モデルを当てはめるMEMEを用いる。Fig. 2のシミュレーションではcvPCAの推定指数に下方バイアスが起こり得ることを示し、Fig. 3では同じV1データに対し折れ曲がったべき則の方が固有値モーメントをよく説明したと報告する。後半の指数の平均は1.20（同研究でのcvPCAは1.01）である。後続論文は真のスペクトルが厳密な折れ曲がったべき則であるとも断定していない。[訂正記事](https://pmc.ncbi.nlm.nih.gov/articles/PMC12718384/)はコードの所在と既存データの入手先の説明を訂正するもので、結果の数値の変更は記載していない。詳細レビューは [#150](https://github.com/jo7ueb/nepobok/issues/150) に委ねる。
+PospisilとPillowの[再検討論文（2025、PNAS）](https://pmc.ncbi.nlm.nih.gov/articles/PMC12625980/)は、信号共分散の固有値モーメントを推定して分布モデルを当てはめるMEMEを用いる。Fig. 2のシミュレーションではcvPCAの推定指数に下方バイアスが起こり得ることを示し、Fig. 3では同じV1データに対し折れ曲がったべき則の方が固有値モーメントをよく説明したと報告する。後半の指数の平均は1.20（同研究でのcvPCAは1.01）である。後続論文は真のスペクトルが厳密な折れ曲がったべき則であるとも断定していない。[訂正記事](https://pmc.ncbi.nlm.nih.gov/articles/PMC12718384/)はコードの所在と既存データの入手先の説明を訂正するもので、結果の数値の変更は記載していない。詳細は[Pospisil & Pillow (2025) のレビュー](pospisil-pillow-2025-visual-cortex-spectrum.md)を参照。
 
 区別すべきは、微分可能性を仮定した数学的な条件と、実際のV1データがその境界に近いという経験的・解釈的な主張である。単一べき則の適合性を疑うことは、それだけでは定理の反証にならない。一方で「脳はちょうど1/nのスペクトルを最適化している」という説明の根拠には再評価が必要である。
 
@@ -160,7 +162,7 @@ PospisilとPillowの[再検討論文（2025、PNAS）](https://pmc.ncbi.nlm.nih.
 
 独自の反例として、一変数の写像 $g_1(t)=\sin t$ と $g_k(t)=\sin kt$（$k$ は正整数）を考える。一様な角度に対し両者の分散は $1/2$ で等しいが、微分の最大絶対値は1と$k$で異なる。共分散だけでは入力上の近傍関係も最悪感度も特定できない。また刺激多様体に沿う変化が滑らかでも、そこから外れる入力摂動への応答は別問題である。分類器ではさらに出力層とクラス間のスコア差が必要になる。
 
-- [Nassar et al. (2020), On 1/n neural representation and robustness](https://arxiv.org/abs/2012.04729)：人工ネットワークの表現スペクトルに介入する研究（詳細レビュー [#148](https://github.com/jo7ueb/nepobok/issues/148)）。
+- [Nassar et al. (2020), On 1/n neural representation and robustness](https://arxiv.org/abs/2012.04729)：人工ネットワークの表現スペクトルに介入する研究（[詳細レビュー](../../machine-learning/representation-learning/nassar-2020-spectral-regularization.md)）。
 - [Holzhausen et al. (2025)：局所学習と敵対的頑健性](../../quality/adversarial-robustness/holzhausen-2025-local-learning-robustness.md)：異なる学習則・正則化と表現・攻撃耐性を比較する。
 - [Jiang et al. (2021)：局所誤差と表現多様体](../../machine-learning/learning-rules/jiang-2021-local-errors-manifold.md)：表現幾何を用いた人工ネットワークの比較。
 - [敵対的攻撃・防御・頑健性評価](../../quality/adversarial-robustness/adversarial-robustness.md)：脅威モデルと攻撃評価の基礎。

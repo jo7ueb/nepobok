@@ -163,6 +163,11 @@ async function main(){
       await checkArticleScene(true);
       assert.equal(await panel.locator("a.kg-primary").getAttribute("href"),node.url);
       assert.ok(await panel.locator("li").count()>0);
+      await panel.getByRole("button",{name:"詳細を折りたたむ"}).click();
+      assert.ok(!(await panel.locator("a.kg-primary").isVisible()));
+      assert.equal(await panel.locator("h2").textContent(),node.title);
+      await panel.getByRole("button",{name:"詳細を表示",exact:true}).click();
+      assert.ok(await panel.locator("a.kg-primary").isVisible());
       const filters=panel.getByRole("group",{name:"直接関係の絞り込み"});
       const relationTypes=[
         ["前提知識",e=>e.source===node.id&&e.type==="prerequisite"],
@@ -272,6 +277,28 @@ async function main(){
       assert.deepEqual(errors,[]);
       await context.close();
       console.log("PASS direct Canvas edge, node preview and semantic zoom");
+    }
+
+    // A touch-enabled Chromium session exercises actual pointer capture and pinch.
+    {
+      const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+      const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(String(e)));
+      const data={domains:{a:"A"},groups:[{title:"Theme A",members:["a1","a2"]}],overviews:[],nodes:[{id:"a1",title:"Article A",summary:"A",kind:"concept",domains:["a"],url:"a.html"},{id:"a2",title:"Article B",summary:"B",kind:"concept",domains:["a"],url:"b.html"}],edges:[{source:"a1",target:"a2",type:"reference"}]};
+      const payload=JSON.stringify(data).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const html=fs.readFileSync(path.join(roots.site,"index.html"),"utf8").replace(/data-graph="[^"]*"/,()=> 'data-graph="'+payload+'"');
+      await page.route(url+"/site/index.html",route=>route.fulfill({contentType:"text/html",body:html}));
+      await page.goto(url+"/site/index.html",{waitUntil:"load"});
+      await page.getByRole("button",{name:/Explore/}).tap();
+      await page.waitForFunction(()=>document.querySelector(".kg-counter").textContent.startsWith("1 clusters"));
+      const canvas=page.locator("#knowledge-graph canvas"),box=await canvas.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
+      const cdp=await context.newCDPSession(page);
+      const touch=(type,r)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{id:1,x:x-r,y},{id:2,x:x+r,y}]});
+      await touch("touchStart",20);await touch("touchMove",45);await touch("touchMove",70);await touch("touchEnd",0);
+      await page.waitForFunction(()=>document.querySelector(".kg-path").textContent==="全分野 / A");
+      await touch("touchStart",70);await touch("touchMove",40);await touch("touchMove",20);await touch("touchEnd",0);
+      await page.waitForFunction(()=>document.querySelector(".kg-path").textContent==="全分野");
+      assert.deepEqual(errors,[]);await context.close();
+      console.log("PASS mobile touch pinch and reverse semantic zoom");
     }
 
     // Measure the rendered Canvas with synthetic source payloads. No pass/fail

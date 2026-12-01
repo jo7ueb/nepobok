@@ -350,7 +350,7 @@ async function main(){
     // Measure the rendered Canvas with synthetic source payloads. No pass/fail
     // latency threshold is imposed before a baseline is reviewed.
     const measurements=[];
-    for(const [n,dense] of [[1000,false],[10000,false],[1000,true],[10000,true]]){
+    for(const [n,dense] of [[1000,false],[10000,false],[1000,true],[10000,true]])for(let repeat=1;repeat<=3;repeat++){
       const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(String(e)));
@@ -389,10 +389,20 @@ async function main(){
       await page.locator("#knowledge-graph").getByRole("complementary",{name:"選択した知識",exact:true}).getByRole("heading",{level:2}).waitFor({state:"visible"});
       const lookup=performance.now()-ts;
       assert.deepEqual(errors,[]);
-      measurements.push({nodes:n,edges:fixture.edges.length,shape:dense?"12 outgoing edges per node":"chain",initialMs:initial,drillMs:drill,searchMs:lookup,densitySwitchMs});
+      measurements.push({nodes:n,edges:fixture.edges.length,shape:dense?"12 outgoing edges per node":"chain",repeat,initialMs:initial,drillMs:drill,searchMs:lookup,densitySwitchMs});
       await context.close();
     }
-    const benchmark={node:process.version,platform:process.platform,arch:process.arch,chrome:browser.version(),viewport:"1440x900",measurements};
+    const summaries=[];
+    for(const [n,shape] of [[1000,"chain"],[10000,"chain"],[1000,"12 outgoing edges per node"],[10000,"12 outgoing edges per node"]]){
+      const rows=measurements.filter(m=>m.nodes===n&&m.shape===shape);
+      const stats={};
+      for(const key of ["initialMs","drillMs","searchMs","densitySwitchMs"]){
+        const samples=rows.map(m=>m[key]).filter(v=>v!==null).sort((a,b)=>a-b);
+        if(samples.length)stats[key]={min:samples[0],median:samples[Math.floor(samples.length/2)],max:samples.at(-1)};
+      }
+      summaries.push({nodes:n,edges:rows[0].edges,shape,samples:rows.length,stats});
+    }
+    const benchmark={node:process.version,platform:process.platform,arch:process.arch,chrome:browser.version(),viewport:"1440x900",reducedMotion:"reduce",repeats:3,measurements,summaries};
     fs.writeFileSync("build/graph-review/semantic-zoom-benchmark.json",JSON.stringify(benchmark,null,2));
     console.log("Semantic zoom benchmark",benchmark);
 

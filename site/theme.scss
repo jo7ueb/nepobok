@@ -391,6 +391,23 @@ body.kg-immersive #quarto-header .navbar { background: rgba(9, 15, 30, .76) !imp
 #knowledge-graph .kg-controls select[aria-label="表示中の記事から探索"] {
   border-color: #a5b4fc; background: #252d50;
 }
+#knowledge-graph .kg-memberships { margin-top: 1rem; border-top: 1px solid #36445f; padding-top: .3rem; }
+#knowledge-graph .kg-memberships h3 { margin-top: .55rem; }
+#knowledge-graph .kg-membership-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem; margin: .35rem 0; }
+#knowledge-graph .kg-membership-row > span { color: #b1c0d9; font-size: .73rem; flex-basis: 100%; }
+#knowledge-graph button.kg-membership, #knowledge-graph .kg-relation-filters button {
+  font-size: .75rem; line-height: 1.45; padding: .25rem .48rem; border-color: #52617a;
+}
+#knowledge-graph .kg-membership[aria-pressed="true"], #knowledge-graph .kg-relation-filters button[aria-pressed="true"] {
+  color: #f5f3ff; background: #34396d; border-color: #a5b4fc;
+}
+#knowledge-graph .kg-relation-filters { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 .65rem; }
+#knowledge-graph .kg-relation-filters button:disabled { opacity: .42; }
+#knowledge-graph .kg-related-link:hover { color: #c4b5fd; text-decoration: underline; }
+@media (max-width: 640px) {
+  #knowledge-graph .kg-panel { max-height: 42vh; }
+  #knowledge-graph button.kg-membership, #knowledge-graph .kg-relation-filters button { min-height: 32px; }
+}
 #knowledge-graph .kg-controls button:disabled { opacity: .5; cursor: default; }
 #knowledge-graph .kg-controls select[aria-label="階層を選択"] {
   border-color: #a5b4fc; background: #252d50;

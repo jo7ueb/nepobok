@@ -72,6 +72,21 @@ $$
 
 表2の全層・Adapter・LoRA・Biasの平均値から計算すると、RoLIの改善は通常精度約3.88ポイント、PGD精度約2.45ポイントである。表2キャプションは両者の記述が逆になっているため、表の数値を優先する。個別データセットと更新方式では低下する組合せもある。
 
+## 部分更新におけるゼロ初期化の注意点
+
+補足AではRoLIのLoRAの二つの行列をゼロ初期化すると述べている。[Swinの公開実装](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/src/models/vit_lora/swin_transformer.py#L135-L177)と[設定](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/configs/lora/cifar10_roli.yaml)も両方をゼロとする分岐を持つ。
+
+LoRAの更新を $BA$、損失を $L$、$G=\partial L/\partial(BA)$ とすると、連鎖律により
+
+$
+\frac{\partial L}{\partial A}=B^\top G,\qquad
+\frac{\partial L}{\partial B}=GA^\top .
+$
+
+$A=B=0$ なら両方の勾配はゼロであり、通常の勾配法ではこの分岐が更新を開始できない。出力を初期状態と同じにするには、片方だけゼロにして他方を非ゼロにする方法もある。分類器など他のパラメータは更新できるため、この数学的帰結は表2の性能を直ちに否定するものではない。[Adapter実装](https://github.com/DongXzz/RoLI/blob/5f34b8fb4ae48afe26de6e627022bb0db058e8c5/src/models/vit_adapter/swin_transformer.py#L84-L100)は後段バイアスを含むため同一の議論をそのまま適用できない。
+
+補足AではRoLI側の学習率探索にさらに小さい値を追加し、VPTはゼロのpromptでもattentionに影響するため対象外とする。表4のStanford DogsではAutoAttackの半径8/255と4/255でRoLI Full-FTは30.9%と73.5%、Adapterは37.0%と75.2%。半径の違いを無視して平均値を比較することはできない。
+
 ## 限界と関連研究
 
 - RoLIは第1段階の敵対的学習を追加する。計算時間を揃えた比較や学習率の影響の識別とは別の問いである。
@@ -79,6 +94,10 @@ $$
 - [KumarらのLP-FT](../../machine-learning/representation-learning/finetuning-feature-distortion.md)と更新順序は似るが、評価する分布シフトと目的関数が異なる。[Shafahiら](adversarially-robust-transfer-learning.md)は転移先で通常入力を使う場合の保存を扱う。[RiFT](robust-critical-finetuning.md)は重み摂動に対する層の感度を利用する。
 - 分類器の初期値、特徴の品質、更新可能なパラメータの範囲を独立に操作し、学習前後の通常精度・頑健精度を測ることで、各要因の影響をさらに調べられる。これは記事執筆者の考察であり、原著が証明した因果機構ではない。
 
+## 次にできること
+
+同じ頑健な事前学習モデルと分類器で、LoRAの両側ゼロ・片側ゼロ・通常初期化を比較する。初回更新の勾配ノルム、各行列のノルム、実際に更新されたパラメータ、通常精度と攻撃下精度を追跡する。学習率の探索集合を揃えれば、初期化そのものの効果と最適化条件の効果を分離できる。
+
 ## 調査範囲
 
-CVPR 2024公開版の第3〜5節、式(1)〜(3)、図3〜5、表2・3の抽出テキストを確認した。[公式実装](https://github.com/DongXzz/RoLI)は存在を確認したが、コード監査・全補足資料の照合・図表画像照合・独立再現は未実施。説明は独自作成であり、原著図表の画像は転載していない。
+CVPR 2024公開版の第3〜5節、式(1)〜(3)、図3〜5、表2・3の抽出テキストを確認した。補足A–Cの該当箇所、図表画像、公開実装の固定版のLoRA・Adapter・モデル選択処理を照合した。説明は独自作成であり、原著図表の画像は転載していない。

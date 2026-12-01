@@ -103,7 +103,7 @@ $$
 
 会議版の[付録B.3、p.19](https://proceedings.iclr.cc/paper_files/paper/2025/file/b7032a9d960ebb6bcf1ce9d73b5861f0-Paper-Conference.pdf#page=19)では、特徴数に対する十分大きな次元 $d=\operatorname{poly}(k)\gg 2k$、パッチ数 $P=\Theta(1)$、初期重みと雑音の標準偏差 $\sigma_0=\sigma_n=1/\sqrt d$ を置く。さらに強い信号・弱い信号・半径について $\alpha\gg\epsilon>\beta$（$\alpha=\inf_p\alpha_p$、$\beta=\inf_p\beta_p$）、いずれも定数オーダー、幅 $m=\operatorname{polylog}(d)$、標本数 $N=\operatorname{poly}(d)$、$q=\tau=3$、平滑化の閾値 $\varrho=1/\operatorname{polylog}(d)$、学習率 $\eta=1/\operatorname{poly}(d)$、内側更新の係数 $\tilde\eta=d^{c_0}$（$0<c_0<1$）を指定する。
 
-ここで $q$ は平滑化ReLUの原点付近のべき次数、$\tau$ は敵対的摂動の更新式で勾配の成分を変換するべき次数である。これは単に強弱の特徴が存在するという仮定ではない。微小初期化、初期段階の多項式型の活性化、内外の更新尺度が揃って初めて証明が成立する。例えば幅や初期分散を固定した小規模MLPでは同じ漸近条件を満たすとは限らない。
+ここで $q$ は平滑化ReLUの原点付近のべき次数、$\tau$ は仮定2.3で頑健特徴と非頑健特徴の信号強度のべき和（上記の不等式）を比較するための指数である。第2.3節では $3\le q\le\tau$ とし、付録B.3の証明では両者を3に設定する。$\tau$ は敵対的摂動の更新式の指数ではない。これは単に強弱の特徴が存在するという仮定ではない。微小初期化、初期段階の多項式型の活性化、内外の更新尺度が揃って初めて証明が成立する。例えば幅や初期分散を固定した小規模MLPでは同じ漸近条件を満たすとは限らない。
 
 ### なぜ学習の初期が重要なのか
 

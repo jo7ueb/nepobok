@@ -27,7 +27,7 @@ provenance:
 
 [委譲契約](multi-agent-delegation.md) は目的、作業範囲、完了条件、結果の形式を明示する。だが生成主体が「テスト済み」「問題なし」と報告したとしても、実際にテストしたか、対象の版が一致するか、検査に十分な能力があるかは別問題である。
 
-Anthropicの [Building effective agents (2024)](https://www.anthropic.com/research/building-effective-agents) は evaluator-optimizer パターンを説明している。生成と評価・フィードバックを分離する考え方は、成果物の検証にも応用できる。ただしLLMの評価が正しいこと、独立した検査になっていることはパターン自体からは保証されない。
+Anthropicの 技術報告 [@anthropic2024-effective-agents] は evaluator-optimizer パターンを説明している。生成と評価・フィードバックを分離する考え方は、成果物の検証にも応用できる。ただしLLMの評価が正しいこと、独立した検査になっていることはパターン自体からは保証されない。
 
 ## 受入とレビューの責務
 

@@ -94,14 +94,14 @@
     if(before){const after=originFor(target);cam.panX+=before.x-after.x;cam.panY+=before.y-after.y;}
     invalidate();return false;
   }
-  function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage,relationMode,relatedPage,densityMode};}
+  function snapshot(){return {level,domain,theme,page,selected:selected?.id||null,focus,search:search.value,cam:{...cam,center:[...cam.center]},relation:relations.value,relationPage,relationMode,relatedPage,densityMode,compact:detailBody.hidden};}
   function remember(){
     trail.push(snapshot());if(trail.length>50)trail.shift();previousVisit.disabled=false;
   }
   function returnVisit(){
     const entry=trail.pop();if(!entry)return;
     ({level,domain,theme,page,focus}=entry);selected=byId.get(entry.selected)||null;relatedPage=entry.relatedPage;relationMode=entry.relationMode;densityMode=entry.densityMode;density.value=densityMode;search.value=entry.search;cam=entry.cam;
-    refreshView();paintPanel();
+    refreshView();paintPanel();setCompact(entry.compact);
     if(entry.relation!==""&&clusterLinks[Number(entry.relation)]){relations.value=entry.relation;relationPage=entry.relationPage;showRelation();}
     previousVisit.disabled=!trail.length;transitionView(null,true);
   }
@@ -276,14 +276,17 @@
   const close=button("×",()=>{if(level==="neighborhood")up();select(null);},panel);close.className="kg-close";close.setAttribute("aria-label","詳細を閉じる");
   const category=el("div","",panel);category.className="kg-category";
   const name=el("h2","",panel);
-  const summary=el("p","",panel);
-  const actions=el("div","",panel);actions.className="kg-actions";
+  const compact=button("詳細を折りたたむ",()=>setCompact(!detailBody.hidden),panel);compact.className="kg-compact";compact.setAttribute("aria-expanded","true");
+  const detailBody=el("div","",panel);detailBody.className="kg-detail-body";
+  function setCompact(value){detailBody.hidden=value;compact.textContent=value?"詳細を表示":"詳細を折りたたむ";compact.setAttribute("aria-expanded",String(!value));}
+  const summary=el("p","",detailBody);
+  const actions=el("div","",detailBody);actions.className="kg-actions";
   const open=el("a","記事を読む ↗",actions);open.className="kg-primary";
   const focusButton=button("近傍にフォーカス",()=>{if(level==="neighborhood"){up();}else if(selected){openArticle(selected);}},actions);
-  const memberships=el("div","",panel);memberships.className="kg-memberships";
-  const relatedTitle=el("h3","",panel);
-  const relationFilters=el("div","",panel);relationFilters.className="kg-relation-filters";relationFilters.setAttribute("role","group");relationFilters.setAttribute("aria-label","直接関係の絞り込み");
-  const related=el("ul","",panel);
+  const memberships=el("div","",detailBody);memberships.className="kg-memberships";
+  const relatedTitle=el("h3","",detailBody);
+  const relationFilters=el("div","",detailBody);relationFilters.className="kg-relation-filters";relationFilters.setAttribute("role","group");relationFilters.setAttribute("aria-label","直接関係の絞り込み");
+  const related=el("ul","",detailBody);
   let relatedPage=0,relationMode="all";
   const modes=[["all","すべて"],["prerequisite","前提知識"],["dependent","前提とする記事"],["reference","参照先"],["referenced","参照元"]];
   function matchesMode(e,n,mode){const outgoing=e.source===n.id;return mode==="all"||(mode==="prerequisite"&&outgoing&&e.type==="prerequisite")||(mode==="dependent"&&!outgoing&&e.type==="prerequisite")||(mode==="reference"&&outgoing&&e.type==="reference")||(mode==="referenced"&&!outgoing&&e.type==="reference");}
@@ -305,7 +308,7 @@
   filter.addEventListener("change",()=>{remember();domain=filter.value;level=domain?"theme":"domain";theme="";page=0;cam=initial();select(null);refreshView();transitionView();});
   function centerOn(n){if(n){cam.center=[0,0,0];cam.panX=0;cam.panY=0;cam.zoom=1;}else cam=initial();}
   function select(n,center=false){
-    if(selected!==n){relatedPage=0;relationMode="all";}
+    if(selected!==n){relatedPage=0;relationMode="all";setCompact(false);}
     selected=n||null;hover=null;updateHint();focus=center&&!!n;
     if(n&&center)centerOn(n);
     if(!n)focus=false;
@@ -497,7 +500,7 @@
     }
     ctx.globalAlpha=1;counter.textContent=active.length+(exploring&&(level==="domain"||level==="theme")?" clusters":" articles")+" · "+activeEdges.length+" links";
   }
-  const pointers=new Map();let moved=false,prevPinch=0,dragNode=null,pinchTransition=false,wheelUntil=0,downAt=null;
+  const pointers=new Map();let moved=false,prevPinch=0,dragNode=null,pinchTransition=false,hadPinch=false,wheelUntil=0,downAt=null;
   function hit(x,y){
     for(let i=labelTargets.length-1;i>=0;i--){const p=labelTargets[i],r=p.label;if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)return p.n;}
     for(let i=drawn.length-1;i>=0;i--){const p=drawn[i];if(Math.hypot(p.x-x,p.y-y)<=Math.max(12,p.r+6))return p.n;}
@@ -514,8 +517,8 @@
   canvas.addEventListener("pointerdown",e=>{
     if(!exploring||e.button>2)return;
     cancelFlight();
-    if(!pointers.size){moved=e.button!==0||e.shiftKey;prevPinch=0;pinchTransition=false;const p=coords(e);downAt=p;dragNode=e.button===0&&!e.shiftKey?hit(p.x,p.y):null;}
-    pointers.set(e.pointerId,coords(e));if(pointers.size>1){moved=true;dragNode=null;}canvas.setPointerCapture(e.pointerId);canvas.classList.add("kg-dragging");
+    if(!pointers.size){moved=e.button!==0||e.shiftKey;prevPinch=0;pinchTransition=false;hadPinch=false;const p=coords(e);downAt=p;dragNode=e.button===0&&!e.shiftKey?hit(p.x,p.y):null;}
+    pointers.set(e.pointerId,coords(e));if(pointers.size>1){moved=true;dragNode=null;hadPinch=true;if(pointers.size===2){const [a,b]=[...pointers.values()];prevPinch=Math.hypot(a.x-b.x,a.y-b.y);}}canvas.setPointerCapture(e.pointerId);canvas.classList.add("kg-dragging");
   });
   canvas.addEventListener("pointermove",e=>{
     if(!exploring)return;
@@ -527,7 +530,7 @@
       const [a,b]=[...pointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y);
       if(prevPinch&&dist>0&&!pinchTransition){const target=hit((a.x+b.x)/2,(a.y+b.y)/2);pinchTransition=zoom(dist/prevPinch,target);}
       prevPinch=dist;moved=true;
-    }else if(pinchTransition||!moved){return;}else if(e.shiftKey||e.buttons===2||e.buttons===4){cam.panX+=dx;cam.panY+=dy;invalidate();}
+    }else if(hadPinch||!moved){return;}else if(e.shiftKey||e.buttons===2||e.buttons===4){cam.panX+=dx;cam.panY+=dy;invalidate();}
     else if(dragNode&&moved){
       const position=scenePosition(dragNode),scale=KG3D.project(position,cam,w,h).scale;
       const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);

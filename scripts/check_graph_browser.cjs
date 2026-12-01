@@ -32,9 +32,10 @@ assert.deepEqual(h.neighborhood("a"),["a","b","c"]);
 const links=h.aggregate(domains);
 assert.ok(links.every(l=>l.relations.every(e=>overlap.edges.includes(e))));
 assert.equal(links.find(l=>l.type==="reference"&&l.source==="x"&&l.target==="y").count,1);
-function synthetic(n){
+function synthetic(n,dense=false){
   const domains={x:"X",y:"Y"},nodes=Array.from({length:n},(_,i)=>({id:"n"+i,title:"Article "+i,summary:"Synthetic",kind:"concept",domains:i%3===0?["x","y"]:["x"],url:"knowledge/n"+i+"/index.html"}));
-  return {nodes,domains,groups:[{title:"Even",members:nodes.filter((_,i)=>i%2===0).map(n=>n.id)},{title:"Fifths",members:nodes.filter((_,i)=>i%5===0).map(n=>n.id)}],overviews:[],edges:nodes.slice(1).map((n,i)=>({source:nodes[i].id,target:n.id,type:"reference"}))};
+  const edges=dense?nodes.flatMap((node,i)=>Array.from({length:12},(_,j)=>({source:node.id,target:nodes[(i+2*(j+1))%n].id,type:j%3===0?"prerequisite":"reference"}))):nodes.slice(1).map((n,i)=>({source:nodes[i].id,target:n.id,type:"reference"}));
+  return {nodes,domains,groups:[{title:"Even",members:nodes.filter((_,i)=>i%2===0).map(n=>n.id)},{title:"Fifths",members:nodes.filter((_,i)=>i%5===0).map(n=>n.id)}],overviews:[],edges};
 }
 const roots={fixture:path.resolve("build/fixture/_site"),site:path.resolve("build/site/_site")};
 const mimes={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json",".svg":"image/svg+xml",".woff2":"font/woff2",".png":"image/png"};
@@ -276,11 +277,12 @@ async function main(){
     // Measure the rendered Canvas with synthetic source payloads. No pass/fail
     // latency threshold is imposed before a baseline is reviewed.
     const measurements=[];
-    for(const n of [1000,10000]){
+    for(const [n,dense] of [[1000,false],[10000,false],[1000,true],[10000,true]]){
       const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"reduce"});
       const page=await context.newPage(),errors=[];
       page.on("pageerror",e=>errors.push(String(e)));
-      const payload=JSON.stringify(synthetic(n)).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const fixture=synthetic(n,dense);
+      const payload=JSON.stringify(fixture).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
       const html=fs.readFileSync(path.join(roots.site,"index.html"),"utf8").replace(/data-graph="[^"]*"/,()=> 'data-graph="'+payload+'"');
       await page.route(url+"/site/index.html",route=>route.fulfill({contentType:"text/html",body:html}));
       const start=performance.now();
@@ -294,6 +296,19 @@ async function main(){
       await select.selectOption("0");
       await page.waitForFunction(()=>document.querySelector(".kg-counter").textContent.includes("150 articles"));
       const drill=performance.now()-t;
+      const stage=page.locator("#knowledge-graph"),density=page.getByRole("combobox",{name:"関係線の表示密度"}),status=stage.locator(".kg-density-status");
+      const autoCount=await stage.locator(".kg-counter").textContent();
+      let densitySwitchMs=null;
+      if(dense){
+        await status.waitFor({state:"visible"});
+        const [visible,total]=(await status.textContent()).match(/\d+/g).map(Number);
+        assert.ok(visible<total&&visible<=450&&total>450);
+        const start=performance.now();await density.selectOption("all");await status.waitFor({state:"hidden"});densitySwitchMs=performance.now()-start;
+        assert.equal(await stage.locator(".kg-counter").textContent(),autoCount);
+        await density.selectOption("focus");await page.waitForFunction(()=>document.querySelector(".kg-density-status").textContent.startsWith("関係線 0 /"));
+        await density.selectOption("auto");await page.waitForFunction(()=>!document.querySelector(".kg-density-status").textContent.startsWith("関係線 0 /"));
+        await page.screenshot({path:"build/graph-review/dense-"+n+"-auto.png"});
+      }
       const search=page.getByRole("searchbox",{name:"記事名を探す"});
       const ts=performance.now();
       await search.fill("Article "+(n-1));
@@ -301,7 +316,7 @@ async function main(){
       await page.locator("#knowledge-graph").getByRole("complementary",{name:"選択した知識",exact:true}).getByRole("heading",{level:2}).waitFor({state:"visible"});
       const lookup=performance.now()-ts;
       assert.deepEqual(errors,[]);
-      measurements.push({nodes:n,edges:n-1,initialMs:initial,drillMs:drill,searchMs:lookup});
+      measurements.push({nodes:n,edges:fixture.edges.length,shape:dense?"12 outgoing edges per node":"chain",initialMs:initial,drillMs:drill,searchMs:lookup,densitySwitchMs});
       await context.close();
     }
     const benchmark={node:process.version,platform:process.platform,arch:process.arch,chrome:browser.version(),viewport:"1440x900",measurements};

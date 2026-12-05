@@ -9,9 +9,10 @@
 </g>
 <g font-size="21" text-anchor="middle"><text x="247" y="86">第一原理計算・候補選別</text><text x="753" y="86">文献知識・条件提案</text></g>
 <g font-size="15" text-anchor="middle"><text x="247" y="110">相安定性・取扱条件</text><text x="753" y="110">原料・加熱条件の推定</text></g>
-<g stroke="#394c68" stroke-width="2.5" fill="none" marker-end="url(#arrow)"><path d="M247 131 V150 H490 V179"/><path d="M753 131 V150 H510 V179"/></g>
+
 <rect x="22" y="169" width="956" height="315" rx="10" fill="#f8fafc" stroke="#aab7cb" stroke-width="1.5"/>
 <text x="42" y="198" font-size="19" font-weight="bold">自律運転ループ</text>
+<g stroke="#394c68" stroke-width="2.5" fill="none" marker-end="url(#arrow)"><path d="M247 131 V150 H490 V205"/><path d="M753 131 V150 H510 V205"/></g>
 <g stroke="#333399" stroke-width="2" fill="#fff"><rect x="337" y="207" width="326" height="52" rx="8"/><rect x="337" y="289" width="326" height="62" rx="8"/><rect x="337" y="383" width="326" height="64" rx="8"/></g>
 <g text-anchor="middle" font-size="19"><text x="500" y="239">実験レシピを実行</text><text x="500" y="315">粉末合成・ロボット搬送</text><text x="500" y="410">XRD・相同定・収率推定</text></g>
 <g text-anchor="middle" font-size="14"><text x="500" y="337">秤量・混合・加熱・冷却</text><text x="500" y="432">CNN・リートベルト解析</text></g>
@@ -21,8 +22,9 @@
 <g fill="none" stroke="#394c68" stroke-width="2.5" marker-end="url(#arrow)"><path d="M500 259 V287"/><path d="M500 351 V381"/><path d="M337 416 H168 V386"/><path d="M168 289 V233 H335"/><path d="M663 416 H712"/></g>
 <text x="62" y="414" font-size="14">改善が必要</text>
 <text x="65" y="225" font-size="14">次の条件</text>
-<path d="M836 447 V508" stroke="#394c68" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#arrow)"/>
+
 <rect x="22" y="505" width="956" height="106" rx="10" fill="#fff7e9" stroke="#9a6a23" stroke-width="1.5"/>
+<path d="M836 447 V503" stroke="#394c68" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#arrow)"/>
 <text x="42" y="532" font-size="19" font-weight="bold">運転後の検証（元の制御ループ外）</text>
 <text x="42" y="558" font-size="17">保存された回折データ → 人手で代替相と照合 → 確認・保留・訂正</text>
 <text x="42" y="584" font-size="15">2026年訂正：36件確認、4件同定保留、17件未達（著者報告）</text>

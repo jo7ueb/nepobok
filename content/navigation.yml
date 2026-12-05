@@ -126,6 +126,7 @@ collections:
         articles:
           - reasoning-agents-test-time-compute
           - reasoning-search-verification
+          - language-model-self-rewriting-fan-2026
           - grpo-reasoning-reinforcement-learning
           - latent-reasoning
           - tool-use-agents

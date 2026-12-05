@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 410" role="img" aria-labelledby="title desc">
+<title id="title">CaFe₂P₂O₉へ至る最終段階の駆動力の比較</title><desc id="desc">目標相を基準に、経路Aの中間相は8、経路Bの中間相は77 meV毎原子の高い自由エネルギーを持つ。反応障壁や反応速度は描いていない。</desc>
+<rect width="850" height="410" fill="white"/><g font-family="sans-serif" fill="#17243d">
+<text x="425" y="33" text-anchor="middle" font-size="22" font-weight="bold">最終反応に残る熱力学的駆動力</text>
+<text x="425" y="58" text-anchor="middle" font-size="15">目標相を基準とした相対自由エネルギー（meV/原子）</text>
+<g stroke="#c7ccd5" stroke-dasharray="4 4"><path d="M112 320H800M112 260H800M112 200H800M112 140H800M112 80H800"/></g>
+<g font-size="15" text-anchor="end"><text x="102" y="325">0</text><text x="102" y="265">20</text><text x="102" y="205">40</text><text x="102" y="145">60</text><text x="102" y="85">80</text></g>
+<path d="M112 78V320H800" stroke="#334155" stroke-width="2" fill="none"/>
+<rect x="205" y="296" width="140" height="24" fill="#b36b34"/><rect x="515" y="89" width="140" height="231" fill="#333399"/>
+<text x="275" y="283" text-anchor="middle" font-size="19" font-weight="bold">8</text><text x="585" y="78" text-anchor="middle" font-size="19" font-weight="bold">77</text>
+<g text-anchor="middle" font-size="16"><text x="275" y="347">経路A</text><text x="275" y="369">FePO₄ + Ca₃(PO₄)₂</text><text x="585" y="347">経路B</text><text x="585" y="369">CaFe₃P₃O₁₃ + CaO</text></g>
+<text x="425" y="395" text-anchor="middle" font-size="13">原著 p.89 の報告値から作図。反応速度・活性化障壁を示すものではない。</text>
+</g></svg>

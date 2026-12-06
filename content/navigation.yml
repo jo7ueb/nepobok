@@ -43,6 +43,7 @@ collections:
           - lstm-recurrent-networks
           - selective-state-space-models
           - looped-transformer
+          - mixture-of-loops-transformer
       - code: A4
         title: 多様な計算構造
         description: グラフ・発火イベント・記号知識・決定木を用いる別系統。

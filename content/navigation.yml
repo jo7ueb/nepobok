@@ -107,6 +107,7 @@ collections:
           - subword-tokenization
           - bert-masked-language-model
           - autoregressive-language-model
+          - photon-ichikawa-2026
           - language-model-scaling-laws
           - training-data-curation
           - lora-parameter-efficient-finetuning

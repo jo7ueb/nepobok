@@ -190,5 +190,6 @@ collections:
         description: 科学的知識を取り込んだモデル、予測と介入の区別。
         articles:
           - scientific-machine-learning
+          - autosim-programmatic-regression
           - alab-autonomous-materials-synthesis
           - causal-inference

@@ -1,0 +1,42 @@
+name: Review Gate Trial
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number to evaluate (read-only)
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+jobs:
+  evidence:
+    name: Trial / evidence
+    if: github.ref == 'refs/heads/trunk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: node scripts/test_review_gate.cjs
+      - run: node scripts/run_review_gate.cjs evidence
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_TOKEN: ${{ github.token }}
+  audit:
+    name: Trial / audit
+    if: github.ref == 'refs/heads/trunk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: node scripts/run_review_gate.cjs audit
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          GITHUB_TOKEN: ${{ github.token }}

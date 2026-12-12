@@ -18,7 +18,7 @@ review:
   findings: |-
     目的関数の競合と正規化統計の混在を区別することで、単に不変性の強さを調整する以外の改善方向が得られる。
   limitations: |-
-    BatchNormのないモデルへの効果は直接保証されない。勾配競合の指標や損失の重み、精度比較を本文で確認する必要がある。
+    BatchNormのないモデルへの効果は直接保証されない。stop-gradient単独では勾配競合の緩和が性能改善につながらない条件がある。損失の重み・全比較は未精査。
 reviewed_works: [waseda2025invariance-regularization]
 provenance:
   initial_creation: ai

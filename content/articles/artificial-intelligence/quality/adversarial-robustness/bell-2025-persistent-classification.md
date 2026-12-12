@@ -18,7 +18,7 @@ review:
   findings: |-
     同じ最短境界距離でも、周囲の分類領域の形状が異なれば確率的な分類安定性は異なる。
   limitations: |-
-    ガウス摂動の確率と敵対的最悪摂動に対する保証は異なる。サンプル数、閾値、経路、攻撃設定・効果量を追確認する必要がある。
+    ガウス摂動の確率と敵対的最悪摂動に対する保証は異なる。定義3.2と表1の比較を確認。推定誤差・全攻撃条件は未精査。
 reviewed_works: [bell2025persistent-classification]
 provenance:
   initial_creation: ai

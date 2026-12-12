@@ -18,7 +18,7 @@ review:
   findings: |-
     分類境界の形状はモデル構造だけではなく学習データの識別情報に影響される。
   limitations: |-
-    人工的な訓練集合の操作から元のデータでの脆弱性の原因を一意に決めることはできない。方向の定義や距離測定の手順は未照合。
+    人工的な訓練集合の操作から元のデータでの脆弱性の原因を一意に決めることはできない。方向別マージンは攻撃で近似し、厳密距離の認証ではない。
 reviewed_works: [ortizjimenez2020hold-me-tight]
 provenance:
   initial_creation: ai

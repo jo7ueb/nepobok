@@ -18,7 +18,7 @@ review:
   findings: |-
     局所線形性を促すことが勾配の不明瞭化を抑え、効率の良い学習に役立つ場合がある。
   limitations: |-
-    一次近似の精度が高いことと分類境界が遠いことは別。攻撃条件、学習コスト、正則化の厳密な定義は未照合。
+    一次近似の精度が高いことと分類境界が遠いことは別。式5–8の定義と図2の設定を確認。全攻撃条件・学習コストは未精査。
 reviewed_works: [qin2019local-linearization]
 provenance:
   initial_creation: ai

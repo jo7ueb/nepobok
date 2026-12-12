@@ -14,7 +14,7 @@ review:
   proposed_method: |-
     サンプルごとに摂動半径を適応させる学習方法を提案する。
   validation: |-
-    CIFAR-10、CIFAR-100、ImageNetで通常精度が改善し頑健性の低下が小さいと著者は報告する。半径更新・数値・攻撃条件は未照合。
+    CIFAR-10、CIFAR-100、ImageNetで通常精度が改善し頑健性の低下が小さいと著者は報告する。Algorithm 1–2で半径更新、§4.1でPGDの条件を確認。全比較数値は未精査。
   findings: |-
     摂動集合を定める方式自体が精度と頑健性の関係に影響する。
   limitations: |-

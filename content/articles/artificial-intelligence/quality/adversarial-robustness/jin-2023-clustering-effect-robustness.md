@@ -18,7 +18,7 @@ review:
   findings: |-
     内部表現の構造と攻撃で使う損失の関係を考える必要がある。
   limitations: |-
-    クラスタリングの尺度・情報ボトルネックの仮定・証明範囲・攻撃制約・数値は未照合。特徴距離だけで頑健性は保証されない。
+    クラスタリング精度の定義に表記上の疑義があり、情報ボトルネックの仮定・証明範囲・攻撃制約・数値は未精査。特徴距離だけで頑健性は保証されない。
 reviewed_works: [jin2023clustering-effect]
 provenance:
   initial_creation: ai

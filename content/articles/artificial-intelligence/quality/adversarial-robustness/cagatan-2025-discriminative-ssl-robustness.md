@@ -18,7 +18,7 @@ review:
   findings: |-
     自己教師あり学習の効果は学習方式やタスクに依存し、一律の構造効果として説明できない。
   limitations: |-
-    各比較の事前学習データ、計算量、攻撃設定、表現距離の統計量を未照合。自己教師あり学習一般の保証ではない。
+    方向・大きさの比による内部解析は特定のFGSM条件であり、クラス内外距離では有意味な相関が得られなかった。全攻撃設定・計算量は未精査。自己教師あり学習一般の保証ではない。
 reviewed_works: [cagatan2025discriminative-ssl]
 provenance:
   initial_creation: ai

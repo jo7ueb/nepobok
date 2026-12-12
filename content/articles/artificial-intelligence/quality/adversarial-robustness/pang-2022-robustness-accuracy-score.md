@@ -14,7 +14,7 @@ review:
   proposed_method: |-
     局所同変性に基づく頑健誤差SCOREを定義し、距離指標による最適化を提案する。
   validation: |-
-    著者はRobustBench上のAutoAttackによる高い性能を報告する。定義式・数値・比較条件は未照合。
+    著者はRobustBench上のAutoAttackによる高い性能を報告する。全実験数値・比較条件は未照合。
   findings: |-
     従来の頑健誤差の定義が課す不変性が過剰である場合、問題設定を再考する必要がある。
   limitations: |-
@@ -36,7 +36,16 @@ provenance:
 
 二値分類で真のクラス1の条件付き確率が、入力位置 $x$ で0.9、近傍の $x'$ で0.4とする。両点で0.9を予測することは不変性を満たすが、後者の真の確率には合わない。局所同変性という原著の考え方は、変化した位置の正しい条件付き分布へ予測が追随することを求める。
 
-SCORE（Self-Consistent Robust Error）は、近傍の各点でモデルの分布と真の条件付き分布を比較する最悪時誤差を採用する（原著§2）。これは元の標本ラベルを近傍に一律適用する頑健誤差とは評価の基準が異なる。真の条件付き分布と一致する予測器なら、この意味での誤差を消せることが両立性の着想である。
+原著式4のSCORE（Self-Consistent Robust Error）は
+
+$
+R_{\rm SCORE}(\theta)=\mathbb E_{x\sim p_d(x)}\left[\max_{x'\in B(x)}
+D_{\rm KL}(p_d(y\mid x')\|p_\theta(y\mid x'))\right]
+$
+
+である。$B(x)$ は許容近傍、$p_d$ は真のデータ分布、$p_\theta$ はモデル、$D_{\rm KL}$ はKLダイバージェンス。従来の局所不変性を課す目的では比較の左側に $p_d(y\mid x)$ を置く。SCOREは左側も変化後の $x'$ で評価する。各点で真の条件付き分布と一致する予測器が存在すれば、近傍全体でこの誤差を0にできる。
+
+原著定理1はKLを距離尺度 $D$ へ置き換えた場合、通常のMadry型目的 $R_M^D$ とSCORE型目的 $R_S^D$ の関係を $|R_M^D-C|\le R_S^D\le R_M^D+C$ と評価する。$C$ は近傍で真のラベル分布がどれだけ変化するかの最大距離の期待値で、モデルパラメータに依存しない。三角不等式を持つ距離を使うことが条件であり、KL自体に同じ不等式を直接適用できない。
 
 ## 理論の定義と学習で利用できる情報
 
@@ -46,4 +55,4 @@ SCORE（Self-Consistent Robust Error）は、近傍の各点でモデルの分�
 
 [Balaji et al. (2019)](balaji-2019-instance-adaptive-adversarial-training.md) は一律半径を変更し、[Raghunathan et al. (2020)](raghunathan-2020-robustness-accuracy-tradeoff.md) は両立解が存在しても有限標本で誤差が生じる場合を扱う。本研究は誤差の定義そのものを変更している。そのため従来の頑健誤差での理論的トレードオフを否定したと解釈してはいけない。
 
-原典：[ICML 2022](https://proceedings.mlr.press/v162/pang22a.html)、[著者公開版](https://arxiv.org/abs/2202.10103) §2。2026-12-12確認。SCOREの厳密な定義式、実用目的への近似と定量的な比較は未精査。
+原典：[ICML 2022](https://proceedings.mlr.press/v162/pang22a.html)、[著者公開版](https://arxiv.org/abs/2202.10103) §2。2026-12-12確認。式4–6、定理1の記述を確認。実用目的への近似の詳細と定量的な比較は未精査。

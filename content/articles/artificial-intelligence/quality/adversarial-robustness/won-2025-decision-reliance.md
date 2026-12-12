@@ -49,3 +49,5 @@ $$
 [Zhang et al. (2021)](zhang-2021-neuron-sensitivity.md) は入力摂動に対する応答変化を測るため、寄与の分布と相補的な観測になる。原著の介入が寄与分散以外の何を変えたか、強い攻撃に対しても効果が残るかを知るには比較条件が必要である。
 
 原典：[出版社](https://www.sciencedirect.com/science/article/pii/S0262885625003312)、[著者所属機関の書誌・抄録](https://pure.seoultech.ac.kr/en/publications/understanding-adversarial-robustness-of-deep-neural-networks-via-/)。2026-12-12確認。本文の定義・実験・効果量は取得できていないため、本稿は背景・公開主張・解釈上の注意に限定する。
+
+別の入手経路として、同一題名・著者5名の[SSRN公開稿（2025-06-20、DOI:10.2139/ssrn.5312822）](https://ssrn.com/abstract=5312822)を特定した。公開書誌と抄録は確認できたが、9ページのPDF本文にはアクセスできなかった。SSRNの権利表示は許可なしの再利用不可であり、抄録の転載・翻訳掲載は行わない。正式誌版（DOI:10.1016/j.imavis.2025.105743）との本文の差も未確認である。

@@ -92,17 +92,17 @@ ReLUを用いた場合のパラメータに関する次数 $L$ の正の同次�
 
 指数損失による経験リスクは
 
-$
+$$
 \widetilde{\mathcal L}=\frac{1}{n}\sum_{i=1}^n
 \exp(-\rho\hat\gamma_i).
-$
+$$
 
 同次性に関するEulerの恒等式を各層に適用すると、微分可能な点では原著補題4に対応して
 
-$
+$$
 \left\langle \nabla_{W_k}\widetilde{\mathcal L},W_k\right\rangle_F
 =-\frac{c}{n}\sum_i\tilde\gamma_i e^{-\tilde\gamma_i}.
-$
+$$
 
 $\langle\cdot,\cdot\rangle_F$ は行列要素の積の総和である。この内積は層番号 $k$ に依存しない。勾配流 $\dot W_k=-\nabla_{W_k}\widetilde{\mathcal L}$ では $d(r_k^2)/dt=2\langle W_k,\dot W_k\rangle_F$ なので、任意の二層の二乗ノルムの差は時間に対して一定となる。全敵対例が正マージンを持つと各層の二乗ノルムは増える。この計算は原著のノルム発散の議論の入口であり、発散の速度や極限点の存在を単独で証明するものではない。有限ステップGDでは更新量の二乗項が加わり、この差が厳密に保存されるとは限らない。
 

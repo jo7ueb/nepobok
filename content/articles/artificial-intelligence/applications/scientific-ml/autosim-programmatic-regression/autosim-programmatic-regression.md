@@ -200,9 +200,34 @@ $$
 | 実観測 | 1/5 | 3/5 |
 | 全体 | 9/20 | 13/20 |
 
-既存系の最良7件はAcoustic 3系、Active matter、Gray-Scott、Multi-quadrant Euler、Cylinder flow。Rayleigh-TaylorではShinkaEvolveとPySRが表示上1.24、AutoSimは1.25。Shear flowはShinkaEvolve 0.694対AutoSim 0.832、Turbulent radiative layerはSymTorch 1.00対1.14、Foil flowはShinkaEvolve 0.695対0.801、Fluid-structure interactionはSymTorch 1.16対1.57である。Foil flowの0.459はPersistenceの列でありDISCOではない（DISCOは13.8）。従って原著§4.1の4ニューラル手法に対する既存12系での優位という記述は、この表の終端値と整合する。PersistenceはFoil flowでAutoSimより良い。
+次表は表3–5から、終端の値だけを抽出し、対照に対する比を独自に計算したもの。右端が1未満ならAutoSimがPersistenceより小さい。これは公表された丸め値による比較であり、誤差の分布や有意差を示すものではない。
 
-実観測5系の終端最良はDropletsのみ。Cylinder flow observationsとFoil flow observationsではShinkaEvolve、Fluid-structure observationsではDISCO、ScalarFlowではShinkaEvolveが最良である。CylinderとFoilの実観測ではPersistenceが最良の学習手法より小さいか同値。終端の優劣だけでなく原著付録F.3では、AutoSimがPersistenceを上回る数は4、16、32ステップ、終端でそれぞれ16、15、17、13件と報告される。この結果は短期と長期の精度を同じ性質として扱えないことを示す。 [@wilson2026programmatic-dynamics, app. F.3]
+| 群 | データセット | AutoSim | 最良の学習手法（誤差） | Persistence | AutoSim / Persistence |
+| --- | --- | ---: | --- | ---: | ---: |
+| 既存 | Acoustic discontinuous | 0.0000026 | AutoSim (0.0000026) | 1.86 | 0.00000140 |
+| 既存 | Acoustic inclusions | 0.934 | AutoSim (0.934) | 1.97 | 0.474 |
+| 既存 | Acoustic maze | 0.902 | AutoSim (0.902) | 1.76 | 0.512 |
+| 既存 | Active matter | 1.4 | AutoSim (1.4) | 2.43 | 0.576 |
+| 既存 | Gray-Scott | 0.000486 | AutoSim (0.000486) | 0.772 | 0.000630 |
+| 既存 | Rayleigh-Taylor | 1.25 | ShinkaEvolve / PySR (1.24) | 1.24 | 1.01 |
+| 既存 | Shear flow | 0.832 | ShinkaEvolve (0.694) | 0.891 | 0.934 |
+| 既存 | Turbulent radiative layer | 1.14 | SymTorch (1.00) | 1.15 | 0.991 |
+| 既存 | Multi-quadrant Euler | 0.218 | AutoSim (0.218) | 4.19 | 0.0520 |
+| 既存 | Cylinder flow | 1.11 | AutoSim (1.11) | 1.05 | 1.06 |
+| 既存 | Foil flow | 0.801 | ShinkaEvolve (0.695) | 0.459 | 1.75 |
+| 既存 | Fluid-structure interaction | 1.57 | SymTorch (1.16) | 1.32 | 1.19 |
+| 人工 | Fractional dispersion | 0.859 | AutoSim (0.859) | 1.37 | 0.627 |
+| 人工 | Regularized transport | 0.962 | DISCO (0.772) | 1.84 | 0.523 |
+| 人工 | Non-Euclidean transport | 1.88 | DISCO (1.19) | 1.54 | 1.22 |
+| 実観測 | Cylinder flow observations | 1.27 | ShinkaEvolve (0.933) | 0.884 | 1.44 |
+| 実観測 | Foil flow observations | 1.63 | ShinkaEvolve (0.808) | 0.808 | 2.02 |
+| 実観測 | Fluid-structure observations | 1.10 | DISCO (0.952) | 1.18 | 0.932 |
+| 実観測 | ScalarFlow | 1.05 | ShinkaEvolve (0.964) | 1.15 | 0.913 |
+| 実観測 | Droplets | 1.10 | AutoSim (1.10) | 1.94 | 0.567 |
+
+Rayleigh-Taylorは表示値上の同率である。Foil flowの0.459はPersistenceの列であり、DISCOは13.8。原著§4.1の4ニューラル手法に対する既存12系での優位という記述は、表3–4の終端値と整合する。一方、PersistenceはFoil flowでAutoSimより良い。実観測のCylinderとFoilでもPersistenceが最良の学習手法より小さいか同値となる。
+
+原著付録F.3では、AutoSimがPersistenceを上回る数は4、16、32ステップ、終端でそれぞれ16、15、17、13件と報告される。短期精度と長期精度を区別する必要がある [@wilson2026programmatic-dynamics, app. F.3]。
 
 ### 生成式を伏せるとどうなるか
 

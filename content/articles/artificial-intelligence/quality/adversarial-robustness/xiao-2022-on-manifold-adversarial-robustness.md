@@ -1,7 +1,8 @@
 ---
 schema_version: 2
 id: xiao-2022-on-manifold-adversarial-robustness
-title: "Understanding Adversarial Robustness Against On-manifold Adversarial Examples"
+title: "Understanding adversarial robustness against on-manifold adversarial examples"
+aliases: ["Understanding Adversarial Robustness Against On-manifold Adversarial Examples"]
 summary: "多様体内外で攻撃を分ける。MNISTの通常PGD-ATはPGD精度95.51%、生成潜在空間のGPGD精度15.53%。両攻撃を用いた学習で95.70/96.03%。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
@@ -36,7 +37,7 @@ provenance:
 
 本研究は二つの近似的な多様体内攻撃を構成し、通常モデルと頑健化したモデルの耐性を比較する。さらにGaussian混合分類の理論を用いて、方向を制限する攻撃と全方向を許す攻撃が異なる性質を持つ理由を説明する。
 
-本稿は2022年公開のプレプリントv1を主に照合する。2025年のPattern Recognition正式誌版との差異は別途確認が必要である。
+本稿は2022年公開のプレプリントv1を主に照合する。正式誌版（Pattern Recognition, 159, 111071, 2025年3月刊）の表題と書誌を採用する一方、正式誌版の公開IntroductionからGen-AE・Eigen-AE、Gaussian混合モデルに対する過剰リスクとmin-max解という研究対象の継続を確認した。正式誌版の全定理・数値がv1と同じかは未確認である。
 
 ## 1. 多様体内外の摂動を区別する
 

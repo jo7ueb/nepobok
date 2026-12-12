@@ -163,6 +163,36 @@ collections:
           - wang-2026-layerwise-robustness
           - robust-critical-finetuning
           - feature-learning-and-adversarial-robustness
+          - ilyas-2019-adversarial-examples-features
+          - li-2023-adversarial-examples-not-real-features
+          - won-2025-decision-reliance
+          - croce-2019-linear-regions
+          - lanfredi-2023-preferential-gradient
+          - ganz-2023-perceptually-aligned-gradients
+          - xiao-2022-on-manifold-adversarial-robustness
+          - srinivas-2023-perceptually-aligned-gradients
+          - cagatan-2025-discriminative-ssl-robustness
+          - balaji-2019-instance-adaptive-adversarial-training
+          - pang-2022-robustness-accuracy-score
+          - bhattacharjee-2021-robust-linear-sample-complexity
+          - lv-2022-implicit-bias-adversarial-training
+          - wei-2025-cross-class-features-adversarial-training
+          - waseda-2025-invariance-regularization
+          - raghunathan-2020-robustness-accuracy-tradeoff
+          - ortiz-jimenez-2020-hold-me-tight
+          - feather-2023-model-metamers
+          - qin-2019-adversarial-local-linearization
+          - roth-2020-operator-norm-regularization
+          - sooksatra-2024-relu-adversarial-robustness
+          - daroczy-2022-gaussian-perturbations-relu
+          - bell-2025-persistent-classification
+          - shamir-2021-dimpled-manifold
+          - singla-2021-low-curvature-activations
+          - li-2024-single-step-adversarial-training
+          - zhang-2021-neuron-sensitivity
+          - liu-2021-adversarial-noise-propagation
+          - jiang-2023-activation-path-robustness
+          - jin-2023-clustering-effect-robustness
           - adversarial-self-supervised-pretraining
           - adversarial-contrastive-learning
           - neural-network-formal-verification

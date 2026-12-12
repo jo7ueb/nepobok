@@ -2,7 +2,7 @@
 schema_version: 2
 id: xiao-2022-on-manifold-adversarial-robustness
 title: "Understanding Adversarial Robustness Against On-manifold Adversarial Examples"
-summary: "敵対的脆弱性がデータ多様体の外側だけに由来するという説明は十分か。 データ多様体内の方向にも脆弱性が残る可能性を扱う必要がある。"
+summary: "多様体内外で攻撃を分ける。MNISTの通常PGD-ATはPGD精度95.51%、生成潜在空間のGPGD精度15.53%。両攻撃を用いた学習で95.70/96.03%。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

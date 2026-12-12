@@ -2,7 +2,7 @@
 schema_version: 2
 id: feather-2023-model-metamers
 title: "Model metamers reveal divergent invariances between biological and artificial neural networks"
-summary: "人工感覚モデルが持つ不変性は人間の知覚と一致するか。 通常の頑健性評価では見落とす不変性の相違があり、モデルメタマーが補完的な評価になる。"
+summary: "固定モデルの中間表現を自然刺激に一致させるメタマーを生成。後段の刺激はモデルが認識できても人間には認識困難。敵対的学習で改善する場合も、人間との不変性の差は残る。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -59,7 +59,7 @@ provenance:
 
 局所的にアフィンな層なら、同じ活性化領域内では $F_l(x+d)=F_l(x)+J_ld$ となる。$J_ld=0$ を満たす方向では表現が変わらない。例えば入力次元3、表現次元2の線形写像が $F(a,b,c)=(a+b,c)$ なら、$(t,-t,0)$ を加えても出力は一致する。人間の認識がこの方向にも不変であるかは別問題である。逆像が複数の活性化領域に広がる場合は一つのヤコビアンだけで記述できない。従って元入力の局所勾配を調べる方法とメタマーによる試験は相補的である。
 
-方法節では自然刺激の活動 $A$ と生成刺激の活動 $A'$ の正規化距離を目的にする。本文の数式表記は $\|A-A'\|/\|A\|$ であり、説明には二乗誤差という語も使われる。分母が非零なら距離と二乗距離の最小解集合は同じだが、勾配の大きさは違う。実装の厳密な目的を確認する際は[公開コード](https://github.com/jenellefeather/model_metamers_pytorch)も参照する必要がある。
+方法節では自然刺激の活動 $A$ と生成刺激の活動 $A'$ の正規化距離を目的にする。本文の数式表記は $\|A-A'\|/\|A\|$ であり、説明には二乗誤差という語も使われる。分母が非零なら距離と二乗距離の最小解集合は同じだが、勾配の大きさは違う。実装の厳密な目的を確認する際は[公開コード](https://github.com/jennellefeather/model_metamers_pytorch)も参照する必要がある。
 
 ## 生成の失敗と認識の失敗を分離する
 

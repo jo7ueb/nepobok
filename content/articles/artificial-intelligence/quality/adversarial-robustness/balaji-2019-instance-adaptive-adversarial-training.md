@@ -2,7 +2,7 @@
 schema_version: 2
 id: balaji-2019-instance-adaptive-adversarial-training
 title: "Instance adaptive adversarial training: Improved accuracy tradeoffs in neural nets"
-summary: "一律の敵対的摂動半径が通常精度を損なう理由を検討する。 摂動集合を定める方式自体が精度と頑健性の関係に影響する。"
+summary: "標本別の摂動半径を学習するIAAT。CIFAR-10のWRNでは固定半径ATの通常精度86.85%・PGD-1000精度44.84%を91.34%・46.54%へ改善。ただし評価半径によって優劣が変わる。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

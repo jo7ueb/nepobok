@@ -2,7 +2,7 @@
 schema_version: 2
 id: jin-2023-clustering-effect-robustness
 title: "Explaining Adversarial Robustness of Neural Networks from Clustering Effect Perspective"
-summary: "出力損失を標的とする敵対的学習済みモデルが、中間層を標的とする攻撃に弱い場合があるのはなぜか。 内部表現の構造と攻撃で使う損失の関係を考える必要がある。"
+summary: "中間特徴のクラス中心への近さを頑健性の観測指標とし、特徴の分散を抑えるSATを提案。ResNet-18でAA精度38.02→42.52%。論文式と公開実装の距離判定が不一致。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

@@ -2,7 +2,7 @@
 schema_version: 2
 id: croce-2019-linear-regions
 title: "Provable Robustness of ReLU networks via Maximization of Linear Regions"
-summary: "ReLU分類器の局所的な頑健性を検証可能にするにはどうするか。 分類境界だけでなく、局所写像の有効範囲を制約することが認証の助けになる。"
+summary: "ReLUの活性化領域境界距離と局所分類境界距離の最小から頑健半径を下界評価し、両距離を正則化するMMRを提案。領域の広さだけでは分類頑健性を保証できない。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

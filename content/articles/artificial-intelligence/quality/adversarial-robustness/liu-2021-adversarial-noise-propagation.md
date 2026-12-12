@@ -2,7 +2,7 @@
 schema_version: 2
 id: liu-2021-adversarial-noise-propagation
 title: "Training Robust Deep Neural Networks via Adversarial Noise Propagation"
-summary: "入力だけに敵対的ノイズを加える学習では一般的なノイズに耐えにくい場合がある。 入力摂動への耐性だけでなく、内部表現を直接変化させた場合の耐性も学習設計の対象になる。"
+summary: "中間層に敵対的ノイズを注入するANP。公開稿ではCIFAR-10のVGG16でPATから通常精度83.1→91.7%、白箱PGD精度41.4→28.9%。一般的破損への耐性とは区別する。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -72,9 +72,9 @@ ANPは通常精度を改善するが、この比較では白箱PGD精度でPAT�
 
 前述の更新式で $r^{m,0}=0$、$0\le\eta\le1$、正規化勾配の $p$ ノルムが1と仮定すると、
 
-$
+$$
 \|r^{m,t}\|_p\le\frac{\varepsilon}{k}\sum_{j=0}^{t-1}(1-\eta)^j.
-$
+$$
 
 これは三角不等式による上界である。$\eta=0$ なら $t=k$ で上限は $\varepsilon$ となる。$\eta>0$ なら幾何級数により右辺は $\varepsilon[1-(1-\eta)^t]/(k\eta)$ になる。例えば $k=3,\eta=0.5$ なら3回後の上界は $7\varepsilon/12$。実際には勾配方向が変わるためノイズの大きさは上界より小さくなり得る。初期ノイズ、ゼロ勾配の処理、パラメータの具体値は実装で確認する必要がある。ここでの計算は更新式の理解を助ける補足であり、攻撃に対する認証ではない。
 

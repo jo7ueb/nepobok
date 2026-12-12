@@ -2,7 +2,7 @@
 schema_version: 2
 id: shamir-2021-dimpled-manifold
 title: "The Dimpled Manifold Model of Adversarial Examples in Machine Learning"
-summary: "微小な摂動で誤分類が起きる理由を分類境界の形成過程から説明する。 境界が多様体の近傍に形成されると、自然画像をほとんど変えずに境界を横断できるという幾何学的な説明候補になる。"
+summary: "分類境界がデータ多様体へ近づき局所的に凹凸を形成する二段階仮説。CIFAR-10の近似接空間制限攻撃のL2距離1.87に対し法線空間制限は0.305。高次元での形状は未直接観測。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -66,16 +66,16 @@ provenance:
 
 原著付録Dはエンコーダ $E$ とデコーダ $G$ を使って、観測画像 $x$ を潜在座標 $c=E(x)$ に変換する。再構成画像 $G(c)$ は元の $x$ とは一般に異なる。潜在空間の各座標を小さく動かし、デコードされた画像の差
 
-$
+$$
 s_i=G(c+h e_i)-G(c)
-$
+$$
 
 を求める。これらのベクトルが張る部分空間を局所多様体の接空間の代理とする。列が線形独立でない場合は独立な基底を抽出する必要がある。正規直交基底を列に持つ行列を $U$ とすれば、任意の摂動 $d$ の接・法線成分は
 
-$
+$$
 d_{\parallel}=UU^\top d,\qquad
 d_{\perp}=(I-UU^\top)d
-$
+$$
 
 である。両者の内積は0であるから、$\|d\|_2^2=\|d_\parallel\|_2^2+\|d_\perp\|_2^2$ が成立する。この分解は真の自然画像多様体ではなく、再構成器から推定した局所線形部分空間に関するものとなる。
 

@@ -2,7 +2,7 @@
 schema_version: 2
 id: raghunathan-2020-robustness-accuracy-tradeoff
 title: "Understanding and Mitigating the Tradeoff between Robustness and Accuracy"
-summary: "通常誤差と頑健誤差をともにゼロにできる予測器が存在しても、敵対的学習で通常誤差が増えるのはなぜか。 頑健な解の存在と有限標本からの汎化は異なる。ラベルが正しくても拡張で通常精度が悪化する場合がある。"
+summary: "頑健・通常誤差を同時にゼロにできても、有限標本の正しいデータ拡張で通常誤差が悪化する条件を導出。未ラベルデータを用いるRSTで両精度の改善を検証。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

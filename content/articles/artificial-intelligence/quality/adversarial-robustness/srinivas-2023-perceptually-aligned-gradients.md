@@ -2,7 +2,7 @@
 schema_version: 2
 id: srinivas-2023-perceptually-aligned-gradients
 title: "Which Models have Perceptually-Aligned Gradients? An Explanation via Off-Manifold Robustness"
-summary: "入力勾配が知覚と整合する機構を説明したい。 頑健性の大きさだけでなく方向の選択性が勾配整合性を説明する候補となる。"
+summary: "等方雑音への局所感度と多様体への入力勾配の射影の関係を導出。頑健化の強度を増すと法線方向の感度が先に低下し、さらに強めると接方向も低下する傾向を観測。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

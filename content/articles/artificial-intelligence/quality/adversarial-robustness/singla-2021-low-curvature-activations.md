@@ -2,7 +2,7 @@
 schema_version: 2
 id: singla-2021-low-curvature-activations
 title: "Low Curvature Activations Reduce Overfitting in Adversarial Training"
-summary: "敵対的学習で大きな汎化差が生じることと活性化関数の選択は関係するか。 活性化関数の選択が頑健過学習と汎化に影響する可能性を示す。"
+summary: "活性化の曲率と頑健過学習の関係を比較。CIFAR-10のReLUからSiLUへの変更で最終訓練・テスト頑健精度差33.21→7.24ポイントだが、最終テスト精度はわずかに低下。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -78,19 +78,19 @@ Parametric Swish $a_\beta(t)=t/(1+\exp(-\beta t))$ は $a_\beta(t)=a_1(\beta t)/
 
 Parametric Swishについて $s=\operatorname{sigmoid}(\beta t)$ と置くと、
 
-$
+$$
 a_\beta'(t)=s+\beta t s(1-s),\qquad
 a_\beta''(t)=2\beta s(1-s)+\beta^2 t s(1-s)(1-2s)
-$
+$$
 
 である。特に $a_\beta''(0)=\beta/2$ である。$\beta$ が増えるとゼロ近傍の曲率が増えることが具体的に確認できる。$\beta=0$ では厳密には $a_0(t)=t/2$ であり、恒等写像そのものではない。後段の線形重みで定数倍を吸収できる場合でも、関数の値と表現能力の説明は区別する。
 
 多層の写像では、スカラー損失 $L=\ell(f(x))$ のHessianは、出力ヤコビアンを $J_f$ として
 
-$
+$$
 \nabla_x^2 L=J_f^\top H_\ell J_f+
 \sum_j\frac{\partial\ell}{\partial f_j}\nabla_x^2 f_j
-$
+$$
 
 となる。従ってロジット写像が線形でも交差エントロピーのHessianは一般にゼロでない。原著図3で比較する入力Hessianの最大固有値を読む際にも、活性化自身、ロジット写像、損失のどの曲率かを区別する必要がある。[Qin et al. (2019)](qin-2019-adversarial-local-linearization.md) の局所線形化との接続はこの区別の上で行う。
 

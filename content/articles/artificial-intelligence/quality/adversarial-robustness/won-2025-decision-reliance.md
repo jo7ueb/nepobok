@@ -2,7 +2,7 @@
 schema_version: 2
 id: won-2025-decision-reliance
 title: "Understanding adversarial robustness of deep neural networks via decision reliance"
-summary: "敵対的学習で内部の判断がどう変わるか。 頑健性を内部の寄与の分布という観点から記述できる可能性が示された。"
+summary: "Shapley値に基づくニューロンの判断依存度と頑健性の関連を扱う。頑健モデルで依存の分散を報告するが、全文未取得のため指標定義・攻撃設定・効果量は未確認。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -50,7 +50,7 @@ $$
 
 ## 確認範囲と引用可能な結論
 
-2026-12-12に[Kyung Hee Universityの業績ページ](https://khu.elsevierpure.com/en/publications/understanding-adversarial-robustness-of-deep-neural-networks-via-/)も確認した。正式誌版は2025年11月刊、巻163、論文番号105743で、DOIと著者順はSeoulTechの業績ページと一致する。キーワードにShapley valueがある。ただし両機関の記録は同じ論文の書誌と抄録の公開であって、別々に実施された再現実験ではない。出版社・SSRNのPDFへのアクセスも再試行したが本文は取得できなかった。
+2026-12-12に[Kyung Hee Universityの業績ページ](https://khu.elsevierpure.com/en/publications/understanding-adversarial-robustness-of-deep-neural-networks-via-/)も確認した。正式誌版は2025年11月刊、巻163、論文番号105743で、DOIと著者順はSeoulTechの業績ページと一致する。キーワードにShapley valueがある。ただし両機関の記録は同じ論文の書誌と抄録の公開であって、別々に実施された再現実験ではない。出版社・SSRNのPDFへのアクセスも再試行したが本文は取得できなかった。[著者研究室の業績一覧（J26）](https://ami.khu.ac.kr/pub/)にも掲載されているが本文・実装へのリンクは掲載されていない。
 
 この段階で論文に帰属できるのは、依存度の分散と頑健性との関連および依存度を操作する学習の効果を著者が報告している、という限定的な主張である。MixupとCutMixの比較についても、一ステップ攻撃での関連という範囲を維持する。強い反復攻撃、認証下界、効果の大きさ、統計的有意性については本文取得まで保留する。
 

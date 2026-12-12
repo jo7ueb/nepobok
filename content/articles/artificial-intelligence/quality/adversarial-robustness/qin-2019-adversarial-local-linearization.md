@@ -2,7 +2,7 @@
 schema_version: 2
 id: qin-2019-adversarial-local-linearization
 title: "Adversarial Robustness through Local Linearization"
-summary: "弱い攻撃での訓練が強い攻撃にも耐えるモデルを作るには何が必要か。 局所線形性を促すことが勾配の不明瞭化を抑え、効率の良い学習に役立つ場合がある。"
+summary: "入力損失の一次近似残差を抑えるLLRを提案。ImageNetのL∞4/255では2ステップ学習で非標的攻撃精度47.0%、30ステップATは39.7%。局所線形性だけでは保証しない。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -73,29 +73,29 @@ $$
 
 損失が二階微分可能なら、線分に沿ったTaylorの積分剰余を用いて
 
-$
+$$
 r(x,\delta)=\int_0^1(1-t)\delta^\top H_\ell(x+t\delta)\delta\,dt
-$
+$$
 
 と書ける。ここで $H_\ell$ は入力についてのHessianである。L2球内で $\|H_\ell(u)\|_{2,2}\le M$ が成立する場合、
 
-$
+$$
 |r(x,\delta)|\le \frac12 M\|\delta\|_2^2
-$
+$$
 
 である。従って残差を測ることは局所の曲率を有限の摂動範囲で調べる方法となる。ただしこれは説明用の導出であり、LLRがHessianの最大作用素ノルムを厳密に最小化することを意味しない。異符号の曲率が線分上で相殺する可能性がある。
 
 さらにロジットが局所的に $f(x)=Ax+b$ というアフィン写像でも、正解クラス $y$ に対する交差エントロピー
 
-$
+$$
 \ell(x)=\log\sum_j \exp(f_j(x))-f_y(x)
-$
+$$
 
 のHessianは一般にゼロではない。softmax確率を $p$ とすると
 
-$
+$$
 H_\ell=A^\top[\operatorname{diag}(p)-pp^\top]A
-$
+$$
 
 となる。括弧内はクラスを確率 $p$ で選んだときのone-hotベクトルの共分散である。したがってロジットの活性化領域が変わらなくても、損失には曲率がある。この点を区別すると、[Jiang (2023)](jiang-2023-activation-path-robustness.md) の活性化経路の切替残差や、[Croce et al. (2019)](croce-2019-linear-regions.md) の領域境界までの距離をLLRの指標で代替できない理由が分かる。
 
@@ -103,10 +103,10 @@ $
 
 L∞半径 $\epsilon$ なら、Hölderの不等式から
 
-$
+$$
 \max_{\|\delta\|_\infty\le\epsilon}
 |\delta^\top\nabla_x\ell|=\epsilon\|\nabla_x\ell\|_1
-$
+$$
 
 である。各座標の符号を勾配とそろえることで等号が成立する。命題4.1と合わせれば最悪損失の増分は $\epsilon\|\nabla_x\ell\|_1+\gamma(\epsilon,x)$ 以下である。この上界は全ての摂動を対象とする一方、式8の一次項は最大残差を与える一つの方向 $\delta_{\rm LLR}$ だけを用いる。従って式8はこの上界そのものの最小化ではない。
 
@@ -116,10 +116,10 @@ $
 
 パラメータ $\theta$、訓練標本 $(x,y)$、入力勾配 $g_x$ を固定して、残差 $|\ell_\theta(x+\delta)-\ell_\theta(x)-\delta^\top g_x|$ を増やす方向に摂動を更新し、許容集合へ射影する。絶対値内部を $r$ とすると、$r\ne0$ での摂動勾配は
 
-$
+$$
 \nabla_\delta |r|=\operatorname{sign}(r)
 [\nabla_x\ell_\theta(x+\delta)-g_x]
-$
+$$
 
 となる。勾配の差を探索に利用する点が通常のATの損失上昇と異なる。残差の大きい箇所が損失の大きい箇所とは限らない。
 

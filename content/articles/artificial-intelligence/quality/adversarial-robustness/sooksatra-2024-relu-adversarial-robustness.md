@@ -2,7 +2,7 @@
 schema_version: 2
 id: sooksatra-2024-relu-adversarial-robustness
 title: "Is ReLU Adversarially Robust?"
-summary: "活性化関数の変更によって敵対的摂動の増幅を抑えられるか。 狭い層に上限を設ける条件が良好な場合があるが、初期上限や層順序にも依存する。"
+summary: "上限付きReLUで内部応答を制約する。MNISTの通常学習で上限0.01を導入するとPGD精度9.47→89.61%、CW精度0→8.07%。勾配マスキングを排除した保証ではない。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -78,10 +78,10 @@ $$
 
 原著§7の式2は、正解クラスのロジット $Z_t$ とその他のロジットについて画素 $j$ ごとに
 
-$
+$$
 M_j=\max\left(0,\frac{\partial Z_t}{\partial x_j}
 \sum_{k\ne t}\frac{\partial Z_k}{\partial x_j}\right)
-$
+$$
 
 を計算し、その総和を比較する。図11では上限を下げたモデルのマップ値が低下する例が示される。しかし、正解ロジットと競合ロジットが逆向きに変化すると積が負になり、マップは0になる。例えば二クラスのロジットが $(x,-x)$ ならマップは常に0だが、クラス間マージンの微分は2である。従ってこの指標は最悪マージン変動の上界ではない。式の符号は公開版の表記に従っており、実装が同じかは未確認である。
 

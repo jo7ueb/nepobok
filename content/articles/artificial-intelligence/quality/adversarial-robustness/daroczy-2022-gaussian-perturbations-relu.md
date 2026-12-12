@@ -2,7 +2,7 @@
 schema_version: 2
 id: daroczy-2022-gaussian-perturbations-relu
 title: "Gaussian Perturbations in ReLU Networks and the Arrangement of Activation Regions"
-summary: "学習時の勾配更新が小さな変化に対してどれだけ安定か。 活性化領域の幾何は学習更新の安定性や汎化を記述する一つの観点となる。"
+summary: "出力のパラメータ勾配を入力で微分する接空間感度を定義。ReLUの活性化領域と重みから上界を導き、CIFAR-10の汎化精度を推定する。攻撃下の最悪精度は未評価。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -59,11 +59,11 @@ CIFAR-10の全結合モデルで、感度から汎化性能を推定する指標
 
 原著定理1の条件で深さを $k$、最大層幅を $\widehat N$、パラメータ数を $N_\theta$、入力次元を $d_{\rm in}$、各層の重みの最大絶対値を $w_{\max,i}>0$ とすると、
 
-$
+$$
 \|\mathbb E_x S(x;\theta)\|_F^2
 \le N_\theta d_{\rm in}
 \left(\widehat N^{k-1}\frac{\prod_i w_{\max,i}}{\min_i w_{\max,i}}\right)^2
-$
+$$
 
 という平均接空間感度行列への上界を与える。各標本の感度の二乗を平均した量ではない。一般に $\|\mathbb E S\|_F^2\le \mathbb E\|S\|_F^2$ である。固定標本で等方ガウス摂動 $\delta$ の共分散が $\sigma^2 I$ なら、一次近似では $\mathbb E_\delta\|S\delta\|_2^2=\sigma^2\|S\|_F^2$ となる。活性化境界をまたぐ有限摂動の保証ではない。
 
@@ -83,10 +83,10 @@ $
 
 バイアスなしの単一隠れ層モデル $f(x)=v^\top\operatorname{ReLU}(Wx)$ を考える。隠れユニット $j$ の活性化を $a_j=\mathbf1_{w_j^\top x>0}$ とすると、境界を除く領域で
 
-$
+$$
 \frac{\partial f}{\partial v_j}=a_j w_j^\top x,\qquad
 \frac{\partial f}{\partial w_{ji}}=v_j a_j x_i
-$
+$$
 
 である。さらに入力 $x_l$ で微分すると、それぞれ $a_jw_{jl}$ および $v_ja_j\mathbf1_{i=l}$ になる。同じ活性化領域内ではこれらは入力に依存しない。多層の場合も経路上の活性化指示子と重みの積の和となる。この具体例は原著付録Aの経路分解を一隠れ層に適用した説明である。
 
@@ -98,11 +98,11 @@ $
 
 原著§3.4の式8は、訓練入力集合 $X_{\rm tr}$ とテスト入力集合 $X_{\rm te}$ における経験的接空間感度を $\widehat S$ とし、訓練損失から
 
-$
+$$
 \widehat l_{\rm te}
 =\frac{\widehat S(X_{\rm te};\theta)}
 {\widehat S(X_{\rm tr};\theta)}l(X_{\rm tr},Y_{\rm tr};\theta)
-$
+$$
 
 とテスト損失を推定する。テスト側のラベルはこの推定式に使わないが、テスト入力そのものは利用する。未観測分布に対する事前保証とは異なる。分母が微小な場合の数値安定性も重要になる。式6は現在と直前の学習状態における層別重みノルムの変化から推定する別の指標で、同一の計算ではない。
 
@@ -110,11 +110,11 @@ $
 
 上記MAEは推定した量が実測性能に近いことを意味するが、感度を介入で下げれば汎化が改善するという因果的な証拠ではない。モデルの学習進行とともに感度と損失が同時に変化している可能性もある。また真の訓練更新を評価するなら損失の勾配について
 
-$
+$$
 \nabla_x\nabla_\theta L=
 (\nabla_\theta f)\ell''(f)(\nabla_x f)^\top+
 \ell'(f)S
-$
+$$
 
 という単一出力の場合の連鎖律が必要になる。出力の混合微分だけでは第一項を捉えられない。この式は本レビューの補足である。敵対的学習から通常学習への切替で頑健性が失われる機構を検討する際には、損失の勾配変化と出力のパラメータ感度、活性化状態の変化を分離して測ることが必要になる。
 

@@ -2,7 +2,7 @@
 schema_version: 2
 id: pang-2022-robustness-accuracy-score
 title: "Robustness and Accuracy Could Be Reconcilable by (Proper) Definition"
-summary: "頑健性と通常精度の競合は定義そのものに由来するか。 従来の頑健誤差の定義が課す不変性が過剰である場合、問題設定を再考する必要がある。"
+summary: "変化後の入力における真のラベル分布との不一致を測るSCOREを定義。通常予測と理論上両立できるが、真の条件付き分布は未知であり、従来の頑健誤差とは異なる。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -38,10 +38,10 @@ provenance:
 
 原著式4のSCORE（Self-Consistent Robust Error）は
 
-$
+$$
 R_{\rm SCORE}(\theta)=\mathbb E_{x\sim p_d(x)}\left[\max_{x'\in B(x)}
 D_{\rm KL}(p_d(y\mid x')\|p_\theta(y\mid x'))\right]
-$
+$$
 
 である。$B(x)$ は許容近傍、$p_d$ は真のデータ分布、$p_\theta$ はモデル、$D_{\rm KL}$ はKLダイバージェンス。従来の局所不変性を課す目的では比較の左側に $p_d(y\mid x)$ を置く。SCOREは左側も変化後の $x'$ で評価する。各点で真の条件付き分布と一致する予測器が存在すれば、近傍全体でこの誤差を0にできる。
 
@@ -77,16 +77,16 @@ TRADESの両精度が改善する一方、PGD-ATのSE単独は通常精度が低
 
 通常の分類で交差エントロピーを最小化するとき、真の条件付き分布 $P_x=p_d(y|x)$ とモデル分布 $Q_x=p_\theta(y|x)$ を区別する。通常リスクの期待値は
 
-$
+$$
 \mathbb E_{x,y}[-\log Q_x(y)]
 =\mathbb E_x[H(P_x)+D_{\rm KL}(P_x\|Q_x)]
-$
+$$
 
 である。エントロピー $H(P_x)$ はモデルに依存しないので、十分な容量と分布の知識があれば $Q_x=P_x$ が最適となる。SCOREもこの予測器に対して0になる。一方、従来のMadry型の分布リスク
 
-$
+$$
 R_M^D=\mathbb E_x\max_{u\in B(x)}D(P_x,Q_u)
-$
+$$
 
 では、$Q=P$ であっても $B(x)$ 内に異なる条件付き分布が存在すれば正の誤差が残る。ここでのMadry型分布リスクは原著が定義するものであり、個別標本ラベルで最大化した経験的交差エントロピーと、期待値・最大化の順序まで同一とみなしてはいけない。
 
@@ -96,21 +96,21 @@ $
 
 原著が導入する
 
-$
+$$
 C^D=\mathbb E_x\max_{u\in B(x)}D(P_x,P_u)
-$
+$$
 
 は、モデルとは無関係なデータ分布の変動量である。SCOREの距離版を $R_S^D=\mathbb E_x\max_{u\in B(x)}D(P_u,Q_u)$ とする。任意の $u$ に対する距離の三角不等式から
 
-$
+$$
 D(P_u,Q_u)\le D(P_u,P_x)+D(P_x,Q_u)
-$
+$$
 
 となる。各項の最大化と期待値を取れば $R_S^D\le C^D+R_M^D$ を得る。残りの二つの距離を左辺に置くことにより $R_M^D\le C^D+R_S^D$ と $C^D\le R_M^D+R_S^D$ が得られる。合わせて
 
-$
+$$
 |R_M^D-C^D|\le R_S^D\le R_M^D+C^D
-$
+$$
 
 となる。これは付録A.1の議論を読者向けに展開したものである。
 
@@ -122,19 +122,19 @@ $
 
 定理1をSCOREと $C^D$ の差について書き直し、Jensenの不等式を適用すると
 
-$
+$$
 |R_S^D-C^D|
 \le R_M^D
 \le \phi^{-1}(R_M^{\phi\circ D}).
-$
+$$
 
 例えば $\phi(t)=t^2$、$D$ がL2距離なら、右辺は二乗誤差リスクの平方根になる。二乗距離自体には三角不等式が一般に成立しないが、距離と凸変換を分けて論じれば利用できる。これは付録A.2の考え方であり、未知の $C^D$ を消去できるという主張ではない。
 
 定理3は距離版のTRADESについて、係数 $\beta\ge1$ のもとで
 
-$
+$$
 R_M^D\le R_{\rm TRADES}^D\le(1+2\beta)R_M^D
-$
+$$
 
 を示す。両リスクの大きさの関係であって、全パラメータにおける勾配方向や最適解集合が完全に一致する保証ではない。
 
@@ -142,9 +142,9 @@ $
 
 §4.1の系1はPinskerの不等式を用い、
 
-$
+$$
 |R_S^{L1}-C^{L1}|\le \sqrt{2R_M^{\rm KL}}
-$
+$$
 
 を導く。したがってSCOREを0にするためには $R_M^{\rm KL}\ge (C^{L1})^2/2$ が必要になる。この閾値を下回るほど元のラベル分布に固執すれば、真の分布への追随という意味での頑健性とは両立できない。原著はこれを過剰な平滑化と早期停止の説明に結び付ける。
 

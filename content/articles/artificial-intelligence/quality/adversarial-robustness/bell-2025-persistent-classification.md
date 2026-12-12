@@ -2,7 +2,7 @@
 schema_version: 2
 id: bell-2025-persistent-classification
 title: "Persistent Classification: Understanding Adversarial Attacks by Studying Decision Boundary Dynamics"
-summary: "最寄りの分類境界への距離だけでは局所的な分類の安定性を十分に説明できないのではないか。 同じ最短境界距離でも、周囲の分類領域の形状が異なれば確率的な分類安定性は異なる。"
+summary: "ガウス摂動下で分類が維持される確率からpersistenceを定義。MNISTの複雑なモデルでは自然点より敵対点で低いが、単純モデルでは逆転する。最短境界距離や認証半径とは異なる。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -70,9 +70,9 @@ $$
 
 定義3.1–3.2を明確に区別する。標準偏差 $\sigma$ での一致確率を $P_\sigma(x)$ とすると、$\gamma$-persistenceは
 
-$
+$$
 \rho_\gamma(x)=\sup\{s\ge0:\forall \sigma\in[0,s],\ P_\sigma(x)\ge\gamma\}
-$
+$$
 
 と表現できる。閾値を下回った後に別の尺度で一致確率が上昇しても、最初の低下より先を安定範囲として扱わない。この点は単に閾値以上となる最大の標準偏差を選ぶ方法と異なる。例えばあるクラス領域が中心付近と遠方に分かれていれば、一致確率は単調とは限らない。有限のサンプリング・二分探索が最初の閾値交差を確実に見つけるには注意が必要である。
 
@@ -80,9 +80,9 @@ $
 
 前述の一次元半直線の例では $\gamma>1/2$ のとき
 
-$
+$$
 \rho_\gamma(x)=\frac{x}{\Phi^{-1}(\gamma)}
-$
+$$
 
 である。例えば $x=1$、$\gamma=0.7$ なら約1.907、$\gamma=0.9$ なら約0.780になる。距離はどちらも1だが閾値で値が変わる。
 

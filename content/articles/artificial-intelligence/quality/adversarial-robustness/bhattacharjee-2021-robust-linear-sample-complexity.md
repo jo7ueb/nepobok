@@ -2,7 +2,7 @@
 schema_version: 2
 id: bhattacharjee-2021-robust-linear-sample-complexity
 title: "Sample Complexity of Robust Linear Classification on Separated Data"
-summary: "頑健で正確な分類器が存在しても、その獲得に必要なデータ量は通常分類より多いか。 頑健な解の存在だけでは有限データからの学習の容易さを保証しない。"
+summary: "頑健に線形分離可能でも通常学習より多くの標本が必要となる分布族を構成。期待頑健誤差の下界はΩ(d/n)。頑健マージンが十分大きい条件では次元依存を抑えられる。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

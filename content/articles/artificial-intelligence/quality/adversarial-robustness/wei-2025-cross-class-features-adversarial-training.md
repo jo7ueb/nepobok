@@ -2,7 +2,7 @@
 schema_version: 2
 id: wei-2025-cross-class-features-adversarial-training
 title: "Identifying and Understanding Cross-Class Features in Adversarial Training"
-summary: "敵対的学習中のクラス間共有特徴の利用をCASで測り、頑健過学習・知識蒸留との関係を検討する。合成分布の損失最小解を導出し、分類器の寄与と情報の存在を区別する。"
+summary: "共有特徴の利用をCASで測る。CIFAR-10の敵対的学習で頑健精度47.8→42.5%、CAS25.6→9.0、蒸留で低下が縮小。共有特徴の存在と利用の違いに注意。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

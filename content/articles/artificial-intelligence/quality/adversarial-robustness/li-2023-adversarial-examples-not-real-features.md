@@ -2,7 +2,7 @@
 schema_version: 2
 id: li-2023-adversarial-examples-not-real-features
 title: "Adversarial Examples Are Not Real Features"
-summary: "非頑健特徴の有用性は教師あり分類を越えて成立するか。 教師ありで予測に有用であるという知見と、別の学習目的にも役立つという主張は同値ではない。頑健モデル由来データも十分な攻撃耐性を自動的には与えない。"
+summary: "非頑健な参照モデル由来の信号の有用性を学習方式間で比較。CIFAR-10の相対有用性は教師あり0.914、対照学習0.433、マスク画像学習0.307。方式による差がある。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

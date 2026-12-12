@@ -2,7 +2,7 @@
 schema_version: 2
 id: ortiz-jimenez-2020-hold-me-tight
 title: "Hold me tight! Influence of discriminative features on deep network boundaries"
-summary: "訓練データ中の識別信号が分類境界の形状をどのように決めるか。 分類境界の形状はモデル構造だけではなく学習データの識別情報に影響される。"
+summary: "訓練データの識別方向を変更し、分類境界の方向別距離の変化を観測。CIFAR-10の低周波限定追加学習で高周波識別精度57.29→10.01%、再学習で59.11%へ回復。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

@@ -2,7 +2,7 @@
 schema_version: 2
 id: zhang-2021-neuron-sensitivity
 title: "Interpreting and Improving Adversarial Robustness of Deep Neural Networks with Neuron Sensitivity"
-summary: "入力の摂動が内部表現へ伝わる仕組みと頑健性の関係を調べる。 学習条件によって層間の相対的な摂動伝播が異なり、感度を抑える学習で攻撃耐性が改善する場合がある。"
+summary: "入力摂動によるニューロンの絶対・相対感度を区別し、選択的に応答差を抑えるSNSを提案。CIFAR-10のL∞PGD精度37.4→39.6%。感度と分類への寄与は同一ではない。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
@@ -50,9 +50,9 @@ $$
 
 前節の相対感度は§V-Bの層間比較用である。一方、原著§IIIの基本的なneuron sensitivity（式1）は、応答の次元 $d_{l,m}$ で正規化した絶対差
 
-$
+$$
 \sigma_{l,m}=\frac1N\sum_i\frac{\|F_l^m(x_i)-F_l^m(x'_i)\|_1}{d_{l,m}}
-$
+$$
 
 であり、通常応答の大きさで割らない。各層の上位 $k$ 個を敏感ニューロンとして選ぶ（式2）。従って相対感度の順位と基本感度の順位は一致するとは限らない。
 
@@ -85,10 +85,10 @@ $
 
 原著式12では、選択する層の集合を $S$、層 $l$ の敏感チャネルの集合を $\Omega_l$ とし、
 
-$
+$$
 L_{\rm SNS}=\sum_{l\in S}\sum_{m\in\Omega_l}
 \frac{\|F_l^m(x)-F_l^m(x')\|_1}{d_{l,m}}
-$
+$$
 
 とする。学習時の目的は敵対的学習損失 $L_{\rm adv}$ に $\lambda L_{\rm SNS}$ を加えたものとなる。Algorithm 1は通常学習済みモデルに対するPGD標本対から敏感ニューロンを選ぶ段階と、その選択を用いて重みを学習する段階を分離して記述している。選択するチャネルを各更新で再計算する方法と同一とは限らない。
 

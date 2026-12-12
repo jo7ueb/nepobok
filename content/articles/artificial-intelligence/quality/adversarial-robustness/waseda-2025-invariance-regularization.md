@@ -2,7 +2,7 @@
 schema_version: 2
 id: waseda-2025-invariance-regularization
 title: "Rethinking Invariance Regularization in Adversarial Training to Improve Robustness-Accuracy Trade-off"
-summary: "敵対的学習に表現不変性を追加しても通常精度が低下する理由を調べる。 目的関数の競合と正規化統計の混在を区別することで、単に不変性の強さを調整する以外の改善方向が得られる。"
+summary: "表現不変性正則化の勾配競合とBN統計の混合を分離。AR-ATはCIFAR-10の通常・AA精度をATの83.77/42.42%から87.82/49.02%へ改善。全条件での優位ではない。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

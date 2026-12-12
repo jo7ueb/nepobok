@@ -2,7 +2,7 @@
 schema_version: 2
 id: cagatan-2025-discriminative-ssl-robustness
 title: "Adversarial Robustness of Discriminative Self-Supervised Learning in Vision"
-summary: "自己教師ありの識別的事前学習は下流タスクの攻撃耐性を改善するか。 自己教師あり学習の効果は学習方式やタスクに依存し、一律の構造効果として説明できない。"
+summary: "自己教師あり事前学習の敵対的脆弱性が下流に転移する条件を比較。個別攻撃での性能低下の順位相関は固定特徴0.79から全層更新0.12へ低下。共通摂動では異なる傾向。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

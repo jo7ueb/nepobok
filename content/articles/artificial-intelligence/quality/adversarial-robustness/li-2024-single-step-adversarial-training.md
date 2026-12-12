@@ -2,7 +2,7 @@
 schema_version: 2
 id: li-2024-single-step-adversarial-training
 title: "Revisiting single-step adversarial training for robustness and generalization"
-summary: "単一ステップ敵対的学習が途中で強い攻撃への耐性を急に失う問題を抑えたい。 単一ステップ攻撃に対する見かけの耐性と、より強い攻撃での耐性を分けて評価する必要がある。"
+summary: "FGSM学習の破滅的過学習を損失の一次近似誤差と関連付けるSEAT。正式版抄録はCIFAR-10のPGD-50精度51%と反復法の約3%の計算費用を報告。本文は未取得。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

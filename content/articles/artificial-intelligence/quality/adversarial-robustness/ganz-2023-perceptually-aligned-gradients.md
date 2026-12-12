@@ -2,7 +2,7 @@
 schema_version: 2
 id: ganz-2023-perceptually-aligned-gradients
 title: "Do Perceptually Aligned Gradients Imply Robustness?"
-summary: "頑健モデルで観測される知覚整合的な入力勾配は単なる副産物か。 整合性と頑健性の関係を、学習条件を操作する形で評価した。"
+summary: "知覚に整合する入力勾配を明示的に学習する。CIFAR-10のResNet-18では通常学習のL2 AutoAttack精度0%に対し、scoreベースの整合学習で55.39%。通常精度は低下。"
 kind: work
 domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]

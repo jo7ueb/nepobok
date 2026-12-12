@@ -21,6 +21,7 @@ collections:
           - neural-normalization
           - residual-learning
           - stochastic-gradient-optimization
+          - fisher-information-learning-speed-limit
           - regularization-dropout
           - neural-network-optimization-implicit-bias
       - code: A2

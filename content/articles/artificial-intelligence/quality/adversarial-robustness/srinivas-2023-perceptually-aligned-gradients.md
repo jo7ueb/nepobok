@@ -15,11 +15,15 @@ review:
     入力勾配の接空間・法線空間への射影を定義し、信号分解条件下のBayes分類器を解析（§3、定理2）。勾配ノルム正則化・randomized smoothing・PGD-ATの方向別感度を比較。
   validation: |-
     - **定理1：** 微小等方ガウス摂動による平均二乗出力変化の比と法方向への入力勾配射影比の一致。定理2は指定Bayes分類器と信号分解条件に依存。
-    - **図3：** CIFAR-10 Res18、10 seed。正則化強度とともに先に法方向、後から接方向の感度が下がる傾向。ImageNet・改変MNISTも検証、LPIPSで拡散scoreとの類似性を評価。
+    - **方向推定（図3・補遺B.6）：** CIFAR-10の接空間は潜在128次元のautoencoderで推定し、各条件10 seedの平均・最小・最大を報告。有限ノルム摂動による出力変化を測定する。
+
+    参照：[NeurIPS 2023、著者公開版v2](https://arxiv.org/html/2305.19101v2)。
   findings: |-
     知覚整合は一様な低感度ではなく分類信号への選択的感度として理解できる。Bayes分類器の理論的関係と実モデルの経験的仮説は別。
   limitations: |-
     分布外のBayes分類器は分布拡張に依存し、distractorの周辺独立は条件付き独立を保証しない。接空間推定・有限ノイズ・知覚代理・ロジット共通オフセットにも依存する。
+
+    図3の有限摂動は定理1の微小ガウス極限とは異なる。人間に知覚整合することは信号多様体への整合から一般には導けない。
 reviewed_works: [srinivas2023off-manifold-gradients]
 provenance:
   initial_creation: ai

@@ -14,12 +14,17 @@ review:
   proposed_method: |-
     Parametric Swishのパラメータで二階微分の最大値を変える。非滑らかなLeakyReLUは傾きの差を代理曲率とし入力Hessianと訓練・テスト頑健精度を比較（§4）。
   validation: |-
-    - **表2：** CIFAR-10 Res18、L∞8/255 PGD。Swish β=0.5/1/10の訓練頑健精度47.00/56.15/89.20%、テスト45.24/48.91/50.63%。ギャップ1.76/7.24/38.57ポイント。
-    - **掲載版表1：** ReLU訓練／テスト82.46／49.25%、SiLU56.15／48.91%。CIFAR-100ではSiLUのテスト精度も改善。
+    - **評価条件（公開版§4.2–4.3）：** CIFAR-10/100、ResNet-18、L∞8/255、PGD-10学習・PGD-20評価（5再開始）。
+    - **曲率操作（公開版表2）：** CIFAR-10のSwish β=0.5／1／10で訓練頑健精度47.00／56.15／89.20%、最終テスト45.24／48.91／50.63%。差の再計算は1.76／7.24／38.57ポイント（β=1の表記差に注意）。
+    - **掲載版表1：** ReLUの訓練／最終テスト82.46／49.25%、SiLU56.15／48.91%。最良テストは51.06対49.41%。CIFAR-100ではSiLUのテスト精度も改善。
+
+    参照：[著者公開版](https://arxiv.org/abs/2102.07861)、[ICCV 2021掲載版](https://openaccess.thecvf.com/content/ICCV2021/html/Singla_Low_Curvature_Activations_Reduce_Overfitting_in_Adversarial_Training_ICCV_2021_paper.html)。
   findings: |-
     低曲率化でギャップが小さくなる条件があるが、訓練精度の低下でも差は縮む。ギャップ最小化と最終テスト頑健精度の最大化は別の目標。
   limitations: |-
     活性化曲率は重みに依存するネットワーク曲率や損失Hessianとは異なる。非滑らかな関数の代理曲率は通常の二階微分ではない。局所二次近似は認証ではない。
+
+    公開版表2のβ=1のギャップ表記7.31と表示精度からの差7.24は一致しない。掲載版との数値の扱いを区別する。
 reviewed_works: [singla2021low-curvature]
 provenance:
   initial_creation: ai

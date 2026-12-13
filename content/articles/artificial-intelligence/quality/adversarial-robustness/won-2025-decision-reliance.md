@@ -16,7 +16,7 @@ review:
   proposed_method: |-
     最終分類層手前のニューロン寄与を活性値と出力勾配の積から近似し検証集合で集約する。Shapley値分布の標準偏差で判断依存度を測る。公開手法抜粋の範囲で完全な集約式・正規化は未確認。
   validation: |-
-    - **公開抄録・手法抜粋：** CIFAR-10/100・ImageNetの通常学習／ATを比較し通常正答のうち攻撃で失う割合を評価。WRN28-10/34-10のMixup/CutMixと一ステップ攻撃の耐性の関連を報告。
+    - **公開抄録・手法抜粋：** CIFAR-10/100・ImageNetの通常学習／AT（敵対的学習）を比較し通常正答のうち攻撃で失う割合を評価。WRN28-10/34-10のMixup/CutMixと一ステップ攻撃の耐性の関連を報告。
     - 依存度抑制学習の効果も報告されるが、全文未取得のため対照、攻撃半径・反復数、効果量・ばらつきは確認できない。
 
     参照：[出版社](https://www.sciencedirect.com/science/article/pii/S0262885625003312)、[著者所属機関の書誌・抄録](https://pure.seoultech.ac.kr/en/publications/understanding-adversarial-robustness-of-deep-neural-networks-via-/)。

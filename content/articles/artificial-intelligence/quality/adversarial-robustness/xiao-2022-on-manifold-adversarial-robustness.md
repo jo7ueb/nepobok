@@ -9,7 +9,7 @@ domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
 review:
   motivation: |-
-    多様体外への微小変化だけで敵対的サンプルを説明できるかは不明。多様体内の変化への脆弱性とATの効果も評価する。
+    多様体外への微小変化だけで敵対的サンプルを説明できるかは不明。多様体内の変化への脆弱性とAT（敵対的学習）の効果も評価する。
   insight: |-
     ノルム球は自然な変動方向と多様体外方向を混在させる。生成モデル・共分散固有空間で近似分離して各方向の耐性を調べる。
   proposed_method: |-

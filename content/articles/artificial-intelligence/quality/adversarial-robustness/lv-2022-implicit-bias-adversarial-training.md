@@ -8,7 +8,7 @@ domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
 review:
   motivation: |-
-    同じ訓練誤差を達成する解が多数ある分離可能な問題で、ATがどのパラメータ方向の解を選ぶかを調べる。
+    同じ訓練誤差を達成する解が多数ある分離可能な問題で、AT（敵対的学習）がどのパラメータ方向の解を選ぶかを調べる。
   insight: |-
     ノルムが増大しても分類が変わらないなら、重みそのものより正規化方向が重要。同次性と敵対分離を仮定し学習軌道をマージン最適化に結び付ける。
   proposed_method: |-

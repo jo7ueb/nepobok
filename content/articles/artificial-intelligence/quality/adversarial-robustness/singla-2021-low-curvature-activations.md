@@ -8,7 +8,7 @@ domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
 review:
   motivation: |-
-    ATで訓練とテストの頑健精度が乖離する。滑らかな活性化への変更の効果を微分可能性ではなく曲率で説明できるか調べる。
+    AT（敵対的学習）で訓練とテストの頑健精度が乖離する。滑らかな活性化への変更の効果を微分可能性ではなく曲率で説明できるか調べる。
   insight: |-
     滑らかでも二階微分が大きければ傾きは急変する。活性化単体の曲率を変えることがネットワーク曲率と頑健汎化ギャップに影響するという仮説。
   proposed_method: |-

@@ -8,7 +8,7 @@ domains: [artificial-intelligence, mathematics, information-security]
 tags: [敵対的頑健性, 文献レビュー]
 review:
   motivation: |-
-    入力へのATだけではどの層の応答の変化が重要か分からない。中間層を直接摂動する学習が入力攻撃・画像破損にどう影響するか調べる。
+    入力へのAT（敵対的学習）だけではどの層の応答の変化が重要か分からない。中間層を直接摂動する学習が入力攻撃・画像破損にどう影響するか調べる。
   insight: |-
     層の応答変化には入力摂動から実現できないものもある。各層へのノイズ注入により入力攻撃だけとは異なる内部感度を扱える可能性がある。
   proposed_method: |-

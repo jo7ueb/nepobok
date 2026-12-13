@@ -16,8 +16,8 @@ review:
   proposed_method: |-
     最終分類層手前のニューロン寄与を活性値と出力勾配の積から近似し検証集合で集約する。Shapley値分布の標準偏差で判断依存度を測る。公開手法抜粋の範囲で完全な集約式・正規化は未確認。
   validation: |-
-    - **公開抄録・手法抜粋：** CIFAR-10/100・ImageNetの通常学習／AT（敵対的学習）を比較し通常正答のうち攻撃で失う割合を評価。WRN28-10/34-10のMixup/CutMixと一ステップ攻撃の耐性の関連を報告。
-    - 依存度抑制学習の効果も報告されるが、全文未取得のため対照、攻撃半径・反復数、効果量・ばらつきは確認できない。
+    - **著者の公開情報から確認できる比較：** CIFAR-10/100・ImageNetで通常学習と敵対的学習のモデルを比較し、通常正答のうち攻撃によって失われる割合を用いる。WRN28-10/34-10のMixup/CutMixと一ステップ攻撃への耐性の関連も報告する。
+    - **確認できない点：** 依存度を抑える学習の効果も著者が報告しているが、正式誌版とSSRN全文が未取得のため、対照条件・攻撃半径・反復数・効果量・ばらつきは確認できない。定量比較の結果としては採用しない。
 
     参照：[出版社](https://www.sciencedirect.com/science/article/pii/S0262885625003312)、[著者所属機関の書誌・抄録](https://pure.seoultech.ac.kr/en/publications/understanding-adversarial-robustness-of-deep-neural-networks-via-/)。
   findings: |-
@@ -26,6 +26,8 @@ review:
     正式誌版・SSRN全文未取得の限定レビュー。Shapley値計算は組合せ数に伴い高コストで絶対値は近似法に依存（原著Limitation）。多数の応答の同時変化でも誤分類は起こる。
 
     Shapley値推定の定義・対照群・正規化・統計評価が未確認のため、定量的な性能改善を実証済みと判定しない。
+
+    出版社とSSRNの直接PDF取得を再試行したが全文を取得できなかった。定量実証については未完了の限定記事であり、性能改善が確認済みの文献として扱わない。
 reviewed_works: [won2025decision-reliance]
 provenance:
   initial_creation: ai

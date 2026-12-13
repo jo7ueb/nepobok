@@ -34,10 +34,25 @@ class ReviewTest(unittest.TestCase):
         types = {node.get("t") for node in nodes(ast)}
         self.assertTrue({"Table", "Cite", "Math", "Link", "Strong"} <= types)
         table = next(n for n in ast["blocks"] if n["t"] == "Table")
+        self.assertIn("nepobok-review-summary", table["c"][0][1])
+        self.assertEqual(table["c"][4][0][1], 1)
         rows = table["c"][4][0][3]
         self.assertEqual([row[1][0][4][0]["c"][0]["c"] for row in rows],
                          [label for _, label in REVIEW_FIELDS])
         self.assertEqual(len(rows[1][1][1][4]), 2)
+
+    def test_review_summary_scope_and_block_content(self):
+        self.meta["review"]["validation"] = "- **条件**\n- 結果\n\n[原典](https://example.org/paper)"
+        ast = article_ast(self.meta, "## 本文\n\n| 条件 | 結果 |\n|---|---|\n| A | B |")
+        tables = [n for n in ast["blocks"] if n["t"] == "Table"]
+        self.assertEqual(len(tables), 2)
+        self.assertIn("nepobok-review-summary", tables[0]["c"][0][1])
+        self.assertNotIn("nepobok-review-summary", tables[1]["c"][0][1])
+        rows = tables[0]["c"][4][0][3]
+        validation_blocks = rows[3][1][1][4]
+        self.assertEqual([block["t"] for block in validation_blocks], ["BulletList", "Para"])
+        self.assertEqual(len(validation_blocks[0]["c"]), 2)
+        self.assertTrue(any(n.get("t") == "Link" for n in nodes(validation_blocks)))
 
     def test_duplicate_heading(self):
         with self.assertRaisesRegex(ValueError, "generated"):

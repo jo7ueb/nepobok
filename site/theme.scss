@@ -239,6 +239,26 @@ body:not(.kg-immersive) main.content table thead th {
 }
 body:not(.kg-immersive) main.content table td,
 body:not(.kg-immersive) main.content table th { padding: .62rem .75rem; vertical-align: top; }
+/* Work summaries contain prose and evidence lists rather than comparable data columns. */
+body:not(.kg-immersive) main.content table.nepobok-review-summary th:first-child {
+  width: 8.6em;
+  min-width: 8.6em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-weight: 650;
+}
+body:not(.kg-immersive) main.content table.nepobok-review-summary :is(th, td) > :first-child {
+  margin-top: 0;
+}
+body:not(.kg-immersive) main.content table.nepobok-review-summary :is(th, td) > :last-child {
+  margin-bottom: 0;
+}
+body:not(.kg-immersive) main.content table.nepobok-review-summary td ul {
+  padding-inline-start: 1.3em;
+}
+body:not(.kg-immersive) main.content table.nepobok-review-summary td li + li {
+  margin-top: .45em;
+}
 body:not(.kg-immersive) main.content figure img,
 body:not(.kg-immersive) main.content .quarto-figure img,
 body:not(.kg-immersive) main.content img[src*="/figures/"] {
@@ -265,6 +285,34 @@ body:not(.kg-immersive) main.content #refs .csl-entry { margin-bottom: .7rem; }
   body:not(.kg-immersive) #title-block-header { margin-top: 1rem; margin-bottom: 1.6rem; }
   body:not(.kg-immersive) main.content h2 { font-size: 1.34rem; margin-top: 2rem; }
   body:not(.kg-immersive) main.content table { display: block; max-width: 100%; overflow-x: auto; }
+  body:not(.kg-immersive) main.content table.nepobok-review-summary {
+    width: 100%;
+    overflow-x: visible;
+  }
+  body:not(.kg-immersive) main.content table.nepobok-review-summary thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body:not(.kg-immersive) main.content table.nepobok-review-summary :is(tbody, tr, th, td) {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  body:not(.kg-immersive) main.content table.nepobok-review-summary tbody th:first-child {
+    width: 100%;
+    min-width: 0;
+    padding: .8rem .5rem .3rem;
+    border-bottom: 0;
+    color: $nepo-link;
+  }
+  body:not(.kg-immersive) main.content table.nepobok-review-summary tbody td {
+    padding: .3rem .5rem 1rem;
+  }
 }
 
 /* Immersive homepage only; the regular Quarto site is the no-JS fallback. */

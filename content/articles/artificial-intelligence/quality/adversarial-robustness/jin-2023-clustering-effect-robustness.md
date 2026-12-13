@@ -17,7 +17,7 @@ review:
     - **中間表現の評価（図2）：** PGD型敵対的学習、TRADES、MARTで後段のクラス中心分類精度と最終分類精度を比較。中間層を標的とする攻撃で両者の関係が崩れる場合がある。
     - **SATの効果（表1）：** CIFAR-10 ResNet-18、PGD型敵対的学習→SATで通常精度81.32→81.77%、PGD-100精度38.75→42.92%、AutoAttack38.02→42.52%、中間層を考慮したLAFEAT37.05→43.08%。
     - **逆転例：** WRN-28-10ではAutoAttack44.24→44.10%。すべての構造・攻撃で改善するわけではない。
-    - **原著と実装の照合：** 式2のargmaxと公開実装のargminが不一致。中心は正答例を加算し全標本数で割る。定理1の抽出式の同値性に対する反例は本記事の検討であり、著者の結果と区別する。
+    - **原著と実装の照合：** 式2のargmaxと公開実装のargminが不一致。公開実装の中心推定には、正答例の特徴を加算してクラスの全標本数で割る処理もある。定理1の抽出式の同値性に対する反例は本記事の検討であり、著者の結果と区別する。
 
     参照：[ICCV 2023公開論文](https://openaccess.thecvf.com/content/ICCV2023/html/Jin_Explaining_Adversarial_Robustness_of_Neural_Networks_from_Clustering_Effect_Perspective_ICCV_2023_paper.html)、[中心推定・分類](https://github.com/clustering-effect/SAT/blob/96b8e8389f6e0fa3ba6384bcc9f8695247a940a6/SAT_defense/clustering/cluster_compute.py)。
   findings: |-

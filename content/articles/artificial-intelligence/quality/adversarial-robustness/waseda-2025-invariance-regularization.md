@@ -17,6 +17,8 @@ review:
     BN以外の重みは通常側・敵対側で共有する。通常側には分類損失の更新を残すため、ネットワーク全体を固定する処理ではない。
   validation: |-
     - **表1：** CIFAR-10 Res18、Clean／AA。基準82.93／46.50%、SG単独82.47／45.21%（勾配コサイン0.06→0.68）、Split-BN併用85.51／49.30%、予測器追加87.23／49.30%。
+    - **表3：** AT83.77／42.42%、AR-AT87.82／49.02%。CIFAR-100 AAはMART26.04%対AR-AT23.38%。
+    - **表5：** TRADESの特徴コサイン0.9693はAR-AT0.9450より高いが両精度の和は低い。
     - **要因分離（表1）：** CIFAR-10 Res18のSplit-BN単独はClean84.35%、AA47.96%、勾配コサイン0.14。SG単独・両者併用と比較することで勾配と統計の効果を区別する。
 
     参照：[ICLR 2025会議版PDF](https://proceedings.iclr.cc/paper_files/paper/2025/file/6faf3b8ed0df532c14d0fc009e451b6d-Paper-Conference.pdf)、[プレプリントv2](https://arxiv.org/html/2402.14648v2)。

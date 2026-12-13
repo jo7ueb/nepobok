@@ -17,6 +17,8 @@ review:
     Maximum Margin Regularizer（MMR）を交差エントロピーへ追加する。固定半径の頑健誤差では攻撃による下界と認証による上界を区別する。
   validation: |-
     - **定理3.1：** 頑健半径の下界は活性化境界距離d_Bと局所決定境界距離d_Dの最小。d_D≤d_Bなら厳密距離。
+    - **MNIST（表1、L∞0.1、頑健誤差の下限–上限）：** FC1のAT 10–99%、MMR+AT 14–14.1%、KW 10.9%。CNNのAT 3–100%、MMR+AT 3.6%。
+    - **表2：** 平均最小L2摂動距離の下界が全6条件で増加。GTS FC10では0.64が決定境界項のみの上界0.48を超える。
     - **認証の計算（図3）：** MNIST CNNの1000標本を混合整数計画（MIP）で各120秒まで処理。MMR条件では99%以上の標本について上下界が一致する場合がある。
 
     参照：[AISTATS 2019, PMLR 89](https://proceedings.mlr.press/v89/croce19a.html)、[本文PDF](https://proceedings.mlr.press/v89/croce19a/croce19a.pdf)。

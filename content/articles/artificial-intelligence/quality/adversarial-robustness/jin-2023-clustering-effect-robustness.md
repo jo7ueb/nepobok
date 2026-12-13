@@ -17,6 +17,8 @@ review:
     式9の内側探索は特徴変化を罰し、外側はミニバッチ内のクラス別特徴分散を抑える。中心分類の評価と学習損失は別物である。
   validation: |-
     - **図2：** PGD-AT・TRADES・MARTの後段中心分類精度と最終精度を比較。
+    - **表1：** CIFAR-10 Res18のPGD-AT→SATでAA 38.02→42.52%、LAFEAT 37.05→43.08%。WRNのAAは44.24→44.10%。
+    - **公開実装：** 式2のargmaxと反対のargmin。中心は正答例を加算し全標本数で割る。定理1の抽出式の同値性には反例あり。
     - **同時比較（表1）：** CIFAR-10 Res18で通常精度81.32→81.77%、PGD-100精度38.75→42.92%。LAFEATの改善は6.03ポイント。
 
     参照：[ICCV 2023公開論文](https://openaccess.thecvf.com/content/ICCV2023/html/Jin_Explaining_Adversarial_Robustness_of_Neural_Networks_from_Clustering_Effect_Perspective_ICCV_2023_paper.html)、[中心推定・分類](https://github.com/clustering-effect/SAT/blob/96b8e8389f6e0fa3ba6384bcc9f8695247a940a6/SAT_defense/clustering/cluster_compute.py)。

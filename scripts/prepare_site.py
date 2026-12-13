@@ -118,9 +118,13 @@ def article_ast(meta, body, *, events=None, map_topics=None):
     generated = []
     if work is not None:
         generated.extend(parsed[work])
-    for skeleton, row_indices in tables:
+    for table_index, (skeleton, row_indices) in enumerate(tables):
         blocks = parsed[skeleton]
         table = next(block for block in blocks if block["t"] == "Table")
+        # Only the generated work review summary: leave data tables unchanged.
+        if meta["kind"] == "work" and table_index == 0:
+            table["c"][0][1].append("nepobok-review-summary")
+            table["c"][4][0][1] = 1  # semantic row headers
         for values, row in zip(row_indices, table["c"][4][0][3], strict=True):
             for index, cell in zip(values, row[1], strict=True):
                 cell[4] = parsed[index] if index is not None else []
